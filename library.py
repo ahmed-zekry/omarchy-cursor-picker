@@ -49,31 +49,10 @@ def download(source):
     return raw
 
 
-# https://store.kde.org/p/999933/ lists the nominal size offsets for each accent.
-OFFSETS = {"Amber": 1, "Emerald": 4, "Plum": 5, "Scarlet": 6, "Sky": 7}
-def split_cursor(data, offset):
-    # Xcursor stores the nominal size in both the TOC and each frame header.
-    # Retain every animation frame, hotspot and delay for the chosen accent.
-    sizes = {16 + offset: 32, 28 + offset: 48, 39 + offset: 64}
-    count = struct.unpack_from("<I", data, 12)[0]
-    frames = []
-    for i in range(count):
-        kind, nominal, pos = struct.unpack_from("<III", data, 16 + i * 12)
-        if nominal not in sizes:
-            continue
-        size = sizes[nominal]
-        frame = bytearray(data[pos:pos + 36 + size * size * 4])
-        struct.pack_into("<I", frame, 8, size)
-        frames.append((kind, size, frame))
-    header = bytearray(data[:12]) + struct.pack("<I", len(frames))
-    body = bytearray()
-    for kind, size, frame in frames:
-        header.extend(struct.pack("<III", kind, size, 16 + 12 * len(frames) + len(body)))
-        body.extend(frame)
-    return header + body
-
-
 def installed(name):
+    # Do not rediscover retired accent variants installed by earlier versions.
+    if name.casefold().split("-", 1)[0] == "alkano":
+        return None
     if NAME.fullmatch(name):
         for base in ICONS:
             if (base / name / "cursors/left_ptr").is_file():
@@ -86,7 +65,7 @@ def pack_path(name):
     return PACKS / (name + ".tar.gz")
 
 
-def unpack(archive, prefix, target, accent=None):
+def unpack(archive, prefix, target):
     """Restrict output to flat cursor files and local aliases. Never write through links."""
     cursors = target / "cursors"
     cursors.mkdir(parents=True)
@@ -104,7 +83,7 @@ def unpack(archive, prefix, target, accent=None):
             if data[:4] != b"Xcur":
                 continue
             with dest.open("xb") as out:
-                out.write(split_cursor(data, accent) if accent is not None else data)
+                out.write(data)
         elif member.issym() and NAME.fullmatch(member.linkname):
             dest.symlink_to(member.linkname)
     if not (cursors / "left_ptr").is_file():
@@ -119,18 +98,14 @@ def prepare(source, raw):
             if source != key or pack_path(name).exists():
                 continue
             prefix = name
-            accent = None
-            if source == "alkano":
-                prefix = "Alkano-aio"
-                accent = OFFSETS[name.split("-")[1]]
-            elif source == "Quintom":
+            if source == "Quintom":
                 prefix = f"quintom-cursor-theme-d23e573/{name} Cursors/{name}"
             elif source == "Qogir-cursors":
                 prefix = "Qogir-icon-theme-2025-02-15/src/cursors/dist"
             elif str(SOURCES[source]["source"]).endswith(".zst"):
                 prefix = "usr/share/icons/" + name
             folder = Path(tmp) / name
-            unpack(archive, prefix, folder, accent)
+            unpack(archive, prefix, folder)
             output = folder / "ready.tar.gz"
             with tarfile.open(output, "w:gz", compresslevel=3) as pack:
                 pack.add(folder / "cursors", "cursors")

@@ -15,7 +15,6 @@ Cursor Picker is an independent project for Omarchy. The MIT license in this rep
 | Breeze Dark | [KDE](https://invent.kde.org/plasma/breeze) | Arch archive |
 | Qogir | [Vince Liuice](https://github.com/vinceliuice/Qogir-icon-theme) | GitHub archive 2025-02-15 |
 | Material, Dark, Light | [Varlesh](https://github.com/varlesh/material-cursors) | [Pling](https://www.pling.com/p/1346778/) |
-| Alkano Amber, Emerald, Plum, Scarlet, Sky | [Marcus Haro](https://store.kde.org/p/999933/) | Alkano All In One 3.2.0, split locally into separate accents |
 | Sunity | [alvatip](https://github.com/alvatip/Sunity-cursors) | GitHub release 2.0 |
 
 For OpenDesktop and Pling the plugin resolves temporary HTTPS links through the OpenDesktop public API. The source IDs, file slots, archive URLs and expected SHA-256 checksums are in [sources.json](sources.json).

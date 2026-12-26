@@ -117,8 +117,6 @@ def change(name=None, size=None):
     else:
         if size not in lib.SIZES and size != old_size:
             raise ValueError("Invalid size")
-        if name in lib.CATALOG and lib.CATALOG[name][1] == "alkano" and size not in (32, 48, 64):
-            raise ValueError("Unsupported Alkano size")
         new_block = make_block(name, size)
         if old_block and old_block != make_block(old_name, old_size):
             raise ValueError("Conflicting existing cursor block")

@@ -74,12 +74,5 @@
   "capitaine-cursors": {
     "source": "https://archive.archlinux.org/packages/c/capitaine-cursors/capitaine-cursors-4-3-any.pkg.tar.zst",
     "sha256": "86cccc178c7f492f72e23fdb8451f72f89c144377dbd3fe4d63a145b60cf0cde"
-  },
-  "alkano": {
-    "source": [
-      999933,
-      1
-    ],
-    "sha256": "15a8a7cbe7dabca09778f5d6b867a64a286f872e9f2090dcf996f712147eef8b"
   }
 }

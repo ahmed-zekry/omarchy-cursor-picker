@@ -36,7 +36,7 @@ class PickerTests(unittest.TestCase):
         (folder / "left_ptr").write_bytes(frame())
 
     def test_catalog(self):
-        self.assertEqual(len(library.CATALOG), 26)
+        self.assertEqual(len(library.CATALOG), 21)
         self.assertEqual(set(library.SOURCES), {src for label, src in library.CATALOG.values()})
         self.assertEqual(set(json.loads((library.ROOT / "i18n/en.json").read_text())),
                          set(json.loads((library.ROOT / "i18n/ar.json").read_text())))
@@ -94,8 +94,23 @@ class PickerTests(unittest.TestCase):
         for size in (9999, 0, -1):
             with self.assertRaises(ValueError):
                 picker.change("Hackneyed", size)
-        with self.assertRaises(ValueError):
-            picker.change("Alkano-Sky", 24)
+        self.activate.assert_not_called()
+
+    def test_retired_themes(self):
+        name = "Alkano-Sky"
+        old = library.ICONS[0] / name / "cursors"
+        old.mkdir(parents=True)
+        (old / "left_ptr").write_bytes(frame())
+        library.PACKS.mkdir()
+        (library.PACKS / (name + ".tar.gz")).touch()
+        self.assertNotIn(name, [r["key"] for r in library.listing("Hackneyed")])
+        self.assertTrue((old / "left_ptr").exists())
+        with patch.object(library, "fetch") as fetch:
+            with self.assertRaises(ValueError):
+                picker.run("download", name)
+            with self.assertRaises(ValueError):
+                picker.change(name, 32)
+            fetch.assert_not_called()
         self.activate.assert_not_called()
 
     def test_no_implicit_network_and_previews(self):

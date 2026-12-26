@@ -10,7 +10,7 @@
   "restore": "Restore",
   "restoreAsk": "Restore your previous cursor, size and Hyprland startup settings?",
   "all": "Download all",
-  "allAsk": "Save all 26 themes for offline use? This downloads missing files from their sources.",
+  "allAsk": "Save all 21 themes for offline use? This downloads missing files from their sources.",
   "oneAsk": "Download %1 and its included variants for offline use?",
   "size": "Choose a size",
   "px": "%1 px",

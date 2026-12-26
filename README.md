@@ -39,12 +39,12 @@ Press **Super + Space**, search for **Cursor Picker**, and open it.
 
 **Esc** goes back, clears a search or closes the overlay. **Ctrl+D** opens the download-all confirmation when packs are missing. **Ctrl+R** opens Restore after your first change. Restore returns to the cursor and size used before that change.
 
-The first 26 entries are curated. Other detected local Xcursor themes follow. Detection looks for a readable `cursors/left_ptr` in the user's icon directories and system icon directories. Simple theme IDs with letters, digits, periods, underscores, plus and minus signs are supported. The list is limited to 256 entries. Hyprcursor-only themes without Xcursor files are outside this release.
+The first 21 entries are curated. Other detected local Xcursor themes follow. Detection looks for a readable `cursors/left_ptr` in the user's icon directories and system icon directories. Simple theme IDs with letters, digits, periods, underscores, plus and minus signs are supported. The list is limited to 256 entries. Hyprcursor-only themes without Xcursor files are outside this release.
 
 ## Downloads and privacy
 
 - **Installed** uses an existing theme. **Offline** uses a saved pack and unpacks it only when applied. **Download** asks before contacting a source. No network requests run at startup or while searching.
-- **Download all** prepares 26 choices for offline use, including copies of installed favorites from the collection. A download may include several variants. It can take a few minutes. A failed source leaves completed downloads available.
+- **Download all** prepares 21 choices for offline use, including copies of installed favorites from the collection. A download may include several variants. It can take a few minutes. A failed source leaves completed downloads available.
 - [Source credits](CREDITS.md) and [pinned checksums](sources.json) document the downloads. The helper reads cursor data from HTTPS archives, including several Arch archives, without installing packages or running downloaded code. If the archive changes, the plugin rejects it. Report a stale download link with its theme name.
 - Local installs go into `~/.local/share/icons`. Personal packs are in `~/.local/share/cursor-picker/packs`. Thumbnail images are cached in `~/.cache/cursor-picker/previews`. These paths follow XDG data and cache settings.
 - The previous cursor is saved under `~/.local/share/io.github.ahmed-zekry.cursor-picker`. Apply updates the desktop cursor theme and size through GSettings, calls Hyprland, and maintains a marked block in `~/.config/hypr/autostart.lua` for the next login. Symlinked configuration files and conflicting legacy settings require manual review.

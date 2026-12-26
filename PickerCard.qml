@@ -71,8 +71,7 @@ Rectangle {
         choice = row
         if (row.status === "download") { go("download"); return }
         let options = [16,20,24,28,32,36,40,48,56,64,72,96]
-        if (row.curated && row.key.startsWith("Alkano-")) options = [32,48,64]
-        else if (!options.includes(currentSize) && currentSize > 0 && currentSize <= 256)
+        if (!options.includes(currentSize) && currentSize > 0 && currentSize <= 256)
             options = options.concat([currentSize]).sort((a,b) => a-b)
         sizes = options
         sizeIndex = options.indexOf(currentSize)
