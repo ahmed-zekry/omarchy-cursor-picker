@@ -1,0 +1,85 @@
+{
+  "Hackneyed": {
+    "source": [
+      999998,
+      2
+    ],
+    "sha256": "9944266274c64767b9a5e2f4df548a7509e90fd7c92e4cc0e6077d8403516cda"
+  },
+  "material_cursors": {
+    "source": [
+      1346778,
+      1
+    ],
+    "sha256": "bf1fa66ec6a7be8fb156c85c659894b888e849f059a958df2cc3a6d09380882e"
+  },
+  "material_dark_cursors": {
+    "source": [
+      1346778,
+      2
+    ],
+    "sha256": "790b666b80a302cce75e54d612da6c6b91319b7dd159e70c682d7e81d2213eaf"
+  },
+  "material_light_cursors": {
+    "source": [
+      1346778,
+      3
+    ],
+    "sha256": "50ac0ae389c2de39d6a0c8c8eb749e657e072cf2d5cc40b282a45b832e71a940"
+  },
+  "Quintom": {
+    "source": "https://gitlab.com/Burning_Cube/quintom-cursor-theme/-/archive/d23e573/quintom-cursor-theme-d23e573.tar.gz",
+    "sha256": "1afa4ed000020faba1733f5b9733f35e9f7b7b8ed8f21b33df2ce6b6d59a029e"
+  },
+  "Qogir-cursors": {
+    "source": "https://codeload.github.com/vinceliuice/Qogir-icon-theme/tar.gz/refs/tags/2025-02-15",
+    "sha256": "b0d07cad5601e0341a53a62df0ed111823b75fc38741d435486620a59fb239ee"
+  },
+  "Sunity-cursors": {
+    "source": "https://github.com/alvatip/Sunity-cursors/releases/download/2.0/Sunity-cursors.tar.gz",
+    "sha256": "74fb03000a1118da28c55ce74c9d92ee56cd996d3b8fe2c143b144e0ae08c1ac"
+  },
+  "Nordzy-cursors": {
+    "source": "https://gitlab.com/gboehm/Nordzy-cursors/-/releases/v2.5.0/downloads/Nordzy-cursors.tar.gz",
+    "sha256": "88f2a1ed293d7b8145208d8e29537951a237e59acd756805964a8d7494df4900"
+  },
+  "Bibata-Modern-Amber": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Amber.tar.xz",
+    "sha256": "58b7ac00ed3cb45acb6b917cb9807a553873f1cca5c91348c4abaebe638e5884"
+  },
+  "Bibata-Modern-Classic": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Classic.tar.xz",
+    "sha256": "7d3495864e5bbef02f5e77de760b2905903b63c71495a78ef6306d19a3b556d8"
+  },
+  "Bibata-Modern-Ice": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Ice.tar.xz",
+    "sha256": "a68cae60c4dc706350e194ebc91c5fe48bc7bc9d59e119555834a2a7ee5078ef"
+  },
+  "adwaita-cursors": {
+    "source": "https://archive.archlinux.org/packages/a/adwaita-cursors/adwaita-cursors-51.0-1-any.pkg.tar.zst",
+    "sha256": "7eba104ea1a7a04e3058bf5fc8108ec37bbd38b4966bc36722b23bfaff2e5af4"
+  },
+  "breeze-cursors": {
+    "source": "https://archive.archlinux.org/packages/b/breeze-cursors/breeze-cursors-6.8.3-1-x86_64.pkg.tar.zst",
+    "sha256": "eb604f00aa1fb06e8f06142f521f0d5c3660b055b00ad994b620ea0b39a935fe"
+  },
+  "vimix-cursors": {
+    "source": "https://archive.archlinux.org/packages/v/vimix-cursors/vimix-cursors-2020_02_24-6-any.pkg.tar.zst",
+    "sha256": "903c2be438c74951c98b43427f14f85d777aea4a1b502aa420131281626a9872"
+  },
+  "xcursor-comix": {
+    "source": "https://archive.archlinux.org/packages/x/xcursor-comix/xcursor-comix-0.10.1-1-any.pkg.tar.zst",
+    "sha256": "b741469446f680b3d855389eca1a2c0e28dbd6228846674728dff8a85c58ad09"
+  },
+  "capitaine-cursors": {
+    "source": "https://archive.archlinux.org/packages/c/capitaine-cursors/capitaine-cursors-4-3-any.pkg.tar.zst",
+    "sha256": "86cccc178c7f492f72e23fdb8451f72f89c144377dbd3fe4d63a145b60cf0cde"
+  },
+  "alkano": {
+    "source": [
+      999933,
+      1
+    ],
+    "sha256": "15a8a7cbe7dabca09778f5d6b867a64a286f872e9f2090dcf996f712147eef8b"
+  }
+}
