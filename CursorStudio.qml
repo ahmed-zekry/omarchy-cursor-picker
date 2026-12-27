@@ -80,7 +80,7 @@ Item {
             }
         }
         onExited: function(code, status) {
-            if (code !== 0) card.errorKey = "error"
+            if (code !== 0 && !card.errorKey) card.errorKey = "error"
             if (root.closeAfterOperation) Qt.callLater(root.hideNow)
             else Qt.callLater(card.focusPage)
         }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- Release grid and list browsing, 25 offline previews, favorites, per-cursor sizes, desktop trials and theme assignments.
+- Protect concurrent edits by leaving the shared Omarchy menu and Hyprland autostart files under the user’s editor. New installations use a dedicated launcher and login hook. Existing Appearance entries, saved assignments and Restore snapshots are supported.
+
 ## 1.2.0-beta.3
 
 - Start from an Omarchy theme or assign a cursor directly from its size preview.

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Cursor Studio
+Comment=Choose a cursor theme and size
+Exec=omarchy-shell shell summon io.github.ahmed-zekry.cursor-picker {}
+Icon=input-mouse
+Terminal=false
+Categories=Settings;DesktopSettings;
+Keywords=Cursor;Pointer;Omarchy;

@@ -175,7 +175,7 @@ Rectangle {
         noticeKey = message
     }
     function receive(op, result) {
-        if (result.error) { errorKey = "error"; return }
+        if (result.error) { errorKey = result.legacyStartup ? "legacyStartup" : "error"; return }
         if (op === "trial-start") {
             trial = result.trial
             go("trial")

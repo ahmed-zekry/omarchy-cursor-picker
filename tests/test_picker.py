@@ -28,7 +28,8 @@ class PickerTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name)
         self.enterContext(patch.multiple(picker, START=self.home / "autostart.lua",
-                                         MENU=self.home / "menu.jsonc", SNAPSHOT=self.home / "before",
+                                         LAUNCHER=self.home / "applications/studio.desktop",
+                                         LOGIN_HOOK=self.home / "post-boot.d/studio", SNAPSHOT=self.home / "before",
                                          THEME_HOOK=self.home / "hooks/theme-set.d/cursor-studio",
                                          THEME_NAME=self.home / "theme.name"))
         self.enterContext(patch.multiple(library, ICONS=(self.home / "icons",),
@@ -49,61 +50,82 @@ class PickerTests(unittest.TestCase):
                          set(json.loads((library.ROOT / "i18n/ar.json").read_text())))
 
     def test_menu_round_trip(self):
-        old = '{\n // comment\n "notes": {"label":"Test"},\n}\n'
-        picker.MENU.write_text(old)
+        shared = self.home / "omarchy-menu.jsonc"
+        shared.write_text("{ /* other menu settings */ }")
         picker.menu(True)
         picker.menu(True)
-        self.assertEqual(picker.MENU.read_text().count(picker.MENU_KEY), 1)
+        self.assertEqual(picker.LAUNCHER.resolve(), picker.LAUNCHER_SOURCE)
+        shared.write_text("{ /* concurrent edit */ }")
         picker.menu(False)
-        self.assertEqual(picker.MENU.read_text(), old)
+        self.assertFalse(picker.LAUNCHER.is_symlink())
+        self.assertEqual(shared.read_text(), "{ /* concurrent edit */ }")
 
-    def test_legacy_menu_rename(self):
-        original = '{\n // Keep this comment\n "notes": {"label":"Test"},\n}\n'
-        legacy = original[:1] + "\n  " + picker.LEGACY_MENU_ROW + original[1:]
-        picker.MENU.write_text(legacy)
-        picker.menu(True)
-        self.assertEqual(picker.MENU.read_text(), legacy.replace(picker.LEGACY_MENU_ROW, picker.MENU_ROW))
-        picker.menu(False)
-        self.assertEqual(picker.MENU.read_text(), original)
-        picker.MENU.write_text(legacy)
-        picker.menu(False)
-        self.assertEqual(picker.MENU.read_text(), original)
-
-    def test_conflicts(self):
-        picker.MENU.write_text("{not JSON}")
+    def test_launcher_collision(self):
+        picker.LAUNCHER.parent.mkdir()
+        picker.LAUNCHER.write_text("Existing launcher")
         with self.assertRaises(ValueError):
             picker.menu(True)
-        self.assertEqual(picker.MENU.read_text(), "{not JSON}")
+        picker.menu(False)
+        self.assertEqual(picker.LAUNCHER.read_text(), "Existing launcher")
+
+    def test_conflicts(self):
         picker.START.write_text(picker.BEGIN)
         with self.assertRaises(ValueError):
             picker.change("Hackneyed", 32)
         self.activate.assert_not_called()
 
     def test_apply_restore(self):
+        before = picker.START.stat()
         picker.change("Hackneyed", 32)
-        managed = picker.START.with_name("cursor-studio.lua")
-        self.assertIn(picker.INCLUDE, picker.START.read_text())
-        self.assertIn("hyprctl setcursor Hackneyed 32", managed.read_text())
-        picker.START.write_text(picker.START.read_text() + "-- later edit\n")
+        self.assertEqual(picker.LOGIN_HOOK.read_text(), picker.login_script("Hackneyed", 32))
+        self.assertEqual(before.st_ino, picker.START.stat().st_ino)
+        self.assertEqual(before.st_mtime_ns, picker.START.stat().st_mtime_ns)
+        picker.START.write_text("-- user's settings\n-- later edit\n")
         picker.change()
         self.activate.assert_called_with("Adwaita", 24)
         self.assertEqual(picker.START.read_text(), "-- user's settings\n-- later edit\n")
         self.assertFalse(picker.SNAPSHOT.exists())
-        self.assertFalse(managed.exists())
+        self.assertFalse(picker.LOGIN_HOOK.is_symlink())
+
+    def test_independent_editor_during_apply_restore_and_rollback(self):
+        # Simulate an editor's atomic save after the plugin has read startup.
+        def save_from_editor(*args):
+            new = self.home / "editor-save"
+            new.write_text(picker.START.read_text() + "-- editor change\n")
+            new.replace(picker.START)
+        self.activate.side_effect = save_from_editor
+        picker.change("Hackneyed", 32)
+        picker.change()
+        def fail_after_edit(*args):
+            save_from_editor()
+            raise RuntimeError("desktop offline")
+        with patch.object(picker, "activate", side_effect=fail_after_edit):
+            with self.assertRaises(RuntimeError):
+                picker.change("Hackneyed", 36)
+        self.assertEqual(picker.START.read_text().count("-- editor change"), 4)
+        self.assertFalse(picker.LOGIN_HOOK.is_symlink())
+
+    def test_startup_edit_after_read_before_cursor_install(self):
+        def edit_during_install(name):
+            replacement = self.home / "new-startup.lua"
+            replacement.write_text("-- newest editor version\n")
+            replacement.replace(picker.START)
+        with patch.object(library, "install", side_effect=edit_during_install):
+            picker.change("Hackneyed", 32)
+        self.assertEqual(picker.START.read_text(), "-- newest editor version\n")
+        self.assertEqual(picker.LOGIN_HOOK.read_text(), picker.login_script("Hackneyed", 32))
 
     def test_legacy_block(self):
-        old = picker.make_block("Adwaita", 24)
-        picker.START.write_text(old)
-        picker.change("Hackneyed", 32)
-        migrated = picker.START.read_text()
-        with patch.object(picker, "current", return_value=("Hackneyed", 32)):
-            picker.change("Hackneyed", 48)
-        self.assertEqual(picker.START.read_text(), migrated)
-        self.assertEqual(picker.START.read_text().count(picker.BEGIN), 1)
-        self.assertIn("Hackneyed 48", picker.START.with_name("cursor-studio.lua").read_text())
+        original = picker.make_block("Hackneyed", 36)
+        picker.START.write_text(picker.INCLUDE)
+        managed = picker.START.with_name("cursor-studio.lua")
+        managed.write_text(original)
+        picker.change("Hackneyed", 48)
+        self.assertEqual(managed.read_text(), picker.make_block("Hackneyed", 48))
         picker.change()
-        self.assertEqual(picker.START.read_text(), old)
-        self.assertFalse(picker.START.with_name("cursor-studio.lua").exists())
+        self.assertEqual(picker.START.read_text(), picker.INCLUDE)
+        self.assertEqual(managed.read_text(), original)
+        self.assertFalse(picker.LOGIN_HOOK.is_symlink())
 
     def test_rollback(self):
         self.activate.side_effect = [RuntimeError(), None]
@@ -112,33 +134,40 @@ class PickerTests(unittest.TestCase):
         self.activate.assert_called_with("Adwaita", 24)
         self.assertFalse(picker.SNAPSHOT.exists())
         self.assertEqual(picker.START.read_text(), "-- user's settings\n")
-        self.assertFalse(picker.START.with_name("cursor-studio.lua").exists())
+        self.assertFalse(picker.LOGIN_HOOK.is_symlink())
 
     def test_unmanaged_settings_file(self):
-        managed = picker.START.with_name("cursor-studio.lua")
-        managed.write_text("-- my own Lua\n")
+        picker.LOGIN_HOOK.parent.mkdir()
+        picker.LOGIN_HOOK.write_text("# user hook")
         with self.assertRaises(ValueError):
             picker.change("Hackneyed", 32)
-        self.assertEqual(managed.read_text(), "-- my own Lua\n")
+        self.assertEqual(picker.LOGIN_HOOK.read_text(), "# user hook")
+        self.assertFalse(picker.SNAPSHOT.exists())
         self.activate.assert_not_called()
 
     def test_restore_legacy_snapshot(self):
-        # A user can upgrade after selecting a cursor with 1.0.2.
-        picker.START.write_text(picker.make_block("Adwaita", 24))
+        original = picker.make_block("Hackneyed", 36)
+        picker.START.write_text(original)
         picker.SNAPSHOT.write_text(json.dumps(dict(name="Adwaita", size=24, block="")))
-        picker.change("Hackneyed", 32)
+        with self.assertRaises(picker.LegacyStartupError):
+            picker.change()
+        self.assertEqual(picker.START.read_text(), original)
+        self.assertTrue(picker.SNAPSHOT.is_file())
+        picker.START.write_text("-- edited by user\n")
         picker.change()
-        self.assertEqual(picker.START.read_text(), "")
-        self.assertFalse(picker.START.with_name("cursor-studio.lua").exists())
-
-    def test_external_settings_change(self):
-        # Restore both startup configuration and live settings independently.
-        legacy = picker.make_block("Hackneyed", 48)
-        picker.START.write_text(legacy)
-        picker.change("Hackneyed", 32)
-        picker.change()
-        self.assertEqual(picker.START.read_text(), legacy)
         self.activate.assert_called_with("Adwaita", 24)
+        self.assertEqual(picker.START.read_text(), "-- edited by user\n")
+
+    def test_beta_loader_without_original_override(self):
+        managed = picker.START.with_name("cursor-studio.lua")
+        picker.START.write_text(picker.INCLUDE)
+        managed.write_text(picker.make_block("Hackneyed", 36))
+        picker.SNAPSHOT.write_text(json.dumps(dict(name="Adwaita", size=24, block="", managed=None)))
+        picker.change()
+        self.assertEqual(managed.read_text(), picker.EMPTY_LOADER)
+        self.assertEqual(picker.START.read_text(), picker.INCLUDE)
+        picker.change("Hackneyed", 48)
+        self.assertEqual(managed.read_text(), picker.make_block("Hackneyed", 48))
 
     def test_preferences_round_trip(self):
         picker.run("layout", "list")

@@ -24,7 +24,7 @@
   "hint": "↑ ↓ Navigate   Enter Select   Ctrl+B Favorite",
   "sizeHint": "Arrow keys to resize",
   "close": "Close",
-  "consent": "Apply saves the cursor in a dedicated Hyprland settings file and desktop settings.",
+  "consent": "Apply saves the cursor in desktop settings and restores it at login.",
   "incomplete": "Preview unavailable",
   "gridHint": "← ↑ ↓ → Navigate   Enter Select",
   "filter.all": "All",
@@ -104,5 +104,6 @@
   "matchNext": "%1 will use %2 at %3 px the next time you switch to it.",
   "matchApplied": "%1 is using %2 at %3 px now.",
   "matchFallbackNext": "%1 saved. Matching themes without their own assignment will use %2 at %3 px.",
-  "matchApplyFailed": "Assignment saved. The cursor could not be applied to the desktop now."
+  "matchApplyFailed": "Assignment saved. The cursor could not be applied to the desktop now.",
+  "legacyStartup": "Open hypr/autostart.lua in your editor and remove the old BEGIN cursor-picker through END cursor-picker block. Then retry."
 }

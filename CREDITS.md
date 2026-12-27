@@ -42,15 +42,16 @@ The verified archive sources and SHA-256 hashes in [sources.json](sources.json) 
 
 ## Screenshot artwork
 
-The main [theme selection screenshot](preview.png) demonstrates a collection of installed and curated themes. Cursor thumbnails are rendered from the original Xcursor files and scaled for presentation. The depicted artwork retains its original license. The main screenshot is available under GPL-3.0, and the plugin code remains MIT-licensed.
+The main [theme selection screenshot](preview.png) shows the Cursor Studio 1.2 grid with Adwaita installed and five other downloadable families or themes. Cursor thumbnails are rendered from the original Xcursor files and scaled for presentation. The depicted artwork retains its original license. The main screenshot is available under GPL-3.0, and the plugin code remains MIT-licensed.
 
 | Artwork visible | Attribution and source | License |
 | --- | --- | --- |
-| Bibata Modern Ice, Classic, Amber | [ful1e5, Bibata Cursor v2.0.7](https://github.com/ful1e5/Bibata_Cursor/tree/v2.0.7) | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
-| Vimix Dark, White | [Vince Liuice, Vimix Cursors](https://github.com/vinceliuice/Vimix-cursors), based on Capitaine | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
+| Bibata Modern Ice | [ful1e5, Bibata Cursor v2.0.7](https://github.com/ful1e5/Bibata_Cursor/tree/v2.0.7) | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
+| Vimix Dark | [Vince Liuice, Vimix Cursors](https://github.com/vinceliuice/Vimix-cursors), based on Capitaine | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
 | Nordzy | [gboehm, Nordzy Cursors v2.5.0](https://gitlab.com/gboehm/Nordzy-cursors/-/tree/v2.5.0) | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
 | Adwaita | [GNOME Project, Adwaita Icon Theme 51.0](https://gitlab.gnome.org/GNOME/adwaita-icon-theme/-/tree/51.0) | [LGPL-3.0](docs/artwork-licenses/LGPL-3.0.txt), [upstream notice](docs/artwork-licenses/Adwaita-COPYING.txt) |
 | Capitaine Dark | [Keefer Rourke and contributors, Capitaine Cursors](https://github.com/keeferrourke/capitaine-cursors), based on KDE Breeze | [LGPL-3.0 or later](docs/artwork-licenses/LGPL-3.0.txt), [upstream notice](docs/artwork-licenses/Capitaine-COPYING.txt) |
+| Hackneyed | [Richard Ferreira, Hackneyed 0.9.3](https://gitlab.com/Enthymeme/hackneyed-x11-cursors/-/tree/0.9.3) | MIT/X11, notice below |
 
 The [size selection screenshot](docs/size-preview.png) shows Hackneyed 0.9.3 in the Omarchy interface. The following license accompanies the Hackneyed cursor artwork.
 

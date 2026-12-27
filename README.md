@@ -1,8 +1,8 @@
 # Cursor Studio for Omarchy
 
-Search cursor themes, try different sizes against dark and light backgrounds, then press **Enter** to apply. Cursor Studio runs as an on-demand overlay inside Omarchy Shell. It supports English and Arabic. The 1.2 beta adds temporary desktop trials and optional automatic cursor associations.
+Search cursor themes, try different sizes against dark and light backgrounds, then press **Enter** to apply. Cursor Studio runs as an on-demand overlay inside Omarchy Shell. It supports English and Arabic. Version 1.2 includes temporary desktop trials and optional per-theme cursor assignments.
 
-![Cursor Studio 1.0.3 first-run theme selection with offline thumbnails](preview.png)
+![Cursor Studio first-run theme selection with offline thumbnails](preview.png)
 
 ## Install
 
@@ -20,26 +20,34 @@ Open the overlay directly at any time with this command.
 omarchy-shell shell summon io.github.ahmed-zekry.cursor-picker '{}'
 ```
 
-### Add the Super + Space menu entry
+### Open from Super + Space
 
-Run once to add **Appearance → Cursor Studio** to your personal Omarchy menu. This step is optional. It inserts one named entry into `~/.config/omarchy/extensions/omarchy-menu.jsonc` and preserves the other entries and comments. The plugin installer does not run this command for you.
+Run this optional command once to add **Cursor Studio** to the application launcher. Open **Super + Space → Apps** and select **Cursor Studio**, or search from the application launcher. The command creates a dedicated desktop-entry link in your user applications directory and refuses a conflicting file. Existing **Appearance → Cursor Studio** entries still work.
 
 ```bash
 python3 -IB ~/.config/omarchy/plugins/io.github.ahmed-zekry.cursor-picker/picker.py menu-add
-omarchy menu refresh
 ```
 
-Existing installations can run the same menu-add command again to update the menu label to Cursor Studio after upgrading from 1.0.1. The plugin ID, settings and repository URL are stable.
+If you prefer **Appearance → Cursor Studio**, add this entry inside the outer object of `~/.config/omarchy/extensions/omarchy-menu.jsonc` using your editor. Omarchy watches the file. Earlier versions may have added this entry already.
+
+```jsonc
+"appearance.ahmed-zekry-cursor-picker": {
+  "label": "Cursor Studio",
+  "icon": "󰇀",
+  "description": "Mouse pointer themes and sizes",
+  "action": "omarchy-shell shell summon io.github.ahmed-zekry.cursor-picker '{}'"
+},
+```
 
 ## Use
 
-Press **Super + Space**, search for **Cursor Studio**, and open it.
+Open **Cursor Studio** from your configured menu entry or use the direct command above.
 
 1. Browse the grid or list using the layout button. Use **All**, **Installed**, **Favorites**, **Recent**, or **Discover** to narrow the collection. Type a theme name to search individual variants, or open a family and use the handedness controls. Use the arrow keys to move, and press **Enter** or click a theme. Previews for every curated theme work immediately, including themes that have never been downloaded.
 2. Choose a size with the arrow keys or mouse. The previously applied size for that cursor is suggested automatically. The preview uses a static frame from the actual theme, scaled to illustrate the selected size. Available shapes vary. Desktop scaling and the sizes supplied by the theme can affect the final result. If a theme has not been downloaded, select a size in the preview, then choose **Download** and confirm. Your chosen size is retained when you return to the preview.
    ![Hackneyed at 48 pixels in the Cursor Studio size view](docs/size-preview.png)
 
-3. Press **Enter** or click **Apply**. Reopen applications that still show the previous cursor.
+3. Press **Enter** or click **Apply now**. Reopen applications that still show the previous cursor.
 
 | Shortcut | Action |
 | --- | --- |
@@ -85,18 +93,23 @@ The plugin's small shell service watches the committed Omarchy theme name and ch
 - **Download all** prepares 25 choices for offline use, including copies of installed favorites from the collection. A download may include several variants. The progress bar shows the current archive and the overall archive count. Cancel closes the download operation and previously completed packs remain available. A failed source leaves completed downloads available.
 - [Source credits](CREDITS.md) and [pinned checksums](sources.json) document the downloads. The helper reads cursor data from HTTPS archives, including several Arch archives, without installing packages or running downloaded code. If the archive changes, the plugin rejects it. Report a stale download link with its theme name.
 - Local installs go into `~/.local/share/icons`. Personal packs are in `~/.local/share/cursor-picker/packs`. Previews for installed or cached themes are generated in `~/.cache/cursor-picker/previews`. These paths follow XDG data and cache settings.
-- The previous cursor is saved under `~/.local/share/io.github.ahmed-zekry.cursor-picker`. Apply updates GSettings and Hyprland and writes the cursor theme and size to a dedicated `~/.config/hypr/cursor-studio.lua` file. A short marked loader in `autostart.lua` loads it at login. Older inline blocks migrate when Apply is next used, and existing Restore snapshots remain supported. Symlinked configuration files and conflicting settings require manual review. Personal preferences are stored in `preferences.json` beside the snapshot.
+- The previous cursor and preferences are saved under `~/.local/share/io.github.ahmed-zekry.cursor-picker`. Apply updates GSettings and the live Hyprland cursor. On a fresh installation it saves the login cursor in this same private directory and registers it with Omarchy through a dedicated link at `~/.config/omarchy/hooks/post-boot.d/io.github.ahmed-zekry.cursor-picker`. Restore removes the plugin’s login override and recovers the previous cursor and size.
+
+### Upgrading from an earlier version
+
+- **1.0.x inline startup settings.** If you previously applied a cursor and see a migration message, open `~/.config/hypr/autostart.lua` in your editor. Remove only the generated block from `-- BEGIN cursor-picker` through `-- END cursor-picker`, inclusive, then retry **Apply now** or **Restore**. Keep the existing `before.json` snapshot. Your earlier cursor and size remain available to Restore.
+- **Development builds with a loader.** If the block loads `hypr/cursor-studio.lua`, you can keep it. Cursor Studio continues to update its dedicated Lua file. Restore leaves a harmless empty override if the original setup had none, so the existing loader can still run.
+- The plugin never writes `hypr/autostart.lua` or `omarchy/extensions/omarchy-menu.jsonc` during setup, Apply, Restore, removal, or failure recovery.
 
 ## Remove
 
-Finish or revert any active trial before removal. To revert your selection, choose **Restore** or run the restore command below. Omit that command to keep your current theme. Disable automatic matching before removal. The shell service stops when the plugin is disabled or removed. The menu helper removes the exact menu entry added above.
+Finish or revert any active trial before removal. To revert your selection, choose **Restore** or run the restore command below. Omit that command to keep your current theme. Disable automatic matching before removal. The shell service stops when the plugin is disabled or removed. The menu helper removes its own application launcher link. If you have an Appearance entry, remove its named row in your editor.
 
 ```bash
 plugin="$HOME/.config/omarchy/plugins/io.github.ahmed-zekry.cursor-picker"
 python3 -IB "$plugin/picker.py" auto-switch off
 python3 -IB "$plugin/picker.py" restore
 python3 -IB "$plugin/picker.py" menu-remove
-omarchy menu refresh
 omarchy plugin remove io.github.ahmed-zekry.cursor-picker
 ```
 
