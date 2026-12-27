@@ -109,6 +109,39 @@ class PickerTests(unittest.TestCase):
         self.assertEqual(picker.START.read_text().count("-- editor change"), 4)
         self.assertFalse(picker.LOGIN_HOOK.is_symlink())
 
+    def test_default_theme_follows_the_selection_for_x11_applications(self):
+        link = library.ICONS[0] / "default/index.theme"
+        picker.change("Hackneyed", 32)
+        self.assertEqual(link.read_text(), picker.default_theme("Hackneyed"))
+        self.assertIn("\nInherits=Hackneyed\n", link.read_text())
+        self.assertIsNone(library.installed("default"))
+        self.assertNotIn("default", [row["key"] for row in library.listing("Hackneyed")])
+        picker.change()
+        self.assertFalse(link.parent.exists())
+
+    def test_default_theme_of_the_user_is_never_replaced(self):
+        folder = library.ICONS[0] / "default"
+        link = folder / "index.theme"
+        folder.mkdir()
+        for own in ("[Icon Theme]\nInherits=Adwaita\n", picker.default_theme("Hackneyed") + "# mine\n"):
+            link.write_text(own)
+            picker.change("Hackneyed", 32)
+            picker.change()
+            self.assertEqual(link.read_text(), own)
+        link.write_text(picker.default_theme("Hackneyed"))
+        (folder / "cursors").mkdir()
+        self.assertFalse(picker.follow_default(None))
+        self.assertTrue(link.exists())
+        (folder / "cursors").rmdir()
+        link.unlink()
+        folder.rmdir()
+        folder.symlink_to(library.ICONS[0] / "Hackneyed")
+        self.assertFalse(picker.follow_default("Hackneyed"))
+        self.assertFalse((library.ICONS[0] / "Hackneyed/index.theme").exists())
+        with patch("sys.stderr", io.StringIO()):
+            folder.unlink()
+            self.assertFalse(picker.follow_default("../escape"))
+
     def test_startup_edit_after_read_before_cursor_install(self):
         def edit_during_install(name):
             replacement = self.home / "new-startup.lua"

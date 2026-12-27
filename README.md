@@ -47,7 +47,7 @@ Open **Cursor Studio** from your configured menu entry or use the direct command
 2. Choose a size with the arrow keys or mouse. The previously applied size for that cursor is suggested automatically. The preview uses a static frame from the actual theme, scaled to illustrate the selected size. Available shapes vary. Desktop scaling and the sizes supplied by the theme can affect the final result. If a theme has not been downloaded, select a size in the preview, then choose **Download** and confirm. Your chosen size is retained when you return to the preview.
    ![Hackneyed at 48 pixels in the Cursor Studio size view](docs/size-preview.png)
 
-3. Press **Enter** or click **Apply now**. Reopen applications that still show the previous cursor.
+3. Press **Enter** or click **Apply now**. Reopen applications that still show the previous cursor. X11 applications running through XWayland, such as Steam, read the cursor once at startup, so quit them fully and start them again. They keep the cursor size your session started with. If your own configuration sets `XCURSOR_THEME`, these applications use that theme instead.
 
 | Shortcut | Action |
 | --- | --- |
@@ -93,7 +93,7 @@ The plugin's small shell service watches the committed Omarchy theme name and ch
 - **Download all** prepares 122 choices for offline use from 83 archives (about 125 MB), including copies of installed favorites from the collection. A download may include several variants. The progress bar shows the current archive and the overall archive count. Cancel closes the download operation and previously completed packs remain available. A failed source leaves completed downloads available.
 - [Source credits](CREDITS.md) and [pinned checksums](sources.json) document the downloads. The helper reads cursor data from HTTPS tar and zip archives, including several Arch archives, without installing packages or running downloaded code. If the archive changes, the plugin rejects it. Report a stale download link with its theme name.
 - Local installs go into `~/.local/share/icons`. Personal packs are in `~/.local/share/cursor-picker/packs`. Previews for installed or cached themes are generated in `~/.cache/cursor-picker/previews`. These paths follow XDG data and cache settings.
-- The previous cursor and preferences are saved under `~/.local/share/io.github.ahmed-zekry.cursor-picker`. Apply updates GSettings and the live Hyprland cursor. On a fresh installation it saves the login cursor in this same private directory and registers it with Omarchy through a dedicated link at `~/.config/omarchy/hooks/post-boot.d/io.github.ahmed-zekry.cursor-picker`. Restore removes the plugin’s login override and recovers the previous cursor and size.
+- The previous cursor and preferences are saved under `~/.local/share/io.github.ahmed-zekry.cursor-picker`. Apply updates GSettings and the live Hyprland cursor. It also writes `~/.local/share/icons/default/index.theme`, a one-line theme that inherits your selection, because X11 applications such as Steam load the theme called `default` and do not follow the live cursor. A `default` theme of your own is left untouched. On a fresh installation it saves the login cursor in this same private directory and registers it with Omarchy through a dedicated link at `~/.config/omarchy/hooks/post-boot.d/io.github.ahmed-zekry.cursor-picker`. Restore removes the plugin’s login override and its `default` theme, and recovers the previous cursor and size.
 
 ### Upgrading from an earlier version
 

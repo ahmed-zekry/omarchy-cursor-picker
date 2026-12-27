@@ -119,6 +119,47 @@ def login_script(name, size):
     return f"#!/bin/sh\nexec hyprctl setcursor {name} {size}\n"
 
 
+def default_theme(name):
+    return ("[Icon Theme]\nName=Default\n"
+            "Comment=Written by Cursor Studio so X11 applications follow the selected cursor\n"
+            f"Inherits={name}\n")
+
+
+def follow_default(name):
+    """Point the per-user "default" cursor theme at the selection, or remove it.
+
+    X11 applications running through XWayland, such as Steam, do not follow
+    the live Hyprland or GSettings cursor. They load the theme named by
+    XCURSOR_THEME as inherited from their launcher at login, and otherwise
+    the theme called "default". A default theme that belongs to the user is
+    never replaced.
+    """
+    path = lib.ICONS[0] / "default/index.theme"
+    folder = path.parent
+    try:
+        if folder.is_symlink() or path.is_symlink():
+            return False
+        if folder.exists():
+            if [entry.name for entry in folder.iterdir()] not in ([], ["index.theme"]):
+                return False
+            if path.exists():
+                match = re.search(r"^Inherits=(.+)$", path.read_text(), re.MULTILINE)
+                if not match or path.read_text() != default_theme(match[1]):
+                    return False
+        if name:
+            if not lib.NAME.fullmatch(name):
+                raise ValueError("Unsupported theme")
+            atomic(path, default_theme(name))
+            path.chmod(0o644)
+        elif folder.exists():
+            path.unlink(missing_ok=True)
+            folder.rmdir()
+        return True
+    except (OSError, ValueError) as exc:
+        print("Default cursor theme:", type(exc).__name__, file=sys.stderr)
+        return False
+
+
 def read_optional(path):
     if path.is_symlink():
         raise ValueError("Symlinked configuration")
@@ -224,6 +265,8 @@ def change(name=None, size=None, baseline=None):
         if new_login is None:
             owned_link(LOGIN_HOOK, login_path, False)
         SNAPSHOT.unlink()
+    # The cursor is already live. Applications started later follow this.
+    follow_default(None if restore else name)
     return name, size
 
 

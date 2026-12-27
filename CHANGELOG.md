@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2
+
+- Show the selected cursor in X11 applications such as Steam, which previously fell back to the system default. Apply, kept trials and theme matching now point the per-user `default` cursor theme at the selection, and Restore removes it. Restart an application that was already running.
+- Leave a `default` cursor theme that belongs to the user untouched.
+
 ## 1.3.1
 
 - Link the exact editable source revision for every bundled preview family, including Capitaine, Vimix and Oreo.
