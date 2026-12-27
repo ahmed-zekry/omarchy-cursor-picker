@@ -25,5 +25,6 @@
   "sizeHint": "Arrow keys to resize",
   "close": "Close",
   "consent": "Apply saves this choice in Hyprland autostart and desktop settings.",
-  "incomplete": "Preview unavailable"
+  "incomplete": "Preview unavailable",
+  "previewConsent": "These previews are available offline. Download the theme before applying your selected size."
 }

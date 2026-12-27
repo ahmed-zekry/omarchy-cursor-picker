@@ -2,7 +2,7 @@
 
 Search cursor themes, try different sizes against dark and light backgrounds, then press **Enter** to apply. Cursor Studio runs as an on-demand overlay inside Omarchy Shell. It supports English and Arabic.
 
-![Cursor Studio theme selection with searchable cursor previews](preview.png)
+![Cursor Studio on a fresh installation, with all curated previews visible](preview.png)
 
 ## Install
 
@@ -35,8 +35,8 @@ Existing installations can run the same menu-add command again to update the men
 
 Press **Super + Space**, search for **Cursor Studio**, and open it.
 
-1. Type a theme name or move with **↑** and **↓**. Click a row or press **Enter**. A download requires a separate confirmation.
-2. Choose a size with the arrow keys or mouse. The preview uses a static frame from the actual theme, scaled to illustrate the selected size. Available shapes vary. Desktop scaling and the sizes supplied by the theme can affect the final result.
+1. Type a theme name or move with **↑** and **↓**. Click a row or press **Enter**. Previews for all 21 curated themes work immediately, even for themes that have never been downloaded.
+2. Choose a size with the arrow keys or mouse. The preview uses a static frame from the actual theme, scaled to illustrate the selected size. Available shapes vary. Desktop scaling and the sizes supplied by the theme can affect the final result. If the theme is unavailable locally, choose a size, select **Download**, and confirm. Your size preference is retained when you return to the preview.
    ![Hackneyed at 48 pixels in the Cursor Studio size view](docs/size-preview.png)
 
 3. Press **Enter** or click **Apply**. Reopen applications that still show the previous cursor.
@@ -47,10 +47,10 @@ The first 21 entries are curated. Other detected local Xcursor themes follow. De
 
 ## Downloads and privacy
 
-- **Installed** uses an existing theme. **Offline** uses a saved pack and unpacks it only when applied. **Download** asks before contacting a source. No network requests run at startup or while searching.
+- **Installed** uses an existing theme. **Offline** uses a saved pack and unpacks it only when applied. **Download** asks before contacting a source. No network requests run at startup or while searching. The plugin includes lightweight static preview images for every curated theme.
 - **Download all** prepares 21 choices for offline use, including copies of installed favorites from the collection. A download may include several variants. It can take a few minutes. A failed source leaves completed downloads available.
 - [Source credits](CREDITS.md) and [pinned checksums](sources.json) document the downloads. The helper reads cursor data from HTTPS archives, including several Arch archives, without installing packages or running downloaded code. If the archive changes, the plugin rejects it. Report a stale download link with its theme name.
-- Local installs go into `~/.local/share/icons`. Personal packs are in `~/.local/share/cursor-picker/packs`. Thumbnail images are cached in `~/.cache/cursor-picker/previews`. These paths follow XDG data and cache settings.
+- Local installs go into `~/.local/share/icons`. Personal packs are in `~/.local/share/cursor-picker/packs`. Previews for installed or saved themes are generated in `~/.cache/cursor-picker/previews`. These paths follow XDG data and cache settings.
 - The previous cursor is saved under `~/.local/share/io.github.ahmed-zekry.cursor-picker`. Apply updates the desktop cursor theme and size through GSettings, calls Hyprland, and maintains a marked block in `~/.config/hypr/autostart.lua` for the next login. Symlinked configuration files and conflicting legacy settings require manual review.
 
 ## Remove

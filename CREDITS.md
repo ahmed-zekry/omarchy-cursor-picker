@@ -19,6 +19,27 @@ Cursor Studio is an independent project for Omarchy. The MIT license in this rep
 
 For OpenDesktop and Pling the plugin resolves temporary HTTPS links through the OpenDesktop public API. The source IDs, file slots, archive URLs and expected SHA-256 checksums are in [sources.json](sources.json).
 
+## Bundled preview images
+
+The `previews/` directory contains 84 static PNG renderings of the first frame nearest 64 pixels from the 21 curated Xcursor variants. They show the arrow, hand, text and horizontal resize shapes. They retain their respective original artwork licenses. These are display assets, with no installable Xcursor or Hyprcursor files included. The plugin code remains MIT-licensed.
+
+The verified archive sources and SHA-256 hashes in [sources.json](sources.json) identify the releases used. The [preview generator](tools/generate_previews.py) reproduces the PNG files from prepared offline packs of those releases.
+
+| Preview family | Artwork attribution and corresponding upstream source | Terms |
+| --- | --- | --- |
+| Bibata Modern | [ful1e5, Bibata Cursor v2.0.7](https://github.com/ful1e5/Bibata_Cursor/tree/v2.0.7) | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
+| Vimix | [Vince Liuice, Vimix Cursors](https://github.com/vinceliuice/Vimix-cursors), based on Capitaine | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
+| Nordzy | [gboehm, Nordzy Cursors v2.5.0](https://gitlab.com/gboehm/Nordzy-cursors/-/tree/v2.5.0), based on Vimix and cz-Viator | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
+| Adwaita | [GNOME Project, Adwaita Icon Theme 51.0](https://gitlab.gnome.org/GNOME/adwaita-icon-theme/-/tree/51.0) | [LGPL-3.0 option](docs/artwork-licenses/LGPL-3.0.txt), [upstream notice](docs/artwork-licenses/Adwaita-COPYING.txt) |
+| Capitaine | [Keefer Rourke and contributors, Capitaine Cursors](https://github.com/keeferrourke/capitaine-cursors), based on Breeze | [LGPL-3.0 or later](docs/artwork-licenses/LGPL-3.0.txt), [upstream notice](docs/artwork-licenses/Capitaine-COPYING.txt) |
+| Hackneyed | [Richard Ferreira, Hackneyed 0.9.3](https://gitlab.com/Enthymeme/hackneyed-x11-cursors/-/tree/0.9.3) | MIT/X11, notice below |
+| Comix | [Jens Luetkens and contributors, ComixCursors](https://gitlab.com/limitland/comixcursors) | [GPL-3.0 or later](docs/artwork-licenses/GPL-3.0.txt), [copyright notice](docs/artwork-licenses/comix-COPYING.txt), [authors](docs/artwork-licenses/comix-AUTHORS.txt) |
+| Quintom | [Burning Cube, Quintom Cursors](https://gitlab.com/Burning_Cube/quintom-cursor-theme/-/tree/d23e573) | [GPL-3.0 option](docs/artwork-licenses/GPL-3.0.txt), [upstream notice](docs/artwork-licenses/quintom-COPYING.txt) |
+| Breeze Dark | [Ken Vermette and KDE contributors, Breeze 6.8.3 cursor source](https://invent.kde.org/plasma/breeze/-/tree/v6.8.3/cursors/Breeze) | [Upstream COPYING](docs/artwork-licenses/breeze-COPYING.txt), [COPYING-ICONS](docs/artwork-licenses/breeze-COPYING-ICONS.txt), [authors](docs/artwork-licenses/breeze-AUTHORS.txt). Arch package specifies [LGPL-2.0 or later](docs/artwork-licenses/LGPL-2.0-or-later.txt). |
+| Qogir | [Vince Liuice, Qogir cursor source](https://github.com/vinceliuice/Qogir-icon-theme/tree/2025-02-15/src/cursors), based on Capitaine | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
+| Material | [Alexey Varfolomeev, Material Cursors](https://github.com/varlesh/material-cursors/tree/2a5f302) | [GPL-2.0](docs/artwork-licenses/GPL-2.0.txt), [authors](docs/artwork-licenses/material-AUTHORS.txt) |
+| Sunity | [alvatip, Sunity 2.0](https://github.com/alvatip/Sunity-cursors/tree/2.0), based on Breeze and Radioactive | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
+
 ## Screenshot artwork
 
 The main [theme selection screenshot](preview.png) demonstrates a collection of installed and curated themes. Cursor thumbnails are rendered from the original Xcursor files and scaled for presentation. The depicted artwork retains its original license. The main screenshot is available under GPL-3.0, and the plugin code remains MIT-licensed.

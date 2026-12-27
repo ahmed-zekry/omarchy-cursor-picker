@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.ahmed-zekry.cursor-picker",
   "name": "Cursor Studio",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "author": "Ahmed Zekry",
   "description": "Search, preview and switch cursor themes and sizes from the Omarchy menu. Includes an optional offline collection.",
   "license": "MIT",

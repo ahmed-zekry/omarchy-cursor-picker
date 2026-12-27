@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3
+
+- Show static offline previews for all 21 curated themes on a fresh installation.
+- Let users compare shapes and sizes before downloading a theme, retaining the chosen size afterward.
+- Document the original artwork sources and licenses.
+
 ## 1.0.2
 
 - Rename Cursor Picker to Cursor Studio throughout the interface and documentation.

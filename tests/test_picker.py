@@ -134,6 +134,18 @@ class PickerTests(unittest.TestCase):
         self.assertTrue(entry["images"][0].endswith("left_ptr.png"))
         self.assertTrue(library.png(frame()).startswith(b"\x89PNG"))
 
+    def test_first_run_previews_without_downloads(self):
+        with patch.object(library, "fetch") as fetch:
+            rows = library.listing("Adwaita")
+            fetch.assert_not_called()
+        for row in rows:
+            if row["curated"] and row["status"] == "download":
+                self.assertEqual(len(row["images"]), 4)
+                for image in row["images"]:
+                    self.assertIn("/previews/", image)
+                    self.assertNotIn("/icons/", image)
+        self.assertFalse(library.PACKS.exists())
+
     def test_checksum(self):
         with patch.object(library, "fetch", return_value=b"corrupt"):
             with self.assertRaises(ValueError):

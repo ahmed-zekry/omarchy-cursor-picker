@@ -62,14 +62,14 @@ Rectangle {
     }
     function back() {
         if (busy) { dismiss(); return }
-        if (page !== "list") go("list")
+        if (page === "download" && choice) go("size")
+        else if (page !== "list") go("list")
         else if (search.text) search.clear()
         else dismiss()
     }
     function select(row) {
         if (!row || busy) return
         choice = row
-        if (row.status === "download") { go("download"); return }
         let options = [16,20,24,28,32,36,40,48,56,64,72,96]
         if (!options.includes(currentSize) && currentSize > 0 && currentSize <= 256)
             options = options.concat([currentSize]).sort((a,b) => a-b)
@@ -82,7 +82,10 @@ Rectangle {
         if (busy) return
         errorKey = ""
         if (page === "list") select(matches[list.currentIndex])
-        else if (page === "size") execute(["apply", choice.key, String(pixels)])
+        else if (page === "size") {
+            if (choice.status === "download") go("download")
+            else execute(["apply", choice.key, String(pixels)])
+        }
         else if (page === "download") execute(["download", choice.key])
         else execute([page])
     }
@@ -97,9 +100,15 @@ Rectangle {
         currentSize = result.size
         complete = result.complete
         canRestore = result.canRestore
+        if (op === "download" && choice) {
+            const updated = rows.find(row => row.key === choice.key)
+            if (updated) choice = updated
+            go("size")
+            if (result.failed.length || !updated || updated.status === "download") errorKey = "failed"
+            return
+        }
         go("list")
         if (result.failed.length) errorKey = "failed"
-        else if (op === "download" && choice) Qt.callLater(function() { root.select(root.rows.find(r => r.key === root.choice.key)) })
         if (op === "list") list.currentIndex = 0
     }
     function navigate(event) {
@@ -334,7 +343,7 @@ Rectangle {
         Label {
             visible: root.page === "size" && !root.busy
             Layout.fillWidth: true
-            text: strings.t("consent")
+            text: strings.t(root.choice && root.choice.status === "download" ? "previewConsent" : "consent")
             font.pixelSize: Commons.Style.font.bodySmall
             wrapMode: Text.WordWrap
             opacity: 0.8
@@ -384,7 +393,7 @@ Rectangle {
             }
             Action {
                 visible: root.page !== "list"
-                text: strings.t(root.page === "size" ? "apply" : root.page === "restore" ? "restore" : "download")
+                text: strings.t(root.page === "size" && root.choice && root.choice.status !== "download" ? "apply" : root.page === "restore" ? "restore" : "download")
                 active: true
                 foreground: root.accent
                 onClicked: root.accept()
