@@ -2,7 +2,7 @@
 
 Search cursor themes, try different sizes against dark and light backgrounds, then press **Enter** to apply. Cursor Studio runs as an on-demand overlay inside Omarchy Shell. It supports English and Arabic.
 
-![Hackneyed at 48 pixels in the Cursor Studio size view](preview.png)
+![Cursor Studio theme selection with searchable cursor previews](preview.png)
 
 ## Install
 
@@ -37,6 +37,8 @@ Press **Super + Space**, search for **Cursor Studio**, and open it.
 
 1. Type a theme name or move with **↑** and **↓**. Click a row or press **Enter**. A download requires a separate confirmation.
 2. Choose a size with the arrow keys or mouse. The preview uses a static frame from the actual theme, scaled to illustrate the selected size. Available shapes vary. Desktop scaling and the sizes supplied by the theme can affect the final result.
+   ![Hackneyed at 48 pixels in the Cursor Studio size view](docs/size-preview.png)
+
 3. Press **Enter** or click **Apply**. Reopen applications that still show the previous cursor.
 
 **Esc** goes back, clears a search or closes the overlay. **Ctrl+D** opens the download-all confirmation when packs are missing. **Ctrl+R** opens Restore after your first change. Restore returns to the cursor and size used before that change.

@@ -19,9 +19,19 @@ Cursor Studio is an independent project for Omarchy. The MIT license in this rep
 
 For OpenDesktop and Pling the plugin resolves temporary HTTPS links through the OpenDesktop public API. The source IDs, file slots, archive URLs and expected SHA-256 checksums are in [sources.json](sources.json).
 
-## Preview credit
+## Screenshot artwork
 
-The screenshot shows Hackneyed 0.9.3 in the Omarchy interface. The following license accompanies the Hackneyed cursor artwork.
+The main [theme selection screenshot](preview.png) demonstrates a collection of installed and curated themes. Cursor thumbnails are rendered from the original Xcursor files and scaled for presentation. The depicted artwork retains its original license. The main screenshot is available under GPL-3.0, and the plugin code remains MIT-licensed.
+
+| Artwork visible | Attribution and source | License |
+| --- | --- | --- |
+| Bibata Modern Ice, Classic, Amber | [ful1e5, Bibata Cursor v2.0.7](https://github.com/ful1e5/Bibata_Cursor/tree/v2.0.7) | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
+| Vimix Dark, White | [Vince Liuice, Vimix Cursors](https://github.com/vinceliuice/Vimix-cursors), based on Capitaine | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
+| Nordzy | [gboehm, Nordzy Cursors v2.5.0](https://gitlab.com/gboehm/Nordzy-cursors/-/tree/v2.5.0) | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
+| Adwaita | [GNOME Project, Adwaita Icon Theme 51.0](https://gitlab.gnome.org/GNOME/adwaita-icon-theme/-/tree/51.0) | [LGPL-3.0](docs/artwork-licenses/LGPL-3.0.txt), [upstream notice](docs/artwork-licenses/Adwaita-COPYING.txt) |
+| Capitaine Dark | [Keefer Rourke and contributors, Capitaine Cursors](https://github.com/keeferrourke/capitaine-cursors), based on KDE Breeze | [LGPL-3.0 or later](docs/artwork-licenses/LGPL-3.0.txt), [upstream notice](docs/artwork-licenses/Capitaine-COPYING.txt) |
+
+The [size selection screenshot](docs/size-preview.png) shows Hackneyed 0.9.3 in the Omarchy interface. The following license accompanies the Hackneyed cursor artwork.
 
 Copyright (C) Richard Ferreira
 
