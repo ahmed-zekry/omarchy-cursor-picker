@@ -192,10 +192,19 @@ def png(data):
             + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 
 
+def catalog_previews(name):
+    """Return bundled static thumbnails, even on a clean offline installation."""
+    if name not in CATALOG:
+        return []
+    directory = ROOT / "previews" / name
+    return [path.as_uri() for shape in SHAPES
+            if (path := directory / (shape + ".png")).is_file()]
+
+
 def previews(name, folder):
     source = folder / "cursors/left_ptr" if folder else pack_path(name)
     if not source.is_file():
-        return []
+        return catalog_previews(name)
     stamp = str(source.stat().st_mtime_ns)
     cache = CACHE / name / stamp
     done = cache / "ready"
@@ -216,7 +225,8 @@ def previews(name, folder):
                     except (ValueError, struct.error, OSError):
                         continue
         done.touch()
-    return [p.as_uri() for shape in SHAPES if (p := cache / (shape + ".png")).is_file()]
+    images = [p.as_uri() for shape in SHAPES if (p := cache / (shape + ".png")).is_file()]
+    return images if (cache / "left_ptr.png").is_file() else catalog_previews(name) or images
 
 
 # The family names cover the curated catalog and known locally installed variants.
@@ -271,7 +281,7 @@ def listing(current):
         try:
             images = previews(key, folder)
         except (OSError, ValueError, tarfile.TarError):
-            images = []
+            images = catalog_previews(key)
         rows.append(dict(key=key, status=status, current=key == current,
                          images=images, curated=key in CATALOG, **theme_metadata(key)))
     return rows

@@ -26,6 +26,9 @@ const read = (filter = "all", query = "", family = "", hand = "all") =>
 assert.equal(read()[0].key, "family:Bibata");
 assert.equal(read()[0].variants, 3);
 assert.equal(read()[0].current, true);
+assert.equal(read()[0].groupStatus, "");
+const missing = rows.slice(0, 3).map(row => ({...row, status: "download", current: false}));
+assert.equal(visibleRows(missing, preferences, "all", "", "", "all")[0].groupStatus, "download");
 assert.deepEqual(read("all", "ice").map(row => row.key), ["Ice", "Ice-Right"]);
 assert.deepEqual(read("all", "", "Bibata", "left").map(row => row.key), ["Ice-Right"]);
 assert.deepEqual(read("all", "", "Bibata", "right").map(row => row.key), ["Ice", "Amber"]);
@@ -34,4 +37,4 @@ assert.equal(read("discover")[0].variants, 2);
 assert.deepEqual(read("favorites").map(row => row.key), ["Ice-Right", "Hackneyed"]);
 assert.deepEqual(read("recent").map(row => row.key), ["Hackneyed", "Ice"]);
 assert.equal(read("all", "<img src=x>").length, 0);
-console.log("11 browser model checks passed");
+console.log("13 browser model checks passed");

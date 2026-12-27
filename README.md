@@ -35,8 +35,8 @@ Existing installations can run the same menu-add command again to update the men
 
 Press **Super + Space**, search for **Cursor Studio**, and open it.
 
-1. Browse the grid or list using the layout button. Use **All**, **Installed**, **Favorites**, **Recent**, or **Discover** to narrow the collection. Type a theme name to search individual variants, or open a family and use the handedness controls. Use the arrow keys to move, and press **Enter** or click a theme. A download requires a separate confirmation.
-2. Choose a size with the arrow keys or mouse. The previously applied size for that cursor is suggested automatically. The preview uses a static frame from the actual theme, scaled to illustrate the selected size. Available shapes vary. Desktop scaling and the sizes supplied by the theme can affect the final result.
+1. Browse the grid or list using the layout button. Use **All**, **Installed**, **Favorites**, **Recent**, or **Discover** to narrow the collection. Type a theme name to search individual variants, or open a family and use the handedness controls. Use the arrow keys to move, and press **Enter** or click a theme. Previews for every curated theme work immediately, including themes that have never been downloaded.
+2. Choose a size with the arrow keys or mouse. The previously applied size for that cursor is suggested automatically. The preview uses a static frame from the actual theme, scaled to illustrate the selected size. Available shapes vary. Desktop scaling and the sizes supplied by the theme can affect the final result. If a theme has not been downloaded, select a size in the preview, then choose **Download** and confirm. Your chosen size is retained when you return to the preview.
    ![Hackneyed at 48 pixels in the Cursor Studio size view](docs/size-preview.png)
 
 3. Press **Enter** or click **Apply**. Reopen applications that still show the previous cursor.
@@ -59,10 +59,10 @@ The curated collection contains 21 original choices plus four left-handed varian
 
 ## Downloads and privacy
 
-- **Installed** uses an existing theme. **Offline** uses a saved pack and unpacks it only when applied. **Download** asks before contacting a source. No network requests run at startup or while searching.
+- **Installed** uses an existing theme. **Offline** uses a saved pack and unpacks it only when applied. **Download** asks before contacting a source. No network requests run at startup or while searching. The static curated preview images ship with the plugin (about 166 KB) and are available even when no themes have been installed or downloaded.
 - **Download all** prepares 25 choices for offline use, including copies of installed favorites from the collection. A download may include several variants. The progress bar shows the current archive and the overall archive count. Cancel closes the download operation and previously completed packs remain available. A failed source leaves completed downloads available.
 - [Source credits](CREDITS.md) and [pinned checksums](sources.json) document the downloads. The helper reads cursor data from HTTPS archives, including several Arch archives, without installing packages or running downloaded code. If the archive changes, the plugin rejects it. Report a stale download link with its theme name.
-- Local installs go into `~/.local/share/icons`. Personal packs are in `~/.local/share/cursor-picker/packs`. Thumbnail images are cached in `~/.cache/cursor-picker/previews`. These paths follow XDG data and cache settings.
+- Local installs go into `~/.local/share/icons`. Personal packs are in `~/.local/share/cursor-picker/packs`. Previews for installed or cached themes are generated in `~/.cache/cursor-picker/previews`. These paths follow XDG data and cache settings.
 - The previous cursor is saved under `~/.local/share/io.github.ahmed-zekry.cursor-picker`. Apply updates GSettings and Hyprland and writes the cursor theme and size to a dedicated `~/.config/hypr/cursor-studio.lua` file. A short marked loader in `autostart.lua` loads it at login. Older inline blocks migrate when Apply is next used, and existing Restore snapshots remain supported. Symlinked configuration files and conflicting settings require manual review. Personal preferences are stored in `preferences.json` beside the snapshot.
 
 ## Remove
@@ -92,4 +92,4 @@ For troubleshooting, run `python3 -IB picker.py list` from the plugin directory.
 
 ## License
 
-[MIT](LICENSE) for the plugin. See [credits](CREDITS.md) for the preview artwork and third-party themes.
+[MIT](LICENSE) for the plugin. See [credits](CREDITS.md) for bundled static preview artwork and third-party themes, including the upstream licenses and corresponding sources.

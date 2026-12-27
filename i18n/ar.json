@@ -68,5 +68,7 @@
   "leftTheme": "%1 (اليد اليسرى)",
   "processedArchive": "تمت معالجة %1",
   "cancel": "إلغاء",
-  "downloadProgressBytes": "تمت معالجة %1 من %2 ملفات · %3٪ من الملف الحالي"
+  "downloadProgressBytes": "تمت معالجة %1 من %2 ملفات · %3٪ من الملف الحالي",
+  "previewConsent": "هذه المعاينات متاحة دون اتصال. نزّل الشكل قبل تطبيق الحجم المختار.",
+  "variantStatus": "%1 · %2"
 }

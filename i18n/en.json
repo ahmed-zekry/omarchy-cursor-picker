@@ -60,5 +60,7 @@
   "leftTheme": "%1 (left-handed)",
   "processedArchive": "Processed %1",
   "cancel": "Cancel",
-  "downloadProgressBytes": "%1 of %2 archives processed · %3% of current archive"
+  "downloadProgressBytes": "%1 of %2 archives processed · %3% of current archive",
+  "previewConsent": "These previews are available offline. Download the theme before applying your selected size.",
+  "variantStatus": "%1 · %2"
 }

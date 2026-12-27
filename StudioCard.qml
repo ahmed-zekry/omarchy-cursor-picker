@@ -76,7 +76,8 @@ Rectangle {
     }
     function back() {
         if (busy) { dismiss(); return }
-        if (page !== "list") go("list")
+        if (page === "download" && choice) go("size")
+        else if (page !== "list") go("list")
         else if (search.text) search.clear()
         else if (family) leaveFamily()
         else dismiss()
@@ -91,7 +92,6 @@ Rectangle {
             return
         }
         choice = row
-        if (row.status === "download") { go("download"); return }
         let options = [16,20,24,28,32,36,40,48,56,64,72,96]
         const savedSize = Object.prototype.hasOwnProperty.call(preferences.sizes, row.key) ? preferences.sizes[row.key] : 0
         let preferred = row.current || !Number.isInteger(savedSize) || savedSize < 1 || savedSize > 256 ? currentSize : savedSize
@@ -106,7 +106,10 @@ Rectangle {
         if (busy || preferenceBusy) return
         errorKey = ""
         if (page === "list") select(matches[selectionIndex])
-        else if (page === "size") execute(["apply", choice.key, String(pixels)])
+        else if (page === "size") {
+            if (choice.status === "download") go("download")
+            else execute(["apply", choice.key, String(pixels)])
+        }
         else if (page === "download") execute(["download", choice.key])
         else execute([page])
     }
@@ -126,9 +129,15 @@ Rectangle {
         currentSize = result.size
         complete = result.complete
         canRestore = result.canRestore
+        if (op === "download" && choice) {
+            const updated = rows.find(row => row.key === choice.key)
+            if (updated) choice = updated
+            go("size")
+            if (result.failed.length || !updated || updated.status === "download") errorKey = "failed"
+            return
+        }
         go("list")
         if (result.failed.length) errorKey = "failed"
-        else if (op === "download" && choice) Qt.callLater(function() { root.select(root.rows.find(r => r.key === root.choice.key)) })
         if (op === "list") selectionIndex = 0
     }
     function positionSelection() {
@@ -179,7 +188,8 @@ Rectangle {
     function statusText(row) {
         if (row.variants) {
             const count = strings.tn("variants", row.variants).arg(number(row.variants))
-            return row.current ? strings.t("activeCount").arg(count) : count
+            return row.current ? strings.t("activeCount").arg(count)
+                : row.groupStatus ? strings.t("variantStatus").arg(count).arg(strings.t(row.groupStatus)) : count
         }
         if (row.current) return row.leftHanded ? strings.t("activeLeft") : "✓ " + strings.t("active")
         if (row.leftHanded) return strings.t("leftStatus").arg(strings.t(row.status))
@@ -480,7 +490,7 @@ Rectangle {
         Label {
             visible: root.page === "size" && !root.busy
             Layout.fillWidth: true
-            text: strings.t("consent")
+            text: strings.t(root.choice && root.choice.status === "download" ? "previewConsent" : "consent")
             font.pixelSize: Commons.Style.font.bodySmall
             wrapMode: Text.WordWrap
             opacity: 0.8
@@ -573,7 +583,7 @@ Rectangle {
             }
             Action {
                 visible: root.page !== "list" && !root.busy
-                text: strings.t(root.page === "size" ? "apply" : root.page === "restore" ? "restore" : "download")
+                text: strings.t(root.page === "size" && root.choice && root.choice.status !== "download" ? "apply" : root.page === "restore" ? "restore" : "download")
                 active: true
                 foreground: root.accent
                 onClicked: root.accept()

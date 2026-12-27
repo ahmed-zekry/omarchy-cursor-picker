@@ -212,6 +212,18 @@ class PickerTests(unittest.TestCase):
         library.read_progress(io.BytesIO(b"\r### 10.0%\r##### 52.5%\r##### 52.5%\r######## 100.0%\n"), updates.append)
         self.assertEqual(updates, [10, 52, 100])
 
+    def test_first_run_previews_without_downloads(self):
+        with patch.object(library, "fetch") as fetch:
+            rows = library.listing("Adwaita")
+            fetch.assert_not_called()
+        for row in rows:
+            if row["curated"] and row["status"] == "download":
+                self.assertEqual(len(row["images"]), 4)
+                for image in row["images"]:
+                    self.assertIn("/previews/", image)
+                    self.assertNotIn("/icons/", image)
+        self.assertFalse(library.PACKS.exists())
+
     def test_checksum(self):
         with patch.object(library, "fetch", return_value=b"corrupt"):
             with self.assertRaises(ValueError):

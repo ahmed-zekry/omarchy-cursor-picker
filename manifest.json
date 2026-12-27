@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.ahmed-zekry.cursor-picker",
   "name": "Cursor Studio",
-  "version": "1.1.0-beta.1",
+  "version": "1.1.0-beta.2",
   "author": "Ahmed Zekry",
   "description": "Browse cursor families, preview themes and sizes, save favorites, and download optional offline themes.",
   "license": "MIT",

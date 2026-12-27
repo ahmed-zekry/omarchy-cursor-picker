@@ -43,6 +43,7 @@ function visibleRows(rows, preferences, filter, query, family, hand) {
                 variants: members.length,
                 images: representative.images,
                 status: representative.status,
+                groupStatus: members.every(item => item.status === members[0].status) ? members[0].status : "",
                 current: members.some(item => item.current),
                 leftHanded: false
             })

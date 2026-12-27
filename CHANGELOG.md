@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0-beta.2
+
+- Bundle lightweight static previews for all 25 curated themes, including four cursor shapes each.
+- Show the theme and size preview before downloading a missing theme.
+- Retain the selected size when the verified download completes.
+- Document the preview artwork sources and licenses.
+
 ## 1.1.0-beta.1
 
 - Browse a responsive grid or list, switch between collection filters and group related cursor variants.
