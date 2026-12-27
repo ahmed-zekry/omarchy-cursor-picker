@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0-beta.2
+
+- React to committed Omarchy theme changes from a native shell service instead of waiting for the asynchronous theme-set hook.
+- Retain all existing mappings, retire the managed beta hook, and retry temporary desktop failures.
+
 ## 1.2.0-beta.1
 
 - Try installed or offline-ready cursors on the desktop for ten seconds with an independent user-service rollback.

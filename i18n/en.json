@@ -83,7 +83,7 @@
   "matchDisabled": "Automatic switching is off",
   "matchEnable": "Enable",
   "matchDisable": "Disable",
-  "matchHookConsent": "Enabling adds a theme-set hook. Saved mappings apply when you switch an Omarchy theme. No background downloads.",
+  "matchHookConsent": "Saved mappings apply when Omarchy selects a theme. Automatic matching uses local files and makes no background downloads.",
   "matchChoose": "Assign %1 at %2 px to an Omarchy theme or mode:",
   "matchManage": "Select a saved mapping to remove it. To assign a cursor, choose a theme and size, then Associate.",
   "matchCurrent": "%1 · Current theme",
@@ -95,6 +95,5 @@
   "matchPrecedence": "Specific theme mappings override light and dark.",
   "matchSaved": "Mapping saved. Applies on the next matching theme switch.",
   "matchRemoved": "Mapping removed.",
-  "matchSwitchUpdated": "Automatic switching updated.",
-  "matchHookMissing": "Automatic switching needs its hook"
+  "matchSwitchUpdated": "Automatic switching updated."
 }

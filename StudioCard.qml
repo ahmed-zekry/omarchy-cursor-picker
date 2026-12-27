@@ -14,7 +14,7 @@ Rectangle {
     readonly property string trialThumbnail: trial ? ((rows.find(row => row.key === trial.key) || {}).images || [])[0] || "" : ""
     property var progress: ({stage:"", finished:0, total:0, label:""})
     property var preferences: ({layout:"grid", favorites:[], recent:[], sizes:{}, autoSwitch:false, associations:{}})
-    property var desktopTheme: ({current:"", mode:"", themes:[], hookInstalled:false})
+    property var desktopTheme: ({current:"", mode:"", themes:[]})
     property bool associationFromSize: false
     property string filter: "all"
     property string family: ""

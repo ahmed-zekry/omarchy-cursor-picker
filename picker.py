@@ -343,41 +343,22 @@ def theme_context():
         mode = command("omarchy-theme-color", "mode")
     except (OSError, subprocess.SubprocessError):
         mode = ""
+    return dict(current=active, mode=mode if mode in assoc.MODES else "", themes=available)
+
+
+def retire_legacy_hook():
+    """Migrate earlier beta installations, preserving any custom hooks."""
     try:
-        hook_installed = read_optional(THEME_HOOK) == HOOK_CONTENT
-    except (ValueError, OSError):
-        hook_installed = False
-    return dict(current=active, mode=mode if mode in assoc.MODES else "", themes=available,
-                hookInstalled=hook_installed)
+        if read_optional(THEME_HOOK) == HOOK_CONTENT:
+            replace_optional(THEME_HOOK, HOOK_CONTENT, None)
+    except (OSError, ValueError):
+        pass
 
 
 def set_auto_switch(enable, path, preferences):
-    try:
-        previous = read_optional(THEME_HOOK)
-    except ValueError:
-        if enable:
-            raise
-        preferences["autoSwitch"] = False
-        prefs.save(path, preferences)
-        return
-    if previous is not None and previous != HOOK_CONTENT:
-        if enable:
-            raise ValueError("Existing Cursor Studio hook was customized")
-        # Disable the backend even when a user has replaced the hook. Preserve
-        # the user's file instead of removing content we no longer own.
-        preferences["autoSwitch"] = False
-        prefs.save(path, preferences)
-        return
-    new = HOOK_CONTENT if enable else None
-    replace_optional(THEME_HOOK, previous, new)
-    if enable:
-        THEME_HOOK.chmod(0o700)
-    try:
-        preferences["autoSwitch"] = enable
-        prefs.save(path, preferences)
-    except Exception:
-        replace_optional(THEME_HOOK, new, previous)
-        raise
+    preferences["autoSwitch"] = enable
+    prefs.save(path, preferences)
+    retire_legacy_hook()
 
 
 def apply_association(slug, preferences):
@@ -397,8 +378,9 @@ def apply_association(slug, preferences):
         return False
     if current_theme() != slug:
         return False
-    if tuple(current()) != (name, size):
-        change(name, size)
+    # Reapply even if GSettings reports the same cursor. Hyprland may
+    # have reloaded its runtime cursor during the desktop theme change.
+    change(name, size)
     return True
 
 
@@ -420,6 +402,7 @@ def run(op, *args):
         return result
     active_trial = recover_trial()
     if op == "theme-switch":
+        retire_legacy_hook()
         preferences = prefs.load(preference_path())
         if preferences["autoSwitch"] and current_theme() == args[0]:
             if active_trial:
@@ -506,6 +489,8 @@ def run(op, *args):
             report_progress("done", index + 1, total, label)
     elif op != "list":
         raise ValueError("Unknown command")
+    if op == "list":
+        retire_legacy_hook()
     name, size = current()
     return dict(rows=lib.listing(name), size=size, canRestore=SNAPSHOT.is_file(),
                 preferences=preferences, trial=trial_view(active_trial), desktopTheme=theme_context(),
@@ -516,8 +501,8 @@ if __name__ == "__main__":
     try:
         STATE.mkdir(parents=True, exist_ok=True)
         with (STATE / "lock").open("w") as lock:
-            # Theme-set runs in the background and can wait for an active
-            # explicit picker operation. Interactive calls fail promptly.
+            # Background matching waits for any explicit picker operation.
+            # Interactive calls fail promptly.
             flags = fcntl.LOCK_EX if len(sys.argv) > 1 and sys.argv[1] == "theme-switch" else fcntl.LOCK_EX | fcntl.LOCK_NB
             fcntl.flock(lock, flags)
             print(json.dumps(run(*sys.argv[1:])))

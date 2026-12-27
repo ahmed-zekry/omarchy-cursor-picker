@@ -13,7 +13,6 @@ Item {
     property bool busy: false
     readonly property var mappings: preferences.associations || ({})
     readonly property bool autoEnabled: preferences.autoSwitch === true
-    readonly property bool hookMissing: autoEnabled && desktopTheme.hookInstalled !== true
     readonly property var targets: {
         const themes = desktopTheme.themes || []
         const current = desktopTheme.current || ""
@@ -89,7 +88,7 @@ Item {
                     Layout.fillWidth: true
                     Label {
                         Layout.fillWidth: true
-                        text: strings.t(root.hookMissing ? "matchHookMissing" : root.autoEnabled ? "matchEnabled" : "matchDisabled")
+                        text: strings.t(root.autoEnabled ? "matchEnabled" : "matchDisabled")
                         font.bold: true
                         color: root.autoEnabled ? root.accent : root.ink
                     }

@@ -270,8 +270,11 @@ class PickerTests(unittest.TestCase):
     def test_associations_precedence_and_local_only(self):
         picker.run("association-save", "theme:nord", "Hackneyed", "36")
         picker.run("association-save", "mode:dark", "Hackneyed", "48")
+        picker.THEME_HOOK.parent.mkdir(parents=True)
+        picker.THEME_HOOK.write_text(picker.HOOK_CONTENT)
         picker.run("auto-switch", "on")
-        self.assertEqual(picker.THEME_HOOK.read_text(), picker.HOOK_CONTENT)
+        self.assertFalse(picker.THEME_HOOK.exists())
+        self.assertTrue(preferences.load(picker.preference_path())["autoSwitch"])
         with patch.object(picker, "command", return_value="dark"), patch.object(picker, "change") as apply:
             with patch.object(library, "fetch") as fetch:
                 self.assertTrue(picker.run("theme-switch", "nord")["matched"])
@@ -292,8 +295,7 @@ class PickerTests(unittest.TestCase):
             picker.run("association-save", "../theme", "Hackneyed", "24")
         picker.THEME_HOOK.parent.mkdir(parents=True)
         picker.THEME_HOOK.write_text("# user's custom hook")
-        with self.assertRaises(ValueError):
-            picker.run("auto-switch", "on")
+        picker.run("auto-switch", "on")
         self.assertEqual(picker.THEME_HOOK.read_text(), "# user's custom hook")
         state = preferences.load(picker.preference_path())
         state["autoSwitch"] = True
@@ -302,6 +304,23 @@ class PickerTests(unittest.TestCase):
         self.assertFalse(preferences.load(picker.preference_path())["autoSwitch"])
         self.assertEqual(picker.THEME_HOOK.read_text(), "# user's custom hook")
         self.assertEqual(association.choose({"mode:light":{"size":32}}, "nord", "dark"), None)
+
+    def test_theme_switch_disabled_and_legacy_migration(self):
+        picker.THEME_HOOK.parent.mkdir(parents=True)
+        picker.THEME_HOOK.write_text(picker.HOOK_CONTENT)
+        with patch.object(picker, "change") as apply:
+            self.assertFalse(picker.run("theme-switch", "nord")["matched"])
+            apply.assert_not_called()
+        self.assertFalse(picker.THEME_HOOK.exists())
+
+    def test_theme_match_reapplies_runtime_if_gtk_already_matches(self):
+        picker.run("association-save", "theme:nord", "Hackneyed", "36")
+        picker.run("auto-switch", "on")
+        with patch.object(picker, "command", return_value="dark"), \
+             patch.object(picker, "current", return_value=("Hackneyed",36)), \
+             patch.object(picker, "change") as apply:
+            self.assertTrue(picker.run("theme-switch", "nord")["matched"])
+            apply.assert_called_once_with("Hackneyed",36)
 
     def test_download_progress_meter(self):
         updates = []

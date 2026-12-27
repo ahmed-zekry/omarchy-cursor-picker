@@ -77,7 +77,7 @@ Automatic matching starts disabled.
 
 The **Auto match** button in the main browser opens the mapping manager. There you can remove mappings or disable automatic switching. A specific desktop theme mapping overrides the light or dark fallback. If no mapping exists, the current cursor is retained. Each mapping stores its own cursor size. Matching uses only installed or saved offline cursor packs.
 
-Enabling installs a single managed script at `~/.config/omarchy/hooks/theme-set.d/cursor-studio`. It calls the local plugin backend after Omarchy completes a theme change. Disabling removes the managed hook and retains the saved mappings. The hook checks that it is handling the current theme and that the plugin is still installed. No background downloads are performed. If a theme is switched during a live trial, the trial is reverted before applying any association.
+The plugin's small shell service watches the committed Omarchy theme name and checks your saved mappings when it changes. This works independently of delayed application retints or theme hooks. Disabling automatic matching retains your saved associations and stops applying them. Upgrades retire the exact managed hook from earlier betas, keeping any custom hooks untouched. No background downloads are performed. If a theme is switched during a live trial, the trial is reverted before applying any association.
 
 ## Downloads and privacy
 
@@ -89,7 +89,7 @@ Enabling installs a single managed script at `~/.config/omarchy/hooks/theme-set.
 
 ## Remove
 
-Finish or revert any active trial before removal. To revert your selection, choose **Restore** or run the restore command below. Omit that command to keep your current theme. Disable automatic matching to remove its managed hook. The menu helper removes the exact menu entry added above.
+Finish or revert any active trial before removal. To revert your selection, choose **Restore** or run the restore command below. Omit that command to keep your current theme. Disable automatic matching before removal. The shell service stops when the plugin is disabled or removed. The menu helper removes the exact menu entry added above.
 
 ```bash
 plugin="$HOME/.config/omarchy/plugins/io.github.ahmed-zekry.cursor-picker"
