@@ -4,9 +4,9 @@ Cursor Studio is an independent project for Omarchy. The MIT license in this rep
 
 | Themes | Source | Download |
 | --- | --- | --- |
-| Bibata Modern Ice, Classic, Amber | [ful1e5](https://github.com/ful1e5/Bibata_Cursor) | GitHub release v2.0.7 |
+| Bibata Modern Ice, Classic, Amber (including left-handed variants) | [ful1e5](https://github.com/ful1e5/Bibata_Cursor) | GitHub release v2.0.7 |
 | Vimix Dark, White | [Vince Liuice](https://github.com/vinceliuice/Vimix-cursors) | Arch archive |
-| Nordzy | [gboehm](https://gitlab.com/gboehm/Nordzy-cursors) | GitLab release v2.5.0 |
+| Nordzy (including left-handed variant) | [gboehm](https://gitlab.com/gboehm/Nordzy-cursors) | GitLab release v2.5.0 |
 | Adwaita | [GNOME](https://gitlab.gnome.org/GNOME/adwaita-icon-theme) | Arch archive |
 | Capitaine Dark, Light | [Keeferrourke](https://github.com/keeferrourke/capitaine-cursors) | Arch archive |
 | Hackneyed | [Richard Ferreira](https://gitlab.com/Enthymeme/hackneyed-x11-cursors) | [OpenDesktop](https://www.opendesktop.org/p/999998/) |

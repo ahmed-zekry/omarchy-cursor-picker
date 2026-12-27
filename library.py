@@ -9,6 +9,7 @@ import struct
 import subprocess
 import tarfile
 import tempfile
+from threading import Thread
 from urllib.parse import urlsplit
 import zlib
 
@@ -28,13 +29,47 @@ SIZES = (16, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72, 96)
 SHAPES = ("left_ptr", "hand2", "xterm", "sb_h_double_arrow")
 
 
-def fetch(url, limit=16_000_000):
-    return subprocess.check_output(["curl", "--fail", "--silent", "--show-error",
-        "--location", "--proto", "=https", "--max-time", "75", "--connect-timeout", "12",
-        "--max-filesize", str(limit), url], timeout=80)
+def read_progress(stream, callback):
+    """Read curl's carriage-return progress meter separately from archive data."""
+    partial = b""
+    previous = -1
+    while chunk := stream.read1(512):
+        records = re.split(rb"[\r\n]", partial + chunk)
+        partial = records.pop()[-512:]
+        for record in records:
+            match = re.search(rb"(\d+(?:\.\d+)?)%\s*$", record)
+            if match:
+                percent = min(100, int(float(match.group(1))))
+                if percent != previous:
+                    callback(percent)
+                    previous = percent
 
 
-def download(source):
+def fetch(url, limit=16_000_000, progress=None):
+    args = ["curl", "--fail", "--show-error", "--location", "--proto", "=https",
+            "--max-time", "75", "--connect-timeout", "12", "--max-filesize", str(limit)]
+    if progress is None:
+        return subprocess.check_output(args + ["--silent", url], timeout=80)
+    with subprocess.Popen(args + ["--progress-bar", url], stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE) as process:
+        reporter = Thread(target=read_progress, args=(process.stderr, progress), daemon=True)
+        reporter.start()
+        try:
+            data = process.stdout.read(limit + 1)
+            if len(data) > limit:
+                raise ValueError("Download exceeds size limit")
+            status = process.wait(timeout=80)
+            if status:
+                raise subprocess.CalledProcessError(status, args)
+            return data
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+            reporter.join(timeout=1)
+
+
+def download(source, progress=None):
     entry = SOURCES[source]
     url = entry["source"]
     if isinstance(url, list):
@@ -43,7 +78,7 @@ def download(source):
         url = json.loads(response)["data"][0][f"downloadlink{slot}"]
         if not (urlsplit(url).hostname or "").endswith(".pling.com"):
             raise ValueError("Unexpected download host")
-    raw = fetch(url)
+    raw = fetch(url, progress=progress) if progress else fetch(url)
     if hashlib.sha256(raw).hexdigest() != entry["sha256"]:
         raise ValueError("Unexpected release checksum")
     return raw
@@ -184,6 +219,42 @@ def previews(name, folder):
     return [p.as_uri() for shape in SHAPES if (p := cache / (shape + ".png")).is_file()]
 
 
+# The family names cover the curated catalog and known locally installed variants.
+# Unknown Xcursor themes keep their own identity.
+FAMILY_PREFIXES = (
+    ("bibata-modern-", "Bibata Modern"),
+    ("bibata-original-", "Bibata Original"),
+    ("vimix", "Vimix"),
+    ("nordzy", "Nordzy"),
+    ("capitaine-cursors", "Capitaine"),
+    ("comixcursors-", "Comix"),
+    ("quintom_", "Quintom"),
+    ("breeze", "Breeze"),
+    ("qogir", "Qogir"),
+    ("material_", "Material"),
+    ("sunity", "Sunity"),
+    ("hackneyed", "Hackneyed"),
+    ("lhackneyed", "Hackneyed"),
+)
+
+
+def theme_metadata(name):
+    lower = name.casefold()
+    family = next((label for prefix, label in FAMILY_PREFIXES if lower.startswith(prefix)), "")
+    left = (
+        (lower.startswith("bibata-") and lower.endswith("-right"))
+        or (lower.startswith("nordzy-") and lower.endswith("-lefthand"))
+        or lower.startswith("lhackneyed")
+        or (lower.startswith("hackneyed-") and lower.endswith("-left"))
+    )
+    label = CATALOG.get(name, (name,))[0]
+    if name not in CATALOG and left:
+        label = re.sub(r"-(Right|lefthand|left)$", "", label, flags=re.IGNORECASE)
+        if lower.startswith("lhackneyed"):
+            label = label[1:]
+    return dict(label=label, family=family, leftHanded=left)
+
+
 def listing(current):
     names = list(CATALOG)
     for base in ICONS:
@@ -201,6 +272,6 @@ def listing(current):
             images = previews(key, folder)
         except (OSError, ValueError, tarfile.TarError):
             images = []
-        rows.append(dict(key=key, label=CATALOG.get(key, (key,))[0], status=status,
-                         current=key == current, images=images, curated=key in CATALOG))
+        rows.append(dict(key=key, status=status, current=key == current,
+                         images=images, curated=key in CATALOG, **theme_metadata(key)))
     return rows

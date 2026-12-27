@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0-beta.1
+
+- Browse a responsive grid or list, switch between collection filters and group related cursor variants.
+- Save favorites, recent selections, the preferred layout and sizes per theme.
+- Filter left-handed variants and download four additional official Bibata Modern and Nordzy variants.
+- Show transfer and archive preparation progress with cancellation.
+- Isolate persistent cursor settings in a dedicated Hyprland Lua file and migrate the original startup block on Apply.
+
 ## 1.0.2
 
 - Rename Cursor Picker to Cursor Studio throughout the interface and documentation.

@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import library
 import picker
+import preferences
 
 
 def frame():
@@ -36,7 +37,7 @@ class PickerTests(unittest.TestCase):
         (folder / "left_ptr").write_bytes(frame())
 
     def test_catalog(self):
-        self.assertEqual(len(library.CATALOG), 21)
+        self.assertEqual(len(library.CATALOG), 25)
         self.assertEqual(set(library.SOURCES), {src for label, src in library.CATALOG.values()})
         self.assertEqual(set(json.loads((library.ROOT / "i18n/en.json").read_text())),
                          set(json.loads((library.ROOT / "i18n/ar.json").read_text())))
@@ -74,22 +75,29 @@ class PickerTests(unittest.TestCase):
 
     def test_apply_restore(self):
         picker.change("Hackneyed", 32)
-        self.assertIn("hyprctl setcursor Hackneyed 32", picker.START.read_text())
+        managed = picker.START.with_name("cursor-studio.lua")
+        self.assertIn(picker.INCLUDE, picker.START.read_text())
+        self.assertIn("hyprctl setcursor Hackneyed 32", managed.read_text())
         picker.START.write_text(picker.START.read_text() + "-- later edit\n")
         picker.change()
         self.activate.assert_called_with("Adwaita", 24)
         self.assertEqual(picker.START.read_text(), "-- user's settings\n-- later edit\n")
         self.assertFalse(picker.SNAPSHOT.exists())
+        self.assertFalse(managed.exists())
 
     def test_legacy_block(self):
         old = picker.make_block("Adwaita", 24)
         picker.START.write_text(old)
         picker.change("Hackneyed", 32)
+        migrated = picker.START.read_text()
         with patch.object(picker, "current", return_value=("Hackneyed", 32)):
             picker.change("Hackneyed", 48)
+        self.assertEqual(picker.START.read_text(), migrated)
         self.assertEqual(picker.START.read_text().count(picker.BEGIN), 1)
+        self.assertIn("Hackneyed 48", picker.START.with_name("cursor-studio.lua").read_text())
         picker.change()
         self.assertEqual(picker.START.read_text(), old)
+        self.assertFalse(picker.START.with_name("cursor-studio.lua").exists())
 
     def test_rollback(self):
         self.activate.side_effect = [RuntimeError(), None]
@@ -98,6 +106,71 @@ class PickerTests(unittest.TestCase):
         self.activate.assert_called_with("Adwaita", 24)
         self.assertFalse(picker.SNAPSHOT.exists())
         self.assertEqual(picker.START.read_text(), "-- user's settings\n")
+        self.assertFalse(picker.START.with_name("cursor-studio.lua").exists())
+
+    def test_unmanaged_settings_file(self):
+        managed = picker.START.with_name("cursor-studio.lua")
+        managed.write_text("-- my own Lua\n")
+        with self.assertRaises(ValueError):
+            picker.change("Hackneyed", 32)
+        self.assertEqual(managed.read_text(), "-- my own Lua\n")
+        self.activate.assert_not_called()
+
+    def test_restore_legacy_snapshot(self):
+        # A user can upgrade after selecting a cursor with 1.0.2.
+        picker.START.write_text(picker.make_block("Adwaita", 24))
+        picker.SNAPSHOT.write_text(json.dumps(dict(name="Adwaita", size=24, block="")))
+        picker.change("Hackneyed", 32)
+        picker.change()
+        self.assertEqual(picker.START.read_text(), "")
+        self.assertFalse(picker.START.with_name("cursor-studio.lua").exists())
+
+    def test_external_settings_change(self):
+        # Restore both startup configuration and live settings independently.
+        legacy = picker.make_block("Hackneyed", 48)
+        picker.START.write_text(legacy)
+        picker.change("Hackneyed", 32)
+        picker.change()
+        self.assertEqual(picker.START.read_text(), legacy)
+        self.activate.assert_called_with("Adwaita", 24)
+
+    def test_preferences_round_trip(self):
+        picker.run("layout", "list")
+        picker.run("favorite", "Hackneyed")
+        picker.run("apply", "Hackneyed", "36")
+        state = picker.run("list")["preferences"]
+        self.assertEqual(state["layout"], "list")
+        self.assertEqual(state["favorites"], ["Hackneyed"])
+        self.assertEqual(state["recent"], ["Hackneyed"])
+        self.assertEqual(state["sizes"], {"Hackneyed": 36})
+        picker.run("favorite", "Hackneyed")
+        self.assertEqual(preferences.load(picker.preference_path())["favorites"], [])
+        with self.assertRaises(ValueError):
+            picker.run("favorite", "<img src=x>")
+
+    def test_preferences_invalid_data(self):
+        path = picker.preference_path()
+        path.write_text(json.dumps(dict(layout="unknown", favorites=["Adwaita", "Adwaita", 7, "<b>"],
+                                        recent=["Hackneyed"], sizes={"Hackneyed": 32, "Adwaita": False})))
+        state = preferences.load(path)
+        self.assertEqual(state["layout"], "grid")
+        self.assertEqual(state["favorites"], ["Adwaita"])
+        self.assertEqual(state["sizes"], {"Hackneyed": 32})
+
+    def test_handedness(self):
+        for name in ("Bibata-Modern-Ice-Right", "Nordzy-cursors-lefthand"):
+            row = next(r for r in library.listing("Hackneyed") if r["key"] == name)
+            self.assertTrue(row["leftHanded"])
+            self.assertTrue(row["family"])
+            self.assertEqual(row["status"], "download")
+        self.assertFalse(library.theme_metadata("capitaine-cursors-light")["leftHanded"])
+
+    def test_progress_messages(self):
+        with patch.object(library, "download", return_value=b"raw"), \
+             patch.object(library, "prepare"), patch.object(picker, "report_progress") as progress:
+            picker.run("download", "Hackneyed")
+        self.assertEqual([call.args[0] for call in progress.call_args_list], ["fetch", "prepare", "done"])
+        self.assertEqual(progress.call_args.args[1:3], (1, 1))
 
     def test_invalid_inputs(self):
         for name in ("../file", 'Unsafe")', "';exit", "<img src=x>", "a\nb"):
@@ -133,6 +206,11 @@ class PickerTests(unittest.TestCase):
         entry = next(row for row in data["rows"] if row["key"] == "Hackneyed")
         self.assertTrue(entry["images"][0].endswith("left_ptr.png"))
         self.assertTrue(library.png(frame()).startswith(b"\x89PNG"))
+
+    def test_download_progress_meter(self):
+        updates = []
+        library.read_progress(io.BytesIO(b"\r### 10.0%\r##### 52.5%\r##### 52.5%\r######## 100.0%\n"), updates.append)
+        self.assertEqual(updates, [10, 52, 100])
 
     def test_checksum(self):
         with patch.object(library, "fetch", return_value=b"corrupt"):

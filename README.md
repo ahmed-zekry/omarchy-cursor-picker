@@ -1,8 +1,8 @@
 # Cursor Studio for Omarchy
 
-Search cursor themes, try different sizes against dark and light backgrounds, then press **Enter** to apply. Cursor Studio runs as an on-demand overlay inside Omarchy Shell. It supports English and Arabic.
+Search cursor themes, try different sizes against dark and light backgrounds, then press **Enter** to apply. Cursor Studio runs as an on-demand overlay inside Omarchy Shell. It supports English and Arabic. The 1.1 beta adds grid and list browsing, cursor families, favorites and per-theme size preferences.
 
-![Cursor Studio theme selection with searchable cursor previews](preview.png)
+![Cursor Studio 1.0.2 theme selection with searchable cursor previews](preview.png)
 
 ## Install
 
@@ -35,23 +35,35 @@ Existing installations can run the same menu-add command again to update the men
 
 Press **Super + Space**, search for **Cursor Studio**, and open it.
 
-1. Type a theme name or move with **↑** and **↓**. Click a row or press **Enter**. A download requires a separate confirmation.
-2. Choose a size with the arrow keys or mouse. The preview uses a static frame from the actual theme, scaled to illustrate the selected size. Available shapes vary. Desktop scaling and the sizes supplied by the theme can affect the final result.
+1. Browse the grid or list using the layout button. Use **All**, **Installed**, **Favorites**, **Recent**, or **Discover** to narrow the collection. Type a theme name to search individual variants, or open a family and use the handedness controls. Use the arrow keys to move, and press **Enter** or click a theme. A download requires a separate confirmation.
+2. Choose a size with the arrow keys or mouse. The previously applied size for that cursor is suggested automatically. The preview uses a static frame from the actual theme, scaled to illustrate the selected size. Available shapes vary. Desktop scaling and the sizes supplied by the theme can affect the final result.
    ![Hackneyed at 48 pixels in the Cursor Studio size view](docs/size-preview.png)
 
 3. Press **Enter** or click **Apply**. Reopen applications that still show the previous cursor.
 
-**Esc** goes back, clears a search or closes the overlay. **Ctrl+D** opens the download-all confirmation when packs are missing. **Ctrl+R** opens Restore after your first change. Restore returns to the cursor and size used before that change.
+| Shortcut | Action |
+| --- | --- |
+| Arrow keys / Page Up / Page Down | Browse items or move between sizes |
+| Enter | Open a family, select a theme or confirm Apply |
+| Esc | Go back, clear search or close |
+| Ctrl+G | Toggle grid and list |
+| Ctrl+B | Toggle favorite on the highlighted individual theme |
+| Ctrl+1–5 | All, Installed, Favorites, Recent, Discover |
+| Ctrl+H | Cycle handedness within a family |
+| Ctrl+D | Download the offline collection |
+| Ctrl+R | Restore the previous cursor settings |
 
-The first 21 entries are curated. Other detected local Xcursor themes follow. Detection looks for a readable `cursors/left_ptr` in the user's icon directories and system icon directories. Simple theme IDs with letters, digits, periods, underscores, plus and minus signs are supported. The list is limited to 256 entries. Hyprcursor-only themes without Xcursor files are outside this release.
+Click a heart to save a favorite. Recent shows up to 20 successfully applied themes. Layout, favorites, recents and remembered sizes are saved locally. Restore returns to the cursor and size used before the first change.
+
+The curated collection contains 21 original choices plus four left-handed variants of Bibata Modern and Nordzy. Additional installed left-handed variants are shown where recognized. Other detected local Xcursor themes follow. Detection looks for a readable `cursors/left_ptr` in the user's icon directories and system icon directories. Simple theme IDs with letters, digits, periods, underscores, plus and minus signs are supported. The list is limited to 256 entries. Hyprcursor-only themes without Xcursor files are outside this release.
 
 ## Downloads and privacy
 
 - **Installed** uses an existing theme. **Offline** uses a saved pack and unpacks it only when applied. **Download** asks before contacting a source. No network requests run at startup or while searching.
-- **Download all** prepares 21 choices for offline use, including copies of installed favorites from the collection. A download may include several variants. It can take a few minutes. A failed source leaves completed downloads available.
+- **Download all** prepares 25 choices for offline use, including copies of installed favorites from the collection. A download may include several variants. The progress bar shows the current archive and the overall archive count. Cancel closes the download operation and previously completed packs remain available. A failed source leaves completed downloads available.
 - [Source credits](CREDITS.md) and [pinned checksums](sources.json) document the downloads. The helper reads cursor data from HTTPS archives, including several Arch archives, without installing packages or running downloaded code. If the archive changes, the plugin rejects it. Report a stale download link with its theme name.
 - Local installs go into `~/.local/share/icons`. Personal packs are in `~/.local/share/cursor-picker/packs`. Thumbnail images are cached in `~/.cache/cursor-picker/previews`. These paths follow XDG data and cache settings.
-- The previous cursor is saved under `~/.local/share/io.github.ahmed-zekry.cursor-picker`. Apply updates the desktop cursor theme and size through GSettings, calls Hyprland, and maintains a marked block in `~/.config/hypr/autostart.lua` for the next login. Symlinked configuration files and conflicting legacy settings require manual review.
+- The previous cursor is saved under `~/.local/share/io.github.ahmed-zekry.cursor-picker`. Apply updates GSettings and Hyprland and writes the cursor theme and size to a dedicated `~/.config/hypr/cursor-studio.lua` file. A short marked loader in `autostart.lua` loads it at login. Older inline blocks migrate when Apply is next used, and existing Restore snapshots remain supported. Symlinked configuration files and conflicting settings require manual review. Personal preferences are stored in `preferences.json` beside the snapshot.
 
 ## Remove
 
@@ -73,6 +85,7 @@ The uninstaller leaves cursor themes, offline packs and previews in your account
 omarchy plugin validate .
 qmllint -I "$OMARCHY_PATH/shell" *.qml
 python3 -B -m unittest discover -s tests
+node tests/test_browser.js  # optional development check, requires Node.js
 ```
 
 For troubleshooting, run `python3 -IB picker.py list` from the plugin directory. If Apply fails, check for conflicting settings in the marked cursor block or a symlinked autostart file. The helper logs failures to standard error.

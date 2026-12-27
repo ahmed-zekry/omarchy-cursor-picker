@@ -2,11 +2,23 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Commons as Commons
 import qs.Ui as Ui
+import "BrowserModel.js" as BrowserModel
 
 Rectangle {
     id: root
     property bool busy: false
     property bool downloading: false
+    property bool preferenceBusy: false
+    property var progress: ({stage:"", finished:0, total:0, label:""})
+    property var preferences: ({layout:"grid", favorites:[], recent:[], sizes:{}})
+    property string filter: "all"
+    property string family: ""
+    property string hand: "all"
+    property int selectionIndex: 0
+    readonly property bool gridMode: preferences.layout === "grid"
+    readonly property int columns: grid.width < Commons.Style.space(550) ? 2 : 3
+    readonly property bool familyHasLeft: !!family && rows.some(row => row.family === family && row.leftHanded)
+    readonly property var activeView: gridMode ? grid : list
     property string errorKey: ""
     property var rows: []
     property bool canRestore: false
@@ -17,9 +29,10 @@ Rectangle {
     property int sizeIndex: 0
     property var sizes: []
     readonly property int pixels: sizes[sizeIndex] || currentSize
-    readonly property var matches: {
-        const query = search.text.trim().toLowerCase()
-        return rows.filter(row => (row.label + " " + row.key).toLowerCase().includes(query))
+    readonly property var matches: BrowserModel.visibleRows(rows, preferences, filter, search.text, family, hand)
+    onMatchesChanged: {
+        selectionIndex = Math.max(0, Math.min(selectionIndex, matches.length - 1))
+        Qt.callLater(positionSelection)
     }
     readonly property color ink: Commons.Color.menu.text
     readonly property color accent: Commons.Color.accent
@@ -33,8 +46,9 @@ Rectangle {
     signal dismiss()
     signal finished(string message)
 
-    implicitWidth: Math.max(Commons.Style.space(552), Commons.Style.font.body * 37)
-    implicitHeight: page === "list" ? rowHeight * 8 + Commons.Style.space(185)
+    implicitWidth: page === "list" ? Math.max(Commons.Style.space(gridMode ? 760 : 650), Commons.Style.font.body * 45)
+                                  : Math.max(Commons.Style.space(552), Commons.Style.font.body * 37)
+    implicitHeight: page === "list" ? Commons.Style.space(gridMode ? 680 : 630)
                     : page === "size" ? Commons.Style.space(506) : Commons.Style.space(250)
     color: Commons.Color.menu.background
     border.width: Math.max(1, Commons.Style.space(2))
@@ -49,7 +63,7 @@ Rectangle {
         search.clear()
         errorKey = ""
         choice = null
-        list.currentIndex = 0
+        selectionIndex = 0
     }
     function focusPage() {
         if (page === "list") search.forceActiveFocus()
@@ -64,33 +78,48 @@ Rectangle {
         if (busy) { dismiss(); return }
         if (page !== "list") go("list")
         else if (search.text) search.clear()
+        else if (family) leaveFamily()
         else dismiss()
     }
     function select(row) {
-        if (!row || busy) return
+        if (!row || busy || preferenceBusy) return
+        if (row.variants) {
+            family = row.family
+            hand = "all"
+            selectionIndex = 0
+            focusPage()
+            return
+        }
         choice = row
         if (row.status === "download") { go("download"); return }
         let options = [16,20,24,28,32,36,40,48,56,64,72,96]
-        if (!options.includes(currentSize) && currentSize > 0 && currentSize <= 256)
-            options = options.concat([currentSize]).sort((a,b) => a-b)
+        const savedSize = Object.prototype.hasOwnProperty.call(preferences.sizes, row.key) ? preferences.sizes[row.key] : 0
+        let preferred = row.current || !Number.isInteger(savedSize) || savedSize < 1 || savedSize > 256 ? currentSize : savedSize
+        if (!options.includes(preferred) && preferred > 0 && preferred <= 256)
+            options = options.concat([preferred]).sort((a,b) => a-b)
         sizes = options
-        sizeIndex = options.indexOf(currentSize)
+        sizeIndex = options.indexOf(preferred)
         if (sizeIndex < 0) sizeIndex = 0
         go("size")
     }
     function accept() {
-        if (busy) return
+        if (busy || preferenceBusy) return
         errorKey = ""
-        if (page === "list") select(matches[list.currentIndex])
+        if (page === "list") select(matches[selectionIndex])
         else if (page === "size") execute(["apply", choice.key, String(pixels)])
         else if (page === "download") execute(["download", choice.key])
         else execute([page])
     }
     function receive(op, result) {
         if (result.error) { errorKey = "error"; return }
+        if (result.preferences) preferences = result.preferences
+        if (op === "favorite" || op === "layout") {
+            Qt.callLater(positionSelection)
+            return
+        }
         if (op === "apply" || op === "restore") {
             finished(op === "restore" ? strings.t("restored")
-                : strings.t("applied").arg(choice.label).arg(number(pixels)))
+                : strings.t("applied").arg(displayLabel(choice)).arg(number(pixels)))
             return
         }
         rows = result.rows
@@ -100,16 +129,81 @@ Rectangle {
         go("list")
         if (result.failed.length) errorKey = "failed"
         else if (op === "download" && choice) Qt.callLater(function() { root.select(root.rows.find(r => r.key === root.choice.key)) })
-        if (op === "list") list.currentIndex = 0
+        if (op === "list") selectionIndex = 0
     }
+    function positionSelection() {
+        if (page === "list" && matches.length > 0)
+            activeView.positionViewAtIndex(selectionIndex, gridMode ? GridView.Contain : ListView.Contain)
+    }
+
+    function move(delta) {
+        if (!matches.length) return
+        selectionIndex = Math.max(0, Math.min(matches.length - 1, selectionIndex + delta))
+        positionSelection()
+    }
+
+    function setFilter(next) {
+        filter = next
+        family = ""
+        hand = "all"
+        selectionIndex = 0
+        Qt.callLater(focusPage)
+    }
+
+    function leaveFamily() {
+        family = ""
+        hand = "all"
+        selectionIndex = 0
+        Qt.callLater(focusPage)
+    }
+
+    function setHand(next) {
+        hand = next
+        selectionIndex = 0
+        Qt.callLater(focusPage)
+    }
+
+    function toggleLayout() {
+        if (!busy && !preferenceBusy) execute(["layout", gridMode ? "list" : "grid"])
+    }
+
+    function toggleFavorite(row) {
+        if (row && !row.variants && !busy && !preferenceBusy) execute(["favorite", row.key])
+    }
+
+    function displayLabel(row) {
+        if (!row) return ""
+        return row.leftHanded ? strings.t("leftTheme").arg(row.label) : row.label
+    }
+
+    function statusText(row) {
+        if (row.variants) {
+            const count = strings.tn("variants", row.variants).arg(number(row.variants))
+            return row.current ? strings.t("activeCount").arg(count) : count
+        }
+        if (row.current) return row.leftHanded ? strings.t("activeLeft") : "✓ " + strings.t("active")
+        if (row.leftHanded) return strings.t("leftStatus").arg(strings.t(row.status))
+        return strings.t(row.status)
+    }
+
     function navigate(event) {
         const key = Commons.Util.readingKey(event)
         if (key === Qt.Key_Escape) back()
-        else if (busy) return
+        else if (busy || preferenceBusy) return
         else if (key === Qt.Key_Enter || key === Qt.Key_Return) accept()
         else if (page === "list") {
-            if (key === Qt.Key_Up) list.decrementCurrentIndex()
-            else if (key === Qt.Key_Down) list.incrementCurrentIndex()
+            if (key === Qt.Key_Up) move(gridMode ? -columns : -1)
+            else if (key === Qt.Key_Down) move(gridMode ? columns : 1)
+            else if (gridMode && key === Qt.Key_Left) move(-1)
+            else if (gridMode && key === Qt.Key_Right) move(1)
+            else if (key === Qt.Key_PageUp) move(gridMode ? -columns * 3 : -8)
+            else if (key === Qt.Key_PageDown) move(gridMode ? columns * 3 : 8)
+            else if (event.modifiers & Qt.ControlModifier && key >= Qt.Key_1 && key <= Qt.Key_5)
+                setFilter(["all", "installed", "favorites", "recent", "discover"][key - Qt.Key_1])
+            else if (event.modifiers & Qt.ControlModifier && key === Qt.Key_H && familyHasLeft)
+                setHand(hand === "all" ? "left" : hand === "left" ? "right" : "all")
+            else if (event.modifiers & Qt.ControlModifier && key === Qt.Key_G) toggleLayout()
+            else if (event.modifiers & Qt.ControlModifier && key === Qt.Key_B) toggleFavorite(matches[selectionIndex])
             else if (event.modifiers & Qt.ControlModifier && key === Qt.Key_R && canRestore) go("restore")
             else if (event.modifiers & Qt.ControlModifier && key === Qt.Key_D && !complete) go("download-all")
             else return
@@ -136,7 +230,7 @@ Rectangle {
     component Action: Ui.Button {
         foreground: root.ink
         bordered: true
-        enabled: !root.busy
+        enabled: !root.busy && !root.preferenceBusy
     }
 
     MouseArea { anchors.fill: parent }
@@ -163,8 +257,15 @@ Rectangle {
             }
             Label {
                 visible: root.page === "list"
-                text: root.number(root.matches.length) + " / " + root.number(root.rows.length)
+                text: strings.tn("results", root.matches.length).arg(root.number(root.matches.length))
                 opacity: 0.65
+            }
+            Action {
+                visible: root.page === "list"
+                text: strings.t(root.gridMode ? "listView" : "gridView")
+                tooltipText: strings.t(root.gridMode ? "showList" : "showGrid")
+                enabled: !root.busy && !root.preferenceBusy
+                onClicked: root.toggleLayout()
             }
             Ui.Button {
                 iconText: "󰅖"
@@ -197,7 +298,7 @@ Rectangle {
                     maximumLength: 96
                     Keys.priority: Keys.BeforeItem
                     Keys.onPressed: event => root.navigate(event)
-                    onTextChanged: list.currentIndex = 0
+                    onTextChanged: root.selectionIndex = 0
                     Label {
                         anchors.fill: parent
                         visible: !search.text && !search.preeditText
@@ -207,64 +308,109 @@ Rectangle {
                 }
             }
         }
-        ListView {
-            id: list
+        RowLayout {
             visible: root.page === "list" && !root.busy
             Layout.fillWidth: true
-            Layout.fillHeight: true
-            model: root.matches
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            keyNavigationWraps: true
-            highlightMoveDuration: 0
-            highlightResizeDuration: 0
-            delegate: Rectangle {
-                id: tile
-                required property var modelData
-                required property int index
-                readonly property bool marked: ListView.isCurrentItem
-                readonly property color fg: marked ? root.accent : root.ink
-                width: ListView.view.width
-                height: root.rowHeight
-                radius: root.miniRadius
-                color: marked ? root.selected : mouse.containsMouse ? root.faint : "transparent"
-                Rectangle { anchors.left: parent.left; width: Commons.Style.space(3); height: parent.height; color: root.accent; visible: tile.marked }
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: root.gap
-                    anchors.rightMargin: root.gap
-                    spacing: root.gap
-                    Image {
-                        Layout.preferredWidth: root.rowHeight * 0.68
-                        Layout.preferredHeight: root.rowHeight * 0.68
-                        source: tile.modelData.images[0] || ""
-                        fillMode: Image.PreserveAspectFit
-                        mipmap: true
-                        Label { anchors.centerIn: parent; visible: !parent.source.toString(); text: "󰇚"; color: tile.fg }
-                    }
-                    Label {
-                        Layout.fillWidth: true
-                        text: tile.modelData.label
-                        color: tile.fg
-                        font.bold: tile.marked || tile.modelData.current
-                    }
-                    Label {
-                        color: tile.fg
-                        opacity: tile.modelData.current || tile.marked ? 1 : 0.65
-                        font.pixelSize: Commons.Style.font.bodySmall
-                        text: tile.modelData.current ? "✓ " + strings.t("active") : strings.t(tile.modelData.status)
-                    }
-                    Label { text: Commons.I18n.rightToLeft ? "‹" : "›"; color: tile.fg; opacity: 0.7 }
-                }
-                MouseArea {
-                    id: mouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: { list.currentIndex = tile.index; root.select(tile.modelData) }
+            spacing: Commons.Style.space(4)
+            Repeater {
+                model: ["all", "installed", "favorites", "recent", "discover"]
+                Action {
+                    required property string modelData
+                    required property int index
+                    text: strings.t("filter." + modelData)
+                    tooltipText: strings.t("filterShortcut").arg(strings.t("filter." + modelData)).arg(root.number(index + 1))
+                    selected: root.filter === modelData
+                    foreground: selected ? root.accent : root.ink
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    onClicked: root.setFilter(modelData)
                 }
             }
-            Label { anchors.centerIn: parent; visible: !list.count; text: strings.t("empty") }
+        }
+        RowLayout {
+            visible: root.page === "list" && !!root.family && !root.busy
+            Layout.fillWidth: true
+            Action {
+                iconText: Commons.I18n.rightToLeft ? "󰁔" : "󰁍"
+                tooltipText: strings.t("back")
+                onClicked: root.leaveFamily()
+            }
+            Label {
+                Layout.fillWidth: true
+                font.bold: true
+                text: root.family
+            }
+            Repeater {
+                model: root.familyHasLeft ? ["all", "right", "left"] : []
+                Action {
+                    required property string modelData
+                    text: strings.t("hand." + modelData)
+                    tooltipText: strings.t("handShortcut")
+                    selected: root.hand === modelData
+                    foreground: selected ? root.accent : root.ink
+                    onClicked: root.setHand(modelData)
+                }
+            }
+        }
+        ListView {
+            id: list
+            visible: root.page === "list" && !root.busy && !root.gridMode
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            model: visible ? root.matches : []
+            currentIndex: root.selectionIndex
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            highlightMoveDuration: 0
+            delegate: ThemeTile {
+                required property var modelData
+                required property int index
+                width: ListView.view.width
+                height: root.rowHeight
+                entry: modelData
+                gridMode: false
+                marked: index === root.selectionIndex
+                favorite: root.preferences.favorites.includes(modelData.key)
+                favoriteText: strings.t(favorite ? "unfavorite" : "favorite")
+                statusText: root.statusText(modelData)
+                actionsEnabled: !root.busy && !root.preferenceBusy
+                onChosen: { root.selectionIndex = index; root.select(modelData) }
+                onFavoriteRequested: root.toggleFavorite(modelData)
+            }
+        }
+        GridView {
+            id: grid
+            visible: root.page === "list" && !root.busy && root.gridMode
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            cellWidth: width / root.columns
+            cellHeight: Commons.Style.space(140)
+            model: visible ? root.matches : []
+            currentIndex: root.selectionIndex
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            highlightMoveDuration: 0
+            delegate: ThemeTile {
+                required property var modelData
+                required property int index
+                width: GridView.view.cellWidth - root.gap
+                height: GridView.view.cellHeight - root.gap
+                entry: modelData
+                gridMode: true
+                marked: index === root.selectionIndex
+                favorite: root.preferences.favorites.includes(modelData.key)
+                favoriteText: strings.t(favorite ? "unfavorite" : "favorite")
+                statusText: root.statusText(modelData)
+                actionsEnabled: !root.busy && !root.preferenceBusy
+                onChosen: { root.selectionIndex = index; root.select(modelData) }
+                onFavoriteRequested: root.toggleFavorite(modelData)
+            }
+        }
+        Label {
+            visible: root.page === "list" && !root.busy && !root.matches.length
+            Layout.fillWidth: true
+            text: strings.t("empty")
+            horizontalAlignment: Text.AlignHCenter
         }
         ColumnLayout {
             visible: root.page === "size" && !root.busy
@@ -272,7 +418,7 @@ Rectangle {
             Layout.fillHeight: true
             spacing: root.gap
             RowLayout {
-                Label { text: strings.t("size").arg(root.choice ? root.choice.label : ""); Layout.fillWidth: true; opacity: 0.8 }
+                Label { text: strings.t("size").arg(root.displayLabel(root.choice)); Layout.fillWidth: true; opacity: 0.8 }
                 Label { text: strings.t("px").arg(root.number(root.pixels)); color: root.accent; font.bold: true }
             }
             RowLayout {
@@ -339,15 +485,52 @@ Rectangle {
             wrapMode: Text.WordWrap
             opacity: 0.8
         }
+        ColumnLayout {
+            visible: root.busy && root.downloading && root.progress.total > 0
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: root.gap
+            Item { Layout.fillHeight: true }
+            Label {
+                Layout.fillWidth: true
+                text: strings.t(root.progress.stage === "prepare" ? "verifyingArchive" : root.progress.stage === "done" ? "processedArchive" : "downloadingArchive").arg(root.progress.label)
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Commons.Style.space(8)
+                radius: height / 2
+                color: root.faint
+                Rectangle {
+                    height: parent.height
+                    radius: parent.radius
+                    width: parent.width * Math.min(1, (root.progress.finished +
+                        (root.progress.stage === "prepare" ? 0.95 :
+                            root.progress.stage === "fetch" && typeof root.progress.percent === "number" ? 0.9 * root.progress.percent / 100 : 0))
+                        / Math.max(1, root.progress.total))
+                    color: root.accent
+                }
+            }
+            Label {
+                Layout.fillWidth: true
+                text: root.progress.stage === "fetch" && typeof root.progress.percent === "number"
+                    ? strings.t("downloadProgressBytes").arg(root.number(root.progress.finished)).arg(root.number(root.progress.total)).arg(root.number(root.progress.percent))
+                    : strings.t("downloadProgress").arg(root.number(root.progress.finished)).arg(root.number(root.progress.total))
+                horizontalAlignment: Text.AlignHCenter
+                opacity: 0.75
+            }
+            Item { Layout.fillHeight: true }
+        }
         Label {
             Layout.fillWidth: true
             Layout.fillHeight: true
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            visible: root.busy || (root.page !== "size" && root.page !== "list")
+            visible: (root.busy && !(root.downloading && root.progress.total > 0)) || (!root.busy && root.page !== "size" && root.page !== "list")
             text: root.busy ? strings.t(root.downloading ? "saving" : "loading")
                 : root.page === "restore" ? strings.t("restoreAsk")
-                : root.page === "download" && root.choice ? strings.t("oneAsk").arg(root.choice.label)
+                : root.page === "download" && root.choice ? strings.t("oneAsk").arg(root.displayLabel(root.choice))
                 : strings.t("allAsk")
         }
         Label {
@@ -362,7 +545,7 @@ Rectangle {
             Layout.fillWidth: true
             spacing: root.gap
             Action {
-                visible: root.page !== "list"
+                visible: root.page !== "list" && !root.busy
                 text: strings.t("back")
                 onClicked: root.back()
             }
@@ -370,7 +553,7 @@ Rectangle {
                 Layout.fillWidth: true
                 opacity: 0.7
                 font.pixelSize: Commons.Style.font.bodySmall
-                text: root.page === "list" ? strings.t("hint") : root.page === "size" ? strings.t("sizeHint") : ""
+                text: root.page === "list" ? strings.t(root.gridMode ? "gridHint" : "hint") : root.page === "size" ? strings.t("sizeHint") : ""
             }
             Action {
                 visible: root.page === "list" && root.canRestore
@@ -382,8 +565,14 @@ Rectangle {
                 text: strings.t("all")
                 onClicked: root.go("download-all")
             }
+            Ui.Button {
+                visible: root.busy && root.downloading
+                bordered: true
+                text: strings.t("cancel")
+                onClicked: root.dismiss()
+            }
             Action {
-                visible: root.page !== "list"
+                visible: root.page !== "list" && !root.busy
                 text: strings.t(root.page === "size" ? "apply" : root.page === "restore" ? "restore" : "download")
                 active: true
                 foreground: root.accent

@@ -74,5 +74,21 @@
   "capitaine-cursors": {
     "source": "https://archive.archlinux.org/packages/c/capitaine-cursors/capitaine-cursors-4-3-any.pkg.tar.zst",
     "sha256": "86cccc178c7f492f72e23fdb8451f72f89c144377dbd3fe4d63a145b60cf0cde"
+  },
+  "Bibata-Modern-Ice-Right": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Ice-Right.tar.xz",
+    "sha256": "a937576804d4cceeffbc0495dc9d053256d5966a96cf14a6b3b5b742611d1e03"
+  },
+  "Bibata-Modern-Classic-Right": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Classic-Right.tar.xz",
+    "sha256": "4f28287989c61fbf369a8220ab0549bb51971890e9f03098b7d1e728d0ed1be5"
+  },
+  "Bibata-Modern-Amber-Right": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Amber-Right.tar.xz",
+    "sha256": "9390efb54c54c41d5619d626e84e4dfb4177627b28baa25e1511f51adaaf270a"
+  },
+  "Nordzy-cursors-lefthand": {
+    "source": "https://gitlab.com/gboehm/Nordzy-cursors/-/releases/v2.5.0/downloads/Nordzy-cursors-lefthand.tar.gz",
+    "sha256": "a6ec6a9cfc64a677b26fb07f87de3c3f463b08dab527ad94316fdbfa26d5a756"
   }
 }
