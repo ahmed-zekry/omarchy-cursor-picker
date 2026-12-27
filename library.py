@@ -5,12 +5,14 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import struct
 import subprocess
 import tarfile
 import tempfile
 from threading import Thread
 from urllib.parse import urlsplit
+import zipfile
 import zlib
 
 ROOT = Path(__file__).resolve().parent
@@ -20,9 +22,13 @@ PACKS = DATA / "cursor-picker/packs"
 CACHE = Path(os.getenv("XDG_CACHE_HOME") or HOME / ".cache") / "cursor-picker/previews"
 ICONS = (DATA / "icons", HOME / ".icons", Path("/usr/local/share/icons"), Path("/usr/share/icons"))
 CATALOG = {}
+# Archive folders holding a theme's cursors. A later folder overrides an earlier one.
+FOLDERS = {}
 for line in (ROOT / "themes.tsv").read_text().splitlines():
-    name, label, source = line.split("\t")
+    name, label, source, *folders = line.split("\t")
     CATALOG[name] = (label, source)
+    if folders:
+        FOLDERS[name] = folders[0].split("|")
 SOURCES = json.loads((ROOT / "sources.json").read_text())
 NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.+-]{0,95}")
 SIZES = (16, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72, 96)
@@ -100,16 +106,57 @@ def pack_path(name):
     return PACKS / (name + ".tar.gz")
 
 
-def unpack(archive, prefix, target):
+class ZipMember:
+    def __init__(self, archive, info):
+        self.name, self.size = info.filename, info.file_size
+        link = stat.S_ISLNK(info.external_attr >> 16) and info.file_size < 256
+        self.linkname = archive.read(info).decode(errors="replace") if link else ""
+        self.regular = not link and not info.is_dir()
+
+    def isfile(self):
+        return self.regular
+
+    def issym(self):
+        return bool(self.linkname)
+
+
+class ZipRelease:
+    """Read a zip release through the part of the tarfile interface that unpack uses."""
+    def __init__(self, raw):
+        self.archive = zipfile.ZipFile(io.BytesIO(raw))
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *error):
+        self.archive.close()
+
+    def __iter__(self):
+        return (ZipMember(self.archive, info) for info in self.archive.infolist())
+
+    def extractfile(self, member):
+        return self.archive.open(member.name)
+
+
+def release(raw):
+    return ZipRelease(raw) if raw[:4] == b"PK\x03\x04" else tarfile.open(fileobj=io.BytesIO(raw))
+
+
+def unpack(archive, prefixes, target):
     """Restrict output to flat cursor files and local aliases. Never write through links."""
     cursors = target / "cursors"
     cursors.mkdir(parents=True)
-    budget = 96 * 1024 * 1024
+    folders = [Path(prefix) / "cursors" for prefix in prefixes]
+    chosen = {}
     for member in archive:
         path = Path(member.name)
-        if path.parent != Path(prefix) / "cursors" or path.name in (".", ".."):
-            continue
-        dest = cursors / path.name
+        if path.parent in folders and path.name not in (".", "..") and (member.isfile() or member.issym()):
+            rank = folders.index(path.parent)
+            if rank >= chosen.get(path.name, (rank,))[0]:
+                chosen[path.name] = rank, member
+    budget = 96 * 1024 * 1024
+    for name, (_, member) in chosen.items():
+        dest = cursors / name
         if member.isfile():
             budget -= member.size
             if budget < 0 or member.size > 32_000_000:
@@ -119,7 +166,7 @@ def unpack(archive, prefix, target):
                 continue
             with dest.open("xb") as out:
                 out.write(data)
-        elif member.issym() and NAME.fullmatch(member.linkname):
+        elif NAME.fullmatch(member.linkname):
             dest.symlink_to(member.linkname)
     if not (cursors / "left_ptr").is_file():
         raise ValueError("Missing pointer")
@@ -128,19 +175,15 @@ def unpack(archive, prefix, target):
 
 def prepare(source, raw):
     PACKS.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=PACKS) as tmp, tarfile.open(fileobj=io.BytesIO(raw)) as archive:
+    with tempfile.TemporaryDirectory(dir=PACKS) as tmp, release(raw) as archive:
         for name, (_, key) in CATALOG.items():
             if source != key or pack_path(name).exists():
                 continue
-            prefix = name
-            if source == "Quintom":
-                prefix = f"quintom-cursor-theme-d23e573/{name} Cursors/{name}"
-            elif source == "Qogir-cursors":
-                prefix = "Qogir-icon-theme-2025-02-15/src/cursors/dist"
-            elif str(SOURCES[source]["source"]).endswith(".zst"):
-                prefix = "usr/share/icons/" + name
+            prefixes = FOLDERS.get(name) or [name]
+            if str(SOURCES[source]["source"]).endswith(".zst"):
+                prefixes = ["usr/share/icons/" + name]
             folder = Path(tmp) / name
-            unpack(archive, prefix, folder)
+            unpack(archive, prefixes, folder)
             output = folder / "ready.tar.gz"
             with tarfile.open(output, "w:gz", compresslevel=3) as pack:
                 pack.add(folder / "cursors", "cursors")
@@ -159,7 +202,7 @@ def install(name):
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         folder = Path(tmp) / name
         with tarfile.open(pack, "r:gz") as archive:
-            unpack(archive, "", folder)
+            unpack(archive, [""], folder)
         folder.rename(target)
 
 
@@ -214,7 +257,7 @@ def previews(name, folder):
             if not folder:
                 folder = Path(tmp) / name
                 with tarfile.open(source) as archive:
-                    unpack(archive, "", folder)
+                    unpack(archive, [""], folder)
             for shape in SHAPES:
                 path = folder / "cursors" / shape
                 if path.is_file():
@@ -234,32 +277,51 @@ def previews(name, folder):
 FAMILY_PREFIXES = (
     ("bibata-modern-", "Bibata Modern"),
     ("bibata-original-", "Bibata Original"),
-    ("vimix", "Vimix"),
-    ("nordzy", "Nordzy"),
+    ("phinger-cursors", "Phinger"),
+    ("catppuccin-", "Catppuccin"),
     ("capitaine-cursors", "Capitaine"),
-    ("comixcursors-", "Comix"),
-    ("quintom_", "Quintom"),
-    ("breeze", "Breeze"),
+    ("macos-white", "Apple Cursor"),
+    ("breezex-rosepine", "Rosé Pine"),
+    ("nordzy", "Nordzy"),
+    ("breezex", "BreezeX"),
+    ("googledot", "GoogleDot"),
+    ("vimix", "Vimix"),
+    ("whitesur", "WhiteSur"),
+    ("graphite", "Graphite"),
     ("qogir", "Qogir"),
-    ("material_", "Material"),
-    ("sunity", "Sunity"),
+    ("volantes", "Volantes"),
+    ("layan", "Layan"),
+    ("fluent", "Fluent"),
+    ("oreo_", "Oreo"),
+    ("future", "Future"),
+    ("comixcursors-", "Comix"),
+    ("banana", "Banana"),
     ("hackneyed", "Hackneyed"),
     ("lhackneyed", "Hackneyed"),
+    # Retired from the catalog. Existing installations stay grouped.
+    ("quintom_", "Quintom"),
+    ("breeze", "Breeze"),
+    ("material_", "Material"),
+    ("sunity", "Sunity"),
 )
 
 
 def theme_metadata(name):
     lower = name.casefold()
     family = next((label for prefix, label in FAMILY_PREFIXES if lower.startswith(prefix)), "")
+    if lower == "macos":
+        family = "Apple Cursor"
     left = (
         (lower.startswith("bibata-") and lower.endswith("-right"))
         or (lower.startswith("nordzy-") and lower.endswith("-lefthand"))
+        or (lower.startswith("phinger-") and lower.endswith("-left"))
+        or lower.startswith("comixcursors-lh-")
         or lower.startswith("lhackneyed")
         or (lower.startswith("hackneyed-") and lower.endswith("-left"))
     )
     label = CATALOG.get(name, (name,))[0]
     if name not in CATALOG and left:
-        label = re.sub(r"-(Right|lefthand|left)$", "", label, flags=re.IGNORECASE)
+        label = re.sub(r"-(Right|lefthand|left)$|(?<=^ComixCursors)-LH", "", label, flags=re.IGNORECASE)
         if lower.startswith("lhackneyed"):
             label = label[1:]
     return dict(label=label, family=family, leftHanded=left)

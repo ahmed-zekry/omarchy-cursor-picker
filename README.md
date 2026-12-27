@@ -2,7 +2,7 @@
 
 Search cursor themes, try different sizes against dark and light backgrounds, then press **Enter** to apply. Cursor Studio runs as an on-demand overlay inside Omarchy Shell. It supports English and Arabic. Version 1.2 includes temporary desktop trials and optional per-theme cursor assignments.
 
-![Cursor Studio first-run theme selection with offline thumbnails](preview.png)
+![Cursor Studio theme selection grid with cursor families and offline thumbnails](preview.png)
 
 ## Install
 
@@ -63,7 +63,7 @@ Open **Cursor Studio** from your configured menu entry or use the direct command
 
 Click a heart to save a favorite. Recent shows up to 20 successfully applied themes. Layout, favorites, recents and remembered sizes are saved locally. Restore returns to the cursor and size used before the first change.
 
-The curated collection contains 21 original choices plus four left-handed variants of Bibata Modern and Nordzy. Additional installed left-handed variants are shown where recognized. Other detected local Xcursor themes follow. Detection looks for a readable `cursors/left_ptr` in the user's icon directories and system icon directories. Simple theme IDs with letters, digits, periods, underscores, plus and minus signs are supported. The list is limited to 256 entries. Hyprcursor-only themes without Xcursor files are outside this release.
+The curated collection contains 122 choices from 22 cursor projects: Bibata, Phinger, Catppuccin Mocha, Capitaine, Apple Cursor, Rosé Pine, Nordzy, BreezeX, GoogleDot, Vimix, WhiteSur, Graphite, Qogir, Volantes, Layan, Fluent, Oreo, Future, Comix, Banana, Hackneyed and Adwaita. Every color accent that a project publishes is included, grouped into families such as Bibata Modern and Bibata Original. Catppuccin is limited to the Mocha flavor in its 16 accents. The 24 official left-handed variants of Bibata, Phinger, Nordzy, Comix and Hackneyed sit beside their right-handed counterparts. Additional installed left-handed variants are shown where recognized. Breeze, Material, Quintom and Sunity left the collection in 1.3. Installed copies of them remain listed and usable. Other detected local Xcursor themes follow. Detection looks for a readable `cursors/left_ptr` in the user's icon directories and system icon directories. Simple theme IDs with letters, digits, periods, underscores, plus and minus signs are supported. The list is limited to 256 entries. Hyprcursor-only themes without Xcursor files are outside this release.
 
 ## Try a cursor on the desktop
 
@@ -89,9 +89,9 @@ The plugin's small shell service watches the committed Omarchy theme name and ch
 
 ## Downloads and privacy
 
-- **Installed** uses an existing theme. **Offline** uses a saved pack and unpacks it only when applied. **Download** asks before contacting a source. No network requests run at startup or while searching. The static curated preview images ship with the plugin (about 166 KB) and are available even when no themes have been installed or downloaded.
-- **Download all** prepares 25 choices for offline use, including copies of installed favorites from the collection. A download may include several variants. The progress bar shows the current archive and the overall archive count. Cancel closes the download operation and previously completed packs remain available. A failed source leaves completed downloads available.
-- [Source credits](CREDITS.md) and [pinned checksums](sources.json) document the downloads. The helper reads cursor data from HTTPS archives, including several Arch archives, without installing packages or running downloaded code. If the archive changes, the plugin rejects it. Report a stale download link with its theme name.
+- **Installed** uses an existing theme. **Offline** uses a saved pack and unpacks it only when applied. **Download** asks before contacting a source. No network requests run at startup or while searching. The static curated preview images ship with the plugin (about 900 KB) and are available even when no themes have been installed or downloaded.
+- **Download all** prepares 122 choices for offline use from 83 archives (about 125 MB), including copies of installed favorites from the collection. A download may include several variants. The progress bar shows the current archive and the overall archive count. Cancel closes the download operation and previously completed packs remain available. A failed source leaves completed downloads available.
+- [Source credits](CREDITS.md) and [pinned checksums](sources.json) document the downloads. The helper reads cursor data from HTTPS tar and zip archives, including several Arch archives, without installing packages or running downloaded code. If the archive changes, the plugin rejects it. Report a stale download link with its theme name.
 - Local installs go into `~/.local/share/icons`. Personal packs are in `~/.local/share/cursor-picker/packs`. Previews for installed or cached themes are generated in `~/.cache/cursor-picker/previews`. These paths follow XDG data and cache settings.
 - The previous cursor and preferences are saved under `~/.local/share/io.github.ahmed-zekry.cursor-picker`. Apply updates GSettings and the live Hyprland cursor. On a fresh installation it saves the login cursor in this same private directory and registers it with Omarchy through a dedicated link at `~/.config/omarchy/hooks/post-boot.d/io.github.ahmed-zekry.cursor-picker`. Restore removes the plugin’s login override and recovers the previous cursor and size.
 

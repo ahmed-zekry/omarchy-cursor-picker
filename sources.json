@@ -1,4 +1,379 @@
 {
+  "Bibata-Modern-Ice": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Ice.tar.xz",
+    "sha256": "a68cae60c4dc706350e194ebc91c5fe48bc7bc9d59e119555834a2a7ee5078ef"
+  },
+  "Bibata-Modern-Ice-Right": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Ice-Right.tar.xz",
+    "sha256": "a937576804d4cceeffbc0495dc9d053256d5966a96cf14a6b3b5b742611d1e03"
+  },
+  "Bibata-Modern-Classic": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Classic.tar.xz",
+    "sha256": "7d3495864e5bbef02f5e77de760b2905903b63c71495a78ef6306d19a3b556d8"
+  },
+  "Bibata-Modern-Classic-Right": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Classic-Right.tar.xz",
+    "sha256": "4f28287989c61fbf369a8220ab0549bb51971890e9f03098b7d1e728d0ed1be5"
+  },
+  "Bibata-Modern-Amber": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Amber.tar.xz",
+    "sha256": "58b7ac00ed3cb45acb6b917cb9807a553873f1cca5c91348c4abaebe638e5884"
+  },
+  "Bibata-Modern-Amber-Right": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Amber-Right.tar.xz",
+    "sha256": "9390efb54c54c41d5619d626e84e4dfb4177627b28baa25e1511f51adaaf270a"
+  },
+  "Bibata-Original-Ice": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Original-Ice.tar.xz",
+    "sha256": "c96ec7515179cadcefa30f7aefd449830e4e0ab878ee13afbc96aa5906692916"
+  },
+  "Bibata-Original-Ice-Right": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Original-Ice-Right.tar.xz",
+    "sha256": "ee7512eaa13357abc2f450e0bb8ae5022161378caca391112ce6496af5443ce3"
+  },
+  "Bibata-Original-Classic": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Original-Classic.tar.xz",
+    "sha256": "158b2e7e1b7f6d0eec1af80a93172960dd083b652fef7589575ee984673cc468"
+  },
+  "Bibata-Original-Classic-Right": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Original-Classic-Right.tar.xz",
+    "sha256": "38de477fb3ab1e2e9ffc237c91cb0d100422616e781c2baed05e1d370b9ff201"
+  },
+  "Bibata-Original-Amber": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Original-Amber.tar.xz",
+    "sha256": "989701009bff90d6ff63f611e7e7c986bdec1850f3852d0fad3d16b483936ea3"
+  },
+  "Bibata-Original-Amber-Right": {
+    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Original-Amber-Right.tar.xz",
+    "sha256": "c3a616f98e2562c4fe9599c5c7af5437cf05d16b5b13994b93d24b759fb79d89"
+  },
+  "phinger-cursors": {
+    "source": "https://github.com/phisch/phinger-cursors/releases/download/v2.2/phinger-cursors-variants.tar.bz2",
+    "sha256": "46d4cfc30a38c19cada3339027b5a78f7b0bf74f3220eba7001c4fdd9d5a6e56"
+  },
+  "catppuccin-mocha-rosewater-cursors": {
+    "source": "https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-mocha-rosewater-cursors.zip",
+    "sha256": "22ed9d3c7aeee8fa77d20b781afc290642ed2eead396631370a92a2581e5c3e9"
+  },
+  "catppuccin-mocha-flamingo-cursors": {
+    "source": "https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-mocha-flamingo-cursors.zip",
+    "sha256": "06a5a3178a82591fc1a7ce8375e1d22845638e24409cb4375f6323f1c4027711"
+  },
+  "catppuccin-mocha-pink-cursors": {
+    "source": "https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-mocha-pink-cursors.zip",
+    "sha256": "095c4e3d645a6717a055c72d7104d713cc0db1df2d8829dd9615d55118879247"
+  },
+  "catppuccin-mocha-mauve-cursors": {
+    "source": "https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-mocha-mauve-cursors.zip",
+    "sha256": "971e113a49de65529b3b706ce8529c1c80f22b2828b9c2f4732b3363fb69fcbb"
+  },
+  "catppuccin-mocha-red-cursors": {
+    "source": "https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-mocha-red-cursors.zip",
+    "sha256": "28d1471278fd623abec42ec672b0c9de61f8f0f84b44db1f180f3b1b034995c4"
+  },
+  "catppuccin-mocha-maroon-cursors": {
+    "source": "https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-mocha-maroon-cursors.zip",
+    "sha256": "20efcd020dd37468a0407c8775105f500a47141f53f30a009ccc8e9535cc517c"
+  },
+  "catppuccin-mocha-peach-cursors": {
+    "source": "https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-mocha-peach-cursors.zip",
+    "sha256": "bc78aedb7a63371bbefc2673a5444df4d8b5bdcd9bde2f4fc55b54a863c29eb9"
+  },
+  "catppuccin-mocha-yellow-cursors": {
+    "source": "https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-mocha-yellow-cursors.zip",
+    "sha256": "00a688658f24abdd5a788180d66043e460b02c9417a4588c5af404426fe1bb2c"
+  },
+  "catppuccin-mocha-green-cursors": {
+    "source": "https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-mocha-green-cursors.zip",
+    "sha256": "376a59f36b190ecb6ee0bcbdf73c7f4f30a339f80d641a59f2b5f9b557ddc753"
+  },
+  "catppuccin-mocha-teal-cursors": {
+    "source": "https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-mocha-teal-cursors.zip",
+    "sha256": "b0fa20a235b7d5a2dc1c96c6966129366f549972e64228a20de6b362a367100d"
+  },
+  "catppuccin-mocha-sky-cursors": {
+    "source": "https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-mocha-sky-cursors.zip",
+    "sha256": "c258d171686b4ab233af1a4d1b78e8615745e36fcdaed48f2e6e0de4ec814198"
+  },
+  "catppuccin-mocha-sapphire-cursors": {
+    "source": "https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-mocha-sapphire-cursors.zip",
+    "sha256": "33f47ba605bde24b5f5369bfa9575e06d507cc09db77bdefb06f873519cd011a"
+  },
+  "catppuccin-mocha-blue-cursors": {
+    "source": "https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-mocha-blue-cursors.zip",
+    "sha256": "b498834df15c5c84a8a31ab7bd3f8e8d31e88b38f0d847759ec20943d016c66d"
+  },
+  "catppuccin-mocha-lavender-cursors": {
+    "source": "https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-mocha-lavender-cursors.zip",
+    "sha256": "9e8c67efd4c8ff75f09196fa8579ca366c5a4ea204f541edd7b49ab0cb44d9cf"
+  },
+  "catppuccin-mocha-dark-cursors": {
+    "source": "https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-mocha-dark-cursors.zip",
+    "sha256": "a4d976491bdb1b1311b2de88327cad3f1c66c2d9da896e0c56362a660c802585"
+  },
+  "catppuccin-mocha-light-cursors": {
+    "source": "https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-mocha-light-cursors.zip",
+    "sha256": "29e530a7e228396c9e4e35fc4b457fb4e77d2872e0ba88cd1ac4bce3099414e3"
+  },
+  "capitaine-cursors": {
+    "source": "https://archive.archlinux.org/packages/c/capitaine-cursors/capitaine-cursors-4-3-any.pkg.tar.zst",
+    "sha256": "86cccc178c7f492f72e23fdb8451f72f89c144377dbd3fe4d63a145b60cf0cde"
+  },
+  "macOS": {
+    "source": "https://github.com/ful1e5/apple_cursor/releases/download/v2.0.1/macOS.tar.xz",
+    "sha256": "9c6e5e13b068ce51a9e90a9abd6ce232ec7d25d4ceb05aa8ac76efbb99c76762"
+  },
+  "BreezeX-RosePine-Linux": {
+    "source": "https://github.com/rose-pine/cursor/releases/download/v1.1.0/BreezeX-RosePine-Linux.tar.xz",
+    "sha256": "b330d59ce8e0e460209f638a97ce772b78d9e6b56ccf63c8a50e9d941289a1af"
+  },
+  "BreezeX-RosePineDawn-Linux": {
+    "source": "https://github.com/rose-pine/cursor/releases/download/v1.1.0/BreezeX-RosePineDawn-Linux.tar.xz",
+    "sha256": "85a9dfc31f68a13d536e67200abeb72956300b5388cd3c239b1ce2e198dcadd8"
+  },
+  "Nordzy-cursors": {
+    "source": "https://gitlab.com/gboehm/Nordzy-cursors/-/releases/v2.5.0/downloads/Nordzy-cursors.tar.gz",
+    "sha256": "88f2a1ed293d7b8145208d8e29537951a237e59acd756805964a8d7494df4900"
+  },
+  "Nordzy-cursors-lefthand": {
+    "source": "https://gitlab.com/gboehm/Nordzy-cursors/-/releases/v2.5.0/downloads/Nordzy-cursors-lefthand.tar.gz",
+    "sha256": "a6ec6a9cfc64a677b26fb07f87de3c3f463b08dab527ad94316fdbfa26d5a756"
+  },
+  "Nordzy-cursors-white": {
+    "source": "https://gitlab.com/gboehm/Nordzy-cursors/-/releases/v2.5.0/downloads/Nordzy-cursors-white.tar.gz",
+    "sha256": "4994146acdec59bbd2c296090e6b4bec29c11c17bc728a9eb535fc7d47d13173"
+  },
+  "Nordzy-cursors-white-lefthand": {
+    "source": "https://gitlab.com/gboehm/Nordzy-cursors/-/releases/v2.5.0/downloads/Nordzy-cursors-white-lefthand.tar.gz",
+    "sha256": "419a18811b137774783dec8de32c84589a39d4f1686a71904d353521a229e82d"
+  },
+  "BreezeX-Dark": {
+    "source": "https://github.com/ful1e5/BreezeX_Cursor/releases/download/v2.0.1/BreezeX-Dark.tar.xz",
+    "sha256": "8cdf743466b0f1565fe5f290dd48ef4c02d91778458d0d3cc56437515255b653"
+  },
+  "BreezeX-Light": {
+    "source": "https://github.com/ful1e5/BreezeX_Cursor/releases/download/v2.0.1/BreezeX-Light.tar.xz",
+    "sha256": "40c1bdb224e611e03c9865a49a5b4f8131974cb6fab30af428c2a1a969484aa8"
+  },
+  "BreezeX-Black": {
+    "source": "https://github.com/ful1e5/BreezeX_Cursor/releases/download/v2.0.1/BreezeX-Black.tar.xz",
+    "sha256": "773b75523748173409ee622841b0f74b1e80617a5c5b3dcbb53a7ac3d06cc233"
+  },
+  "GoogleDot-Black": {
+    "source": "https://github.com/ful1e5/Google_Cursor/releases/download/v2.0.0/GoogleDot-Black.tar.gz",
+    "sha256": "f9d84dccabfac08626a1a48cdbc4af909154988f3d66d39013a844fcafbd00e3"
+  },
+  "GoogleDot-White": {
+    "source": "https://github.com/ful1e5/Google_Cursor/releases/download/v2.0.0/GoogleDot-White.tar.gz",
+    "sha256": "cd369380d6d597fdee01fc72981109bf61933db96efc3b27b49dc88763b3cdb0"
+  },
+  "GoogleDot-Blue": {
+    "source": "https://github.com/ful1e5/Google_Cursor/releases/download/v2.0.0/GoogleDot-Blue.tar.gz",
+    "sha256": "55cfacf39c71d4a1668c1fe6be7c1a5d138f9f68e08df0cea96af4e2422f729d"
+  },
+  "GoogleDot-Red": {
+    "source": "https://github.com/ful1e5/Google_Cursor/releases/download/v2.0.0/GoogleDot-Red.tar.gz",
+    "sha256": "2db37d92d2fd0e9b6144c6560e29f61189c4c96cefd41f2f5b1d440a1befd50d"
+  },
+  "vimix-cursors": {
+    "source": "https://archive.archlinux.org/packages/v/vimix-cursors/vimix-cursors-2020_02_24-6-any.pkg.tar.zst",
+    "sha256": "903c2be438c74951c98b43427f14f85d777aea4a1b502aa420131281626a9872"
+  },
+  "WhiteSur-cursors": {
+    "source": "https://codeload.github.com/vinceliuice/WhiteSur-cursors/tar.gz/e190baf618ed95ee217d2fd45589bd309b37672b",
+    "sha256": "35c817c2c26bc4d2c06801cfe6c924a068ad771d3846c5203b04d1c893dd5664"
+  },
+  "Graphite-cursors": {
+    "source": "https://codeload.github.com/vinceliuice/Graphite-cursors/tar.gz/0249b10b36d30746f08fcb925d456fedb3c54b9d",
+    "sha256": "f99dc6c590bf6a8879f6c583bc89289c3a0b0382d9f02e07abc8060d7470ac38"
+  },
+  "Qogir-cursors": {
+    "source": "https://codeload.github.com/vinceliuice/Qogir-icon-theme/tar.gz/refs/tags/2025-02-15",
+    "sha256": "b0d07cad5601e0341a53a62df0ed111823b75fc38741d435486620a59fb239ee"
+  },
+  "volantes_cursors": {
+    "source": [
+      1356095,
+      1
+    ],
+    "sha256": "c4da50803e8267b73411ba6954fe454ce896187572e45f67292b8c86a9f7b172"
+  },
+  "volantes_light_cursors": {
+    "source": [
+      1356095,
+      2
+    ],
+    "sha256": "3377b4cd697a8e75cec15c91a72b3907c92b3f48957e0ef2ddff699745bbad4d"
+  },
+  "Layan-cursors": {
+    "source": "https://codeload.github.com/vinceliuice/Layan-cursors/tar.gz/b8c46895b64ac52ee538629d274a2787b3c0921e",
+    "sha256": "0d856f4d8b75131d42df07e96338b1b3619a56a7930b6330acbde89adc9a653d"
+  },
+  "Fluent-cursors": {
+    "source": "https://codeload.github.com/vinceliuice/Fluent-icon-theme/tar.gz/refs/tags/2026-07-27",
+    "sha256": "24a8aca29a5b652a0e60ff8e5f12b86fe4b9c4c969565fad7c3fa7c1742b3631"
+  },
+  "oreo_black_cursors": {
+    "source": [
+      1360254,
+      1
+    ],
+    "sha256": "0c1376356bf612b102212cbf87f44184365f7b4273759555b10ab84fa7877771"
+  },
+  "oreo_blue_cursors": {
+    "source": [
+      1360254,
+      2
+    ],
+    "sha256": "71df8c5995898ff43ac080336e526a6219b76d564b33c7bd821354ef2322a1aa"
+  },
+  "oreo_grey_cursors": {
+    "source": [
+      1360254,
+      3
+    ],
+    "sha256": "a0c96fc19592147b76224774dd3999724f21efcc123df8ddaada0bf055b7c42a"
+  },
+  "oreo_pink_cursors": {
+    "source": [
+      1360254,
+      4
+    ],
+    "sha256": "e14d1486fb8d48cbe42b02d08d607cf476de0ac21e4c4f3a7f2c2cd7d210b60d"
+  },
+  "oreo_purple_cursors": {
+    "source": [
+      1360254,
+      5
+    ],
+    "sha256": "6e2c0b4576a71d8b60c870c3fba6ade140f846d09ac9d5bc15410c8911e1ca74"
+  },
+  "oreo_red_cursors": {
+    "source": [
+      1360254,
+      6
+    ],
+    "sha256": "80570a794449785704b1114cfbba9b2af6683209d3d0224968a769acf2658d7b"
+  },
+  "oreo_spark_blue_cursors": {
+    "source": [
+      1360254,
+      7
+    ],
+    "sha256": "3054a76d7e79f6a11a5c085ff7a127aa05e9825a7831aba3add3af28c0dd76d3"
+  },
+  "oreo_spark_dark_cursors": {
+    "source": [
+      1360254,
+      8
+    ],
+    "sha256": "98ce9e4875fa9c5ad3e4b79f2c7a7738bd006d74e005689672ea3776b187c6c5"
+  },
+  "oreo_spark_green_cursors": {
+    "source": [
+      1360254,
+      9
+    ],
+    "sha256": "71a3f230b7f1f7206c9a7015254f5b6dfd5b5be97bcaf656a34dabb196f89149"
+  },
+  "oreo_spark_light_pink_cursors": {
+    "source": [
+      1360254,
+      10
+    ],
+    "sha256": "3a81551dd368e35e12f3e0b2f34511f5b6eca1786d50339cc169eff1571110c2"
+  },
+  "oreo_spark_lime_cursors": {
+    "source": [
+      1360254,
+      11
+    ],
+    "sha256": "7e9fd15ce8f50886bacb4e8be754830d84fae1887e38ca937f9c500f1f44f255"
+  },
+  "oreo_spark_lite_cursors": {
+    "source": [
+      1360254,
+      12
+    ],
+    "sha256": "2fc33072c6353eafd565bfd644b8a79b50f965d285e65bee2eeb84358ced30c8"
+  },
+  "oreo_spark_orange_cursors": {
+    "source": [
+      1360254,
+      13
+    ],
+    "sha256": "48e64162ef86a633c8c60c716de1a12b21dbd090252d3fa0cf9433fa12f57ab7"
+  },
+  "oreo_spark_pink_cursors": {
+    "source": [
+      1360254,
+      14
+    ],
+    "sha256": "5d28c7a38019f73c15208e8eabcb49e80608b919ddb1c838f5ae036f930d1d48"
+  },
+  "oreo_spark_purple_cursors": {
+    "source": [
+      1360254,
+      15
+    ],
+    "sha256": "c7551e0d6474b2bd50e95d006be7eaf64df3e70bc3c5cd6aeb2848210cab2bcd"
+  },
+  "oreo_spark_red_cursors": {
+    "source": [
+      1360254,
+      16
+    ],
+    "sha256": "d67fbd4dcf70333e1794694a043f266361eb78db2ad4d8ac1621bd66e901919b"
+  },
+  "oreo_spark_violet_cursors": {
+    "source": [
+      1360254,
+      17
+    ],
+    "sha256": "c7774b91aa1abe6118af32bff80985260f886777dc3355bb96660ef5392292a1"
+  },
+  "oreo_teal_cursors": {
+    "source": [
+      1360254,
+      18
+    ],
+    "sha256": "1ea41f07137cd56f6f1dbbb52c1f746062496e7a79e90051d4efb641c7898494"
+  },
+  "oreo_white_cursors": {
+    "source": [
+      1360254,
+      19
+    ],
+    "sha256": "56e73346c042ba66314816c05ff9822414409decb9c827c9088a7f8273919bb7"
+  },
+  "Future-cursors": {
+    "source": "https://codeload.github.com/yeyushengfan258/Future-cursors/tar.gz/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36",
+    "sha256": "876410fa6d9e71328ca4e8f36314dc24fa18849e9a15ca924913dff84ab55885"
+  },
+  "xcursor-comix": {
+    "source": "https://archive.archlinux.org/packages/x/xcursor-comix/xcursor-comix-0.10.1-1-any.pkg.tar.zst",
+    "sha256": "b741469446f680b3d855389eca1a2c0e28dbd6228846674728dff8a85c58ad09"
+  },
+  "ComixCursors-LH": {
+    "source": "https://limitland.gitlab.io/comixcursors/ComixCursors-LH-0.10.1.tar.bz2",
+    "sha256": "5958a3a5c5017e6fdd0aa885a47333e2d2ed6f96a9c0f80c71d50216064ec76b"
+  },
+  "Banana": {
+    "source": "https://github.com/ful1e5/banana-cursor/releases/download/v2.0.0/Banana.tar.xz",
+    "sha256": "9d2c4003315b3fc39b47c52dbfd6211d499db154b0fbb1c3c4dd9c0023561bf0"
+  },
+  "Banana-Blue": {
+    "source": "https://github.com/ful1e5/banana-cursor/releases/download/v2.0.0/Banana-Blue.tar.xz",
+    "sha256": "9a94ebbe062231f6a631e6edcad6346cba2e49b68fdea12a3fca6008597ec4f4"
+  },
+  "Banana-Green": {
+    "source": "https://github.com/ful1e5/banana-cursor/releases/download/v2.0.0/Banana-Green.tar.xz",
+    "sha256": "b920ba737e106d77f0ead57f8053607bd2182442fb2712756a62c5701af51f9f"
+  },
+  "Banana-Red": {
+    "source": "https://github.com/ful1e5/banana-cursor/releases/download/v2.0.0/Banana-Red.tar.xz",
+    "sha256": "39858505f3bf64e065e6090d30b5c0f8242c05b95bc91dd46ec9132a4fc1526c"
+  },
   "Hackneyed": {
     "source": [
       999998,
@@ -6,89 +381,29 @@
     ],
     "sha256": "9944266274c64767b9a5e2f4df548a7509e90fd7c92e4cc0e6077d8403516cda"
   },
-  "material_cursors": {
+  "LHackneyed": {
     "source": [
-      1346778,
+      999998,
       1
     ],
-    "sha256": "bf1fa66ec6a7be8fb156c85c659894b888e849f059a958df2cc3a6d09380882e"
+    "sha256": "bf4e31de8ed97fe2836bb61deecb47c26233a13188fea7c4924c2cbdf0c8eca1"
   },
-  "material_dark_cursors": {
+  "Hackneyed-Dark": {
     "source": [
-      1346778,
-      2
+      999998,
+      10
     ],
-    "sha256": "790b666b80a302cce75e54d612da6c6b91319b7dd159e70c682d7e81d2213eaf"
+    "sha256": "00b9c5bb9bbf762a341a23071600cbf6bc458a2724afa18d5e227d24a7fac6fa"
   },
-  "material_light_cursors": {
+  "LHackneyed-Dark": {
     "source": [
-      1346778,
-      3
+      999998,
+      9
     ],
-    "sha256": "50ac0ae389c2de39d6a0c8c8eb749e657e072cf2d5cc40b282a45b832e71a940"
-  },
-  "Quintom": {
-    "source": "https://gitlab.com/Burning_Cube/quintom-cursor-theme/-/archive/d23e573/quintom-cursor-theme-d23e573.tar.gz",
-    "sha256": "1afa4ed000020faba1733f5b9733f35e9f7b7b8ed8f21b33df2ce6b6d59a029e"
-  },
-  "Qogir-cursors": {
-    "source": "https://codeload.github.com/vinceliuice/Qogir-icon-theme/tar.gz/refs/tags/2025-02-15",
-    "sha256": "b0d07cad5601e0341a53a62df0ed111823b75fc38741d435486620a59fb239ee"
-  },
-  "Sunity-cursors": {
-    "source": "https://github.com/alvatip/Sunity-cursors/releases/download/2.0/Sunity-cursors.tar.gz",
-    "sha256": "74fb03000a1118da28c55ce74c9d92ee56cd996d3b8fe2c143b144e0ae08c1ac"
-  },
-  "Nordzy-cursors": {
-    "source": "https://gitlab.com/gboehm/Nordzy-cursors/-/releases/v2.5.0/downloads/Nordzy-cursors.tar.gz",
-    "sha256": "88f2a1ed293d7b8145208d8e29537951a237e59acd756805964a8d7494df4900"
-  },
-  "Bibata-Modern-Amber": {
-    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Amber.tar.xz",
-    "sha256": "58b7ac00ed3cb45acb6b917cb9807a553873f1cca5c91348c4abaebe638e5884"
-  },
-  "Bibata-Modern-Classic": {
-    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Classic.tar.xz",
-    "sha256": "7d3495864e5bbef02f5e77de760b2905903b63c71495a78ef6306d19a3b556d8"
-  },
-  "Bibata-Modern-Ice": {
-    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Ice.tar.xz",
-    "sha256": "a68cae60c4dc706350e194ebc91c5fe48bc7bc9d59e119555834a2a7ee5078ef"
+    "sha256": "ebda4916134270b98f82fbcf86a2833b9d5389173baacabc853ee13caa0a0a9e"
   },
   "adwaita-cursors": {
     "source": "https://archive.archlinux.org/packages/a/adwaita-cursors/adwaita-cursors-51.0-1-any.pkg.tar.zst",
     "sha256": "7eba104ea1a7a04e3058bf5fc8108ec37bbd38b4966bc36722b23bfaff2e5af4"
-  },
-  "breeze-cursors": {
-    "source": "https://archive.archlinux.org/packages/b/breeze-cursors/breeze-cursors-6.8.3-1-x86_64.pkg.tar.zst",
-    "sha256": "eb604f00aa1fb06e8f06142f521f0d5c3660b055b00ad994b620ea0b39a935fe"
-  },
-  "vimix-cursors": {
-    "source": "https://archive.archlinux.org/packages/v/vimix-cursors/vimix-cursors-2020_02_24-6-any.pkg.tar.zst",
-    "sha256": "903c2be438c74951c98b43427f14f85d777aea4a1b502aa420131281626a9872"
-  },
-  "xcursor-comix": {
-    "source": "https://archive.archlinux.org/packages/x/xcursor-comix/xcursor-comix-0.10.1-1-any.pkg.tar.zst",
-    "sha256": "b741469446f680b3d855389eca1a2c0e28dbd6228846674728dff8a85c58ad09"
-  },
-  "capitaine-cursors": {
-    "source": "https://archive.archlinux.org/packages/c/capitaine-cursors/capitaine-cursors-4-3-any.pkg.tar.zst",
-    "sha256": "86cccc178c7f492f72e23fdb8451f72f89c144377dbd3fe4d63a145b60cf0cde"
-  },
-  "Bibata-Modern-Ice-Right": {
-    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Ice-Right.tar.xz",
-    "sha256": "a937576804d4cceeffbc0495dc9d053256d5966a96cf14a6b3b5b742611d1e03"
-  },
-  "Bibata-Modern-Classic-Right": {
-    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Classic-Right.tar.xz",
-    "sha256": "4f28287989c61fbf369a8220ab0549bb51971890e9f03098b7d1e728d0ed1be5"
-  },
-  "Bibata-Modern-Amber-Right": {
-    "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Amber-Right.tar.xz",
-    "sha256": "9390efb54c54c41d5619d626e84e4dfb4177627b28baa25e1511f51adaaf270a"
-  },
-  "Nordzy-cursors-lefthand": {
-    "source": "https://gitlab.com/gboehm/Nordzy-cursors/-/releases/v2.5.0/downloads/Nordzy-cursors-lefthand.tar.gz",
-    "sha256": "a6ec6a9cfc64a677b26fb07f87de3c3f463b08dab527ad94316fdbfa26d5a756"
   }
 }

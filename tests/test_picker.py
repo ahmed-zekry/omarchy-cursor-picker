@@ -7,6 +7,7 @@ import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
+import zipfile
 
 import library
 import picker
@@ -44,8 +45,11 @@ class PickerTests(unittest.TestCase):
         (folder / "left_ptr").write_bytes(frame())
 
     def test_catalog(self):
-        self.assertEqual(len(library.CATALOG), 25)
+        self.assertEqual(len(library.CATALOG), 122)
         self.assertEqual(set(library.SOURCES), {src for label, src in library.CATALOG.values()})
+        self.assertLessEqual(set(library.FOLDERS), set(library.CATALOG))
+        self.assertEqual(sum(library.theme_metadata(name)["leftHanded"] for name in library.CATALOG), 24)
+        self.assertEqual([name for name in library.CATALOG if not library.theme_metadata(name)["family"]], ["Adwaita"])
         self.assertEqual(set(json.loads((library.ROOT / "i18n/en.json").read_text())),
                          set(json.loads((library.ROOT / "i18n/ar.json").read_text())))
 
@@ -193,12 +197,35 @@ class PickerTests(unittest.TestCase):
         self.assertEqual(state["sizes"], {"Hackneyed": 32})
 
     def test_handedness(self):
-        for name in ("Bibata-Modern-Ice-Right", "Nordzy-cursors-lefthand"):
-            row = next(r for r in library.listing("Hackneyed") if r["key"] == name)
-            self.assertTrue(row["leftHanded"])
-            self.assertTrue(row["family"])
-            self.assertEqual(row["status"], "download")
-        self.assertFalse(library.theme_metadata("capitaine-cursors-light")["leftHanded"])
+        rows = {row["key"]: row for row in library.listing("Hackneyed")}
+        for name in ("Bibata-Original-Ice-Right", "Nordzy-cursors-white-lefthand", "phinger-cursors-dark-left",
+                     "ComixCursors-LH-Slim-Blue", "LHackneyed-Dark"):
+            self.assertTrue(rows[name]["leftHanded"])
+            self.assertEqual(rows[name]["status"], "download")
+            right = next(r for r in rows.values() if r["label"] == rows[name]["label"] and not r["leftHanded"])
+            self.assertEqual(right["family"], rows[name]["family"])
+        for name in ("capitaine-cursors-light", "Nordzy-cursors-white", "ComixCursors-Slim-Blue", "macOS-White"):
+            self.assertFalse(library.theme_metadata(name)["leftHanded"])
+        self.assertEqual(library.theme_metadata("ComixCursors-LH-Opaque-Blue"),
+                         dict(label="ComixCursors-Opaque-Blue", family="Comix", leftHanded=True))
+
+    def test_families(self):
+        for name, family in (("macOS", "Apple Cursor"), ("macOS-White", "Apple Cursor"), ("macOS-BigSur", ""),
+                             ("BreezeX-RosePineDawn-Linux", "Rosé Pine"), ("BreezeX-Dark", "BreezeX"),
+                             ("breeze_cursors", "Breeze"), ("catppuccin-mocha-sky-cursors", "Catppuccin"),
+                             ("oreo_spark_lime_cursors", "Oreo"), ("Quintom_Ink", "Quintom")):
+            self.assertEqual(library.theme_metadata(name)["family"], family)
+
+    def test_retired_catalog_themes_stay_available_when_installed(self):
+        folder = library.ICONS[0] / "Quintom_Ink/cursors"
+        folder.mkdir(parents=True)
+        (folder / "left_ptr").write_bytes(frame())
+        row = next(r for r in library.listing("Quintom_Ink") if r["key"] == "Quintom_Ink")
+        self.assertEqual((row["status"], row["curated"], row["current"]), ("installed", False, True))
+        with patch.object(library, "fetch") as fetch:
+            with self.assertRaises(ValueError):
+                picker.run("download", "Quintom_Ink")
+            fetch.assert_not_called()
 
     def test_progress_messages(self):
         with patch.object(library, "download", return_value=b"raw"), \
@@ -406,11 +433,11 @@ class PickerTests(unittest.TestCase):
     def test_checksum(self):
         with patch.object(library, "fetch", return_value=b"corrupt"):
             with self.assertRaises(ValueError):
-                library.download("Quintom")
+                library.download("Qogir-cursors")
 
     def test_pack_boundary(self):
         library.PACKS.mkdir()
-        with tarfile.open(library.pack_path("Adwaita"), "w:gz") as archive:
+        with tarfile.open(library.pack_path("Vimix-cursors"), "w:gz") as archive:
             for path in ["../../outside", "cursors/left_ptr", "cursors/../../escape"]:
                 item = tarfile.TarInfo(path)
                 item.size = len(frame())
@@ -419,8 +446,42 @@ class PickerTests(unittest.TestCase):
             item.type = tarfile.SYMTYPE
             item.linkname = "../../outside"
             archive.addfile(item)
-        library.install("Adwaita")
-        self.assertTrue(library.installed("Adwaita"))
+        library.install("Vimix-cursors")
+        self.assertTrue(library.installed("Vimix-cursors"))
         self.assertFalse(list(self.home.rglob("bad")))
         self.assertFalse(list(self.home.rglob("outside")))
         self.assertFalse(list(self.home.rglob("escape")))
+
+    def test_zip_release(self):
+        name = "catppuccin-mocha-blue-cursors"
+        raw = io.BytesIO()
+        with zipfile.ZipFile(raw, "w") as archive:
+            archive.writestr(name + "/cursors/default", frame())
+            archive.writestr(name + "/hyprcursors/left_ptr", frame())
+            archive.writestr(name + "/cursors/../../escape", frame())
+            for alias, target in (("left_ptr", "default"), ("bad", "../../outside")):
+                link = zipfile.ZipInfo(name + "/cursors/" + alias)
+                link.external_attr = 0o120777 << 16
+                archive.writestr(link, target)
+        library.prepare(name, raw.getvalue())
+        library.install(name)
+        cursors = library.ICONS[0] / name / "cursors"
+        self.assertEqual(sorted(path.name for path in cursors.iterdir()), ["default", "left_ptr"])
+        self.assertEqual(cursors.joinpath("left_ptr").readlink(), Path("default"))
+        self.assertFalse(list(self.home.rglob("escape")))
+
+    def test_left_handed_set_completes_from_its_base_theme(self):
+        raw = io.BytesIO()
+        with tarfile.open(fileobj=raw, mode="w") as archive:
+            for path, mark in (("-dark-left/cursors/left_ptr", b"L"), ("-dark/cursors/left_ptr", b"R"),
+                               ("-dark/cursors/xterm", b"R"), ("-light/cursors/left_ptr", b"R"),
+                               ("-light-left/cursors/left_ptr", b"L")):
+                item = tarfile.TarInfo("./phinger-cursors" + path)
+                item.size = len(frame() + mark)
+                archive.addfile(item, io.BytesIO(frame() + mark))
+        library.prepare("phinger-cursors", raw.getvalue())
+        for name, pointer in (("phinger-cursors-dark-left", b"L"), ("phinger-cursors-dark", b"R")):
+            library.install(name)
+            cursors = library.ICONS[0] / name / "cursors"
+            self.assertEqual(cursors.joinpath("left_ptr").read_bytes()[-1:], pointer)
+            self.assertEqual(cursors.joinpath("xterm").read_bytes()[-1:], b"R")

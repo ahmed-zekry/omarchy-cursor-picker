@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- Replace the curated collection with 122 choices from 22 cursor projects: Bibata, Phinger, Catppuccin Mocha, Capitaine, Apple Cursor, Rosé Pine, Nordzy, BreezeX, GoogleDot, Vimix, WhiteSur, Graphite, Qogir, Volantes, Layan, Fluent, Oreo, Future, Comix, Banana, Hackneyed and Adwaita.
+- Include every published color accent and all 24 official left-handed variants of Bibata, Phinger, Nordzy, Comix and Hackneyed. Bundle offline previews for each choice.
+- Read zip releases and complete left-handed sets that inherit shapes from their base theme.
+- Retire Breeze, Material, Quintom and Sunity from the collection. Installed copies, favorites and theme assignments that use them keep working.
+
 ## 1.2.0
 
 - Release grid and list browsing, 25 offline previews, favorites, per-cursor sizes, desktop trials and theme assignments.

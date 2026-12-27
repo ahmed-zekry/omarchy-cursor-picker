@@ -14,7 +14,7 @@ def generate(packs, output):
         archive_path = packs / (name + ".tar.gz")
         with tempfile.TemporaryDirectory() as temp, tarfile.open(archive_path, "r:gz") as archive:
             folder = Path(temp) / name
-            library.unpack(archive, "", folder)
+            library.unpack(archive, [""], folder)
             destination = output / name
             destination.mkdir(parents=True, exist_ok=True)
             for shape in library.SHAPES:
