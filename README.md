@@ -2,7 +2,7 @@
 
 Search cursor themes, try different sizes against dark and light backgrounds, then press **Enter** to apply. Cursor Studio runs as an on-demand overlay inside Omarchy Shell. It supports English and Arabic. The 1.1 beta adds grid and list browsing, cursor families, favorites and per-theme size preferences.
 
-![Cursor Studio 1.0.2 theme selection with searchable cursor previews](preview.png)
+![Cursor Studio 1.0.3 first-run theme selection with offline thumbnails](preview.png)
 
 ## Install
 

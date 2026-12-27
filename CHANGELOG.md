@@ -15,6 +15,12 @@
 - Show transfer and archive preparation progress with cancellation.
 - Isolate persistent cursor settings in a dedicated Hyprland Lua file and migrate the original startup block on Apply.
 
+## 1.0.3
+
+- Backport static first-run previews to the 21-theme stable release.
+- Compare shapes and sizes before downloading, and retain the size afterward.
+- Update the marketplace preview to show the clean-install experience.
+
 ## 1.0.2
 
 - Rename Cursor Picker to Cursor Studio throughout the interface and documentation.
