@@ -361,14 +361,14 @@ def set_auto_switch(enable, path, preferences):
     retire_legacy_hook()
 
 
-def apply_association(slug, preferences):
+def apply_association(slug, preferences, *, saved_target=None):
     if not preferences["autoSwitch"] or not assoc.SLUG.fullmatch(slug) or current_theme() != slug:
         return False
     try:
         mode = command("omarchy-theme-color", "mode")
     except (OSError, subprocess.SubprocessError):
         mode = ""
-    mapping = assoc.choose(preferences["associations"], slug, mode)
+    mapping = assoc.choose(preferences["associations"], slug, mode, saved_target=saved_target)
     if not mapping:
         return False
     name, size = mapping["theme"], mapping["size"]
@@ -423,6 +423,8 @@ def run(op, *args):
     path = preference_path()
     preferences = prefs.load(path)
     if op == "association-save":
+        if len(args) not in (3, 4) or (len(args) == 4 and args[3] != "enable"):
+            raise ValueError("Unknown assignment option")
         target, name, size = args[0], args[1], int(args[2])
         if not assoc.valid_target(target) or not guard.valid_cursor([name, size]):
             raise ValueError("Invalid theme association")
@@ -431,8 +433,19 @@ def run(op, *args):
         if target not in preferences["associations"] and len(preferences["associations"]) >= 256:
             raise ValueError("Association limit reached")
         preferences["associations"][target] = {"theme": name, "size": size}
+        if len(args) == 4:
+            preferences["autoSwitch"] = True
         prefs.save(path, preferences)
-        return {"preferences": preferences, "desktopTheme": theme_context()}
+        context = theme_context()
+        result = {"preferences": preferences, "desktopTheme": context, "applied": False}
+        try:
+            result["applied"] = apply_association(context["current"], preferences, saved_target=target)
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+            print("Saved assignment, desktop apply failed:", exc, file=sys.stderr)
+            result["applyFailed"] = True
+        if result["applied"]:
+            result.update(rows=lib.listing(name), size=size, canRestore=SNAPSHOT.is_file())
+        return result
     if op == "association-remove":
         preferences["associations"].pop(args[0], None)
         prefs.save(path, preferences)

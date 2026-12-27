@@ -16,6 +16,10 @@ Rectangle {
     property var preferences: ({layout:"grid", favorites:[], recent:[], sizes:{}, autoSwitch:false, associations:{}})
     property var desktopTheme: ({current:"", mode:"", themes:[]})
     property bool associationFromSize: false
+    property var editingTarget: null
+    readonly property var saveTarget: page === "associations" && associationFromSize ? associationView.target
+        : page === "size" && choice && choice.status !== "download" ? editingTarget : null
+    property var savedAssignment: null
     property string filter: "all"
     property string family: ""
     property string hand: "all"
@@ -65,6 +69,9 @@ Rectangle {
     function number(value) { return Commons.I18n.formatNumber(value) }
     function reset() {
         page = "list"
+        associationFromSize = false
+        editingTarget = null
+        savedAssignment = null
         search.clear()
         errorKey = ""
         noticeKey = ""
@@ -82,6 +89,7 @@ Rectangle {
         Qt.callLater(focusPage)
     }
     function back() {
+        if (preferenceBusy) return
         if (busy) { dismiss(); return }
         if (trial) { revertTrial(); return }
         if (page === "download" && choice) go("size")
@@ -89,6 +97,7 @@ Rectangle {
         else if (page !== "list") go("list")
         else if (search.text) search.clear()
         else if (family) leaveFamily()
+        else if (editingTarget) openAssociations(false)
         else dismiss()
     }
     function select(row) {
@@ -104,6 +113,8 @@ Rectangle {
         let options = [16,20,24,28,32,36,40,48,56,64,72,96]
         const savedSize = Object.prototype.hasOwnProperty.call(preferences.sizes, row.key) ? preferences.sizes[row.key] : 0
         let preferred = row.current || !Number.isInteger(savedSize) || savedSize < 1 || savedSize > 256 ? currentSize : savedSize
+        const assignment = editingTarget && preferences.associations[editingTarget.key]
+        if (assignment && assignment.theme === row.key) preferred = assignment.size
         if (!options.includes(preferred) && preferred > 0 && preferred <= 256)
             options = options.concat([preferred]).sort((a,b) => a-b)
         sizes = options
@@ -114,7 +125,8 @@ Rectangle {
     function accept() {
         if (busy || preferenceBusy) return
         errorKey = ""
-        if (page === "list") select(matches[selectionIndex])
+        if (saveTarget) saveAssignment(false)
+        else if (page === "list") select(matches[selectionIndex])
         else if (page === "size") {
             if (choice.status === "download") go("download")
             else execute(["apply", choice.key, String(pixels)])
@@ -123,9 +135,29 @@ Rectangle {
         else execute([page])
     }
     function openAssociations(fromSize) {
+        editingTarget = null
         associationFromSize = fromSize
         go("associations")
         associationView.reset()
+    }
+    function chooseTarget(entry) {
+        editingTarget = entry
+        search.clear()
+        setFilter("all")
+        go("list")
+    }
+    function saveAssignment(enable) {
+        if (busy || preferenceBusy || !saveTarget || !choice) return
+        savedAssignment = {target:saveTarget.label, name:displayLabel(choice), size:pixels, key:saveTarget.key}
+        const args = ["association-save", saveTarget.key, choice.key, String(pixels)]
+        if (enable) args.push("enable")
+        execute(args)
+    }
+    function noticeText() {
+        if (!noticeKey) return ""
+        if (noticeKey === "matchApplied" || noticeKey === "matchNext" || noticeKey === "matchFallbackNext")
+            return strings.t(noticeKey).arg(savedAssignment.target).arg(savedAssignment.name).arg(number(savedAssignment.size))
+        return strings.t(noticeKey)
     }
     function tryCursor() {
         if (busy || preferenceBusy || !choice || choice.status === "download") return
@@ -160,7 +192,18 @@ Rectangle {
         if (result.preferences) preferences = result.preferences
         if (result.desktopTheme) desktopTheme = result.desktopTheme
         if (op.startsWith("association-") || op === "auto-switch") {
-            noticeKey = op === "association-save" ? "matchSaved" : op === "association-remove" ? "matchRemoved" : "matchSwitchUpdated"
+            if (op === "association-save") {
+                openAssociations(false)
+                associationView.highlightTarget(savedAssignment.key)
+                noticeKey = result.applyFailed ? "matchApplyFailed"
+                    : result.applied ? "matchApplied" : !preferences.autoSwitch ? "matchSavedOff"
+                    : savedAssignment.key.startsWith("mode:") ? "matchFallbackNext" : "matchNext"
+                if (result.applied) {
+                    rows = result.rows
+                    currentSize = result.size
+                    canRestore = result.canRestore
+                }
+            } else noticeKey = op === "association-remove" ? "matchRemoved" : "matchSwitchUpdated"
             return
         }
         if (op === "favorite" || op === "layout") {
@@ -263,8 +306,8 @@ Rectangle {
                 setHand(hand === "all" ? "left" : hand === "left" ? "right" : "all")
             else if (event.modifiers & Qt.ControlModifier && key === Qt.Key_G) toggleLayout()
             else if (event.modifiers & Qt.ControlModifier && key === Qt.Key_B) toggleFavorite(matches[selectionIndex])
-            else if (event.modifiers & Qt.ControlModifier && key === Qt.Key_R && canRestore) go("restore")
-            else if (event.modifiers & Qt.ControlModifier && key === Qt.Key_D && !complete) go("download-all")
+            else if (event.modifiers & Qt.ControlModifier && key === Qt.Key_R && !editingTarget && canRestore) go("restore")
+            else if (event.modifiers & Qt.ControlModifier && key === Qt.Key_D && !editingTarget && !complete) go("download-all")
             else return
         } else if (page === "size") {
             let delta = 0
@@ -312,7 +355,8 @@ Rectangle {
                 Layout.fillWidth: true
                 font.bold: true
                 font.pixelSize: Commons.Style.font.heading
-                text: strings.t("title")
+                text: root.page === "associations" ? strings.t("matchTitle")
+                    : root.editingTarget ? strings.t("matchCursorFor").arg(root.editingTarget.label) : strings.t("title")
             }
             Label {
                 visible: root.page === "list"
@@ -320,7 +364,9 @@ Rectangle {
                 opacity: 0.65
             }
             Action {
-                visible: root.page === "list"
+                visible: root.page === "list" && !root.editingTarget
+                focusable: true
+                Keys.onEscapePressed: root.back()
                 text: strings.t("matchTitle")
                 tooltipText: strings.t("matchTooltip")
                 onClicked: root.openAssociations(false)
@@ -488,10 +534,10 @@ Rectangle {
             selectedCursor: root.associationFromSize ? root.choice : null
             selectedSize: root.pixels
             busy: root.busy || root.preferenceBusy
-            onSaveMapping: (target, name, size) => root.execute(["association-save", target, name, String(size)])
+            onChooseTarget: entry => root.chooseTarget(entry)
+            onConfirmSelection: root.saveAssignment(false)
             onRemoveMapping: target => root.execute(["association-remove", target])
             onSwitchAutomatic: enable => root.execute(["auto-switch", enable ? "on" : "off"])
-            onSelectedTarget: root.focusPage()
         }
         ColumnLayout {
             visible: root.page === "size" && !root.busy
@@ -561,7 +607,8 @@ Rectangle {
         Label {
             visible: root.page === "size" && !root.busy
             Layout.fillWidth: true
-            text: strings.t(root.choice && root.choice.status === "download" ? "previewConsent" : "consent")
+            text: strings.t(root.choice && root.choice.status === "download" ? "previewConsent"
+                : root.editingTarget ? (root.preferences.autoSwitch ? "matchWhileOn" : "matchWhileOff") : "consent")
             font.pixelSize: Commons.Style.font.bodySmall
             wrapMode: Text.WordWrap
             opacity: 0.8
@@ -617,7 +664,7 @@ Rectangle {
         Label {
             Layout.fillWidth: true
             visible: !!root.noticeKey
-            text: root.noticeKey ? strings.t(root.noticeKey) : ""
+            text: root.noticeText()
             wrapMode: Text.WordWrap
             color: root.accent
         }
@@ -633,7 +680,7 @@ Rectangle {
             Layout.fillWidth: true
             spacing: root.gap
             Action {
-                visible: root.page !== "list" && !root.busy
+                visible: (root.page !== "list" || !!root.editingTarget) && !root.busy
                 text: strings.t("back")
                 onClicked: root.back()
             }
@@ -644,12 +691,12 @@ Rectangle {
                 text: root.page === "list" ? strings.t(root.gridMode ? "gridHint" : "hint") : root.page === "size" ? strings.t("sizeHint") : ""
             }
             Action {
-                visible: root.page === "list" && root.canRestore
+                visible: root.page === "list" && !root.editingTarget && root.canRestore
                 text: strings.t("restore")
                 onClicked: root.go("restore")
             }
             Action {
-                visible: root.page === "list" && !root.complete
+                visible: root.page === "list" && !root.editingTarget && !root.complete
                 text: strings.t("all")
                 onClicked: root.go("download-all")
             }
@@ -660,18 +707,36 @@ Rectangle {
                 onClicked: root.dismiss()
             }
             Action {
-                visible: root.page === "size" && root.choice !== null && root.choice.status !== "download" && !root.busy
+                visible: root.page === "size" && !root.editingTarget && root.choice !== null && root.choice.status !== "download" && !root.busy
+                focusable: true
+                Keys.onEscapePressed: root.back()
                 text: strings.t("matchAssociate")
                 onClicked: root.openAssociations(true)
             }
             Action {
-                visible: root.page === "size" && root.choice !== null && root.choice.status !== "download" && !root.busy
+                visible: root.page === "size" && !root.editingTarget && root.choice !== null && root.choice.status !== "download" && !root.busy
                 text: strings.t("tryCursor")
                 tooltipText: strings.t("trialTooltip")
                 onClicked: root.tryCursor()
             }
             Action {
-                visible: root.page !== "list" && root.page !== "associations" && !root.busy
+                visible: !!root.saveTarget && !root.busy && !root.preferences.autoSwitch
+                focusable: true
+                Keys.onEscapePressed: root.back()
+                text: strings.t("matchSaveEnable")
+                onClicked: root.saveAssignment(true)
+            }
+            Action {
+                visible: !!root.saveTarget && !root.busy
+                active: true
+                foreground: root.accent
+                focusable: true
+                Keys.onEscapePressed: root.back()
+                text: strings.t(root.preferences.autoSwitch ? "matchSave" : "matchSaveOnly")
+                onClicked: root.saveAssignment(false)
+            }
+            Action {
+                visible: !root.saveTarget && root.page !== "list" && root.page !== "associations" && !root.busy
                 text: strings.t(root.page === "size" && root.choice && root.choice.status !== "download" ? "apply" : root.page === "restore" ? "restore" : "download")
                 active: true
                 foreground: root.accent

@@ -288,6 +288,41 @@ class PickerTests(unittest.TestCase):
         self.assertFalse(picker.THEME_HOOK.exists())
         self.assertFalse(preferences.load(picker.preference_path())["autoSwitch"])
 
+    def test_save_then_enable_current_assignment(self):
+        args = ("association-save", "theme:nord", "Hackneyed", "40")
+        saved = picker.run(*args)
+        self.assertFalse(saved["applied"])
+        self.assertFalse(saved["preferences"]["autoSwitch"])
+        self.activate.assert_not_called()
+        enabled = picker.run(*args, "enable")
+        self.assertTrue(enabled["applied"])
+        self.activate.assert_called_once_with("Hackneyed", 40)
+        self.assertEqual(enabled["size"], 40)
+        self.assertTrue(enabled["canRestore"])
+        self.assertTrue(preferences.load(picker.preference_path())["autoSwitch"])
+
+    def test_other_theme_and_shadowed_default_wait(self):
+        with patch.object(picker, "command", return_value="dark"):
+            future = picker.run("association-save", "theme:tokyo-night", "Hackneyed", "36", "enable")
+            self.assertFalse(future["applied"])
+            self.activate.assert_not_called()
+            fallback = picker.run("association-save", "mode:dark", "Hackneyed", "32")
+            self.assertTrue(fallback["applied"])
+            picker.run("association-save", "theme:nord", "Hackneyed", "48")
+            self.activate.reset_mock()
+            shadowed = picker.run("association-save", "mode:dark", "Hackneyed", "48")
+            self.assertFalse(shadowed["applied"])
+            self.activate.assert_not_called()
+
+    def test_assignment_survives_desktop_apply_failure(self):
+        with patch.object(picker, "change", side_effect=RuntimeError("desktop unavailable")):
+            result = picker.run("association-save", "theme:nord", "Hackneyed", "40", "enable")
+        self.assertTrue(result["applyFailed"])
+        self.assertFalse(result["applied"])
+        saved = preferences.load(picker.preference_path())
+        self.assertEqual(saved["associations"]["theme:nord"], {"theme": "Hackneyed", "size": 40})
+        self.assertTrue(saved["autoSwitch"])
+
     def test_unavailable_association_and_custom_hook(self):
         with self.assertRaises(ValueError):
             picker.run("association-save", "mode:dark", "Bibata-Modern-Ice", "24")

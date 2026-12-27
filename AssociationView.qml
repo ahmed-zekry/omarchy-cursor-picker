@@ -18,13 +18,13 @@ Item {
         const current = desktopTheme.current || ""
         const list = []
         if (current) list.push({key:"theme:" + current, label:pretty(current), current:true})
-        list.push({key:"mode:light", label:strings.t("matchLight"), current:false})
-        list.push({key:"mode:dark", label:strings.t("matchDark"), current:false})
         for (const slug of themes)
             if (slug !== current) list.push({key:"theme:" + slug, label:pretty(slug), current:false})
         for (const key of Object.keys(mappings))
             if (key.startsWith("theme:") && !list.some(row => row.key === key))
                 list.push({key:key, label:pretty(key.slice(6)), current:false})
+        list.push({key:"mode:light", label:strings.t("matchLight"), current:false})
+        list.push({key:"mode:dark", label:strings.t("matchDark"), current:false})
         return list
     }
     readonly property var target: targets[list.currentIndex] || null
@@ -32,10 +32,10 @@ Item {
     readonly property color ink: Commons.Color.menu.text
     readonly property color accent: Commons.Color.accent
     readonly property int gap: Commons.Style.space(8)
-    signal saveMapping(string target, string name, int size)
     signal removeMapping(string target)
     signal switchAutomatic(bool enable)
-    signal selectedTarget()
+    signal chooseTarget(var entry)
+    signal confirmSelection()
     Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
     function pretty(slug) {
@@ -48,13 +48,22 @@ Item {
         return strings.t("trialSelection").arg(name).arg(Commons.I18n.formatNumber(value.size))
     }
     function reset() { list.currentIndex = 0 }
+    function highlightTarget(key) {
+        const index = targets.findIndex(entry => entry.key === key)
+        if (index >= 0) {
+            list.currentIndex = index
+            list.positionViewAtIndex(index, ListView.Contain)
+        }
+    }
     function navigate(event) {
         if (busy) return
         if (event.key === Qt.Key_Up) list.decrementCurrentIndex()
         else if (event.key === Qt.Key_Down) list.incrementCurrentIndex()
-        else if ((event.key === Qt.Key_Enter || event.key === Qt.Key_Return) && selectedCursor && target)
-            saveMapping(target.key, selectedCursor.key, selectedSize)
-        else if (event.key === Qt.Key_Delete && mapping) removeMapping(target.key)
+        else if ((event.key === Qt.Key_Enter || event.key === Qt.Key_Return) && target) {
+            if (selectedCursor) confirmSelection()
+            else chooseTarget(target)
+        }
+        else if (event.key === Qt.Key_Delete && mapping && !selectedCursor) removeMapping(target.key)
         else return
         event.accepted = true
     }
@@ -93,6 +102,8 @@ Item {
                         color: root.autoEnabled ? root.accent : root.ink
                     }
                     Action {
+                        focusable: true
+                        visible: !root.selectedCursor
                         text: strings.t(root.autoEnabled ? "matchDisable" : "matchEnable")
                         onClicked: root.switchAutomatic(!root.autoEnabled)
                     }
@@ -132,6 +143,17 @@ Item {
                 radius: Math.min(root.gap, Commons.Style.cornerRadius)
                 color: ListView.isCurrentItem ? Qt.alpha(root.accent, 0.16)
                     : hover.containsMouse ? Qt.alpha(root.ink, 0.07) : "transparent"
+                MouseArea {
+                    id: hover
+                    anchors.fill: parent
+                    enabled: !root.busy
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        list.currentIndex = item.index
+                        if (!root.selectedCursor) root.chooseTarget(item.modelData)
+                    }
+                }
                 RowLayout {
                     anchors.fill: parent
                     anchors.margins: root.gap
@@ -147,14 +169,11 @@ Item {
                         text: root.mappedLabel(root.mappings[item.modelData.key])
                         color: root.mappings[item.modelData.key] ? root.accent : Qt.alpha(root.ink, 0.65)
                     }
-                }
-                MouseArea {
-                    id: hover
-                    anchors.fill: parent
-                    enabled: !root.busy
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: { list.currentIndex = item.index; root.selectedTarget() }
+                    Action {
+                        visible: !root.selectedCursor && !!root.mappings[item.modelData.key]
+                        text: strings.t("matchRemove")
+                        onClicked: root.removeMapping(item.modelData.key)
+                    }
                 }
             }
         }
@@ -165,19 +184,6 @@ Item {
                 font.pixelSize: Commons.Style.font.bodySmall
                 opacity: 0.75
                 text: strings.t("matchPrecedence")
-            }
-            Action {
-                visible: !!root.mapping
-                text: strings.t("matchRemove")
-                onClicked: root.removeMapping(root.target.key)
-            }
-            Action {
-                visible: !!root.selectedCursor
-                enabled: !root.busy && !!root.target
-                active: true
-                foreground: root.accent
-                text: strings.t("matchSave")
-                onClicked: root.saveMapping(root.target.key, root.selectedCursor.key, root.selectedSize)
             }
         }
     }

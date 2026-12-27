@@ -13,6 +13,9 @@ def valid_target(key):
     return key in ("mode:light", "mode:dark")
 
 
-def choose(mappings, slug, mode):
+def choose(mappings, slug, mode, *, saved_target=None):
     """A specific Omarchy theme always takes precedence over its mode."""
-    return mappings.get("theme:" + slug) or mappings.get("mode:" + mode)
+    target = "theme:" + slug if "theme:" + slug in mappings else "mode:" + mode
+    if saved_target is not None and saved_target != target:
+        return None
+    return mappings.get(target)

@@ -69,13 +69,13 @@ A saved offline cursor pack may be unpacked for the trial. No startup settings o
 
 ## Automatic cursor matching
 
-Automatic matching starts disabled.
+1. Open **Theme assignments** and choose an Omarchy theme, such as **Nord**, even while another theme is active.
+2. Pick a cursor from the previews and choose its size. If it needs a download, confirm the download and continue with the same size.
+3. Choose **Save assignment**. When automatic switching is off, choose **Save and enable switching** to turn it on, or **Save only** to leave it off. Automatic switching starts off on a fresh install.
 
-1. Select an installed or downloaded cursor and size, then choose **Associate**.
-2. Select an Omarchy theme, or the **Light themes** or **Dark themes** fallback, and choose **Save mapping**.
-3. Choose **Enable** to let Cursor Studio apply matching cursors on subsequent Omarchy theme changes.
+With switching enabled, saving an assignment for the current theme applies it immediately. An assignment for another theme takes effect when you switch to it. You can also start in the cursor browser, choose a size and use **Assign to a theme…**. Both paths update the same assignment.
 
-The **Auto match** button in the main browser opens the mapping manager. There you can remove mappings or disable automatic switching. A specific desktop theme mapping overrides the light or dark fallback. If no mapping exists, the current cursor is retained. Each mapping stores its own cursor size. Matching uses only installed or saved offline cursor packs.
+The assignments screen shows each theme’s cursor and size, with a **Remove** action beside saved assignments. The light and dark defaults at the bottom cover themes without their own assignment. A theme with neither a specific assignment nor a matching default keeps the current cursor.
 
 The plugin's small shell service watches the committed Omarchy theme name and checks your saved mappings when it changes. This works independently of delayed application retints or theme hooks. Disabling automatic matching retains your saved associations and stops applying them. Upgrades retire the exact managed hook from earlier betas, keeping any custom hooks untouched. No background downloads are performed. If a theme is switched during a live trial, the trial is reverted before applying any association.
 

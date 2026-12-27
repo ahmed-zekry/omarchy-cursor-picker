@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0-beta.3
+
+- Start from an Omarchy theme or assign a cursor directly from its size preview.
+- Save with explicit switching controls and see when the assignment takes effect. Saving the active theme’s assignment while switching is enabled applies it immediately.
+
 ## 1.2.0-beta.2
 
 - React to committed Omarchy theme changes from a native shell service instead of waiting for the asynchronous theme-set hook.
