@@ -50,6 +50,18 @@ class PickerTests(unittest.TestCase):
         picker.menu(False)
         self.assertEqual(picker.MENU.read_text(), old)
 
+    def test_legacy_menu_rename(self):
+        original = '{\n // Keep this comment\n "notes": {"label":"Test"},\n}\n'
+        legacy = original[:1] + "\n  " + picker.LEGACY_MENU_ROW + original[1:]
+        picker.MENU.write_text(legacy)
+        picker.menu(True)
+        self.assertEqual(picker.MENU.read_text(), legacy.replace(picker.LEGACY_MENU_ROW, picker.MENU_ROW))
+        picker.menu(False)
+        self.assertEqual(picker.MENU.read_text(), original)
+        picker.MENU.write_text(legacy)
+        picker.menu(False)
+        self.assertEqual(picker.MENU.read_text(), original)
+
     def test_conflicts(self):
         picker.MENU.write_text("{not JSON}")
         with self.assertRaises(ValueError):

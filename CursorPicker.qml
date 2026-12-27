@@ -68,7 +68,7 @@ Item {
             onExecute: args => root.run(args)
             onDismiss: root.dismiss()
             onFinished: function(message) {
-                Quickshell.execDetached(["omarchy-notification-send", "--transient", "Cursor Picker", message])
+                Quickshell.execDetached(["omarchy-notification-send", "--transient", "Cursor Studio", message])
                 Qt.callLater(root.dismiss)
             }
         }

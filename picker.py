@@ -1,4 +1,4 @@
-"""Cursor Picker commands. Nothing from the UI goes through a shell."""
+"""Cursor Studio commands. Nothing from the UI goes through a shell."""
 import ast
 import fcntl
 import json
@@ -22,9 +22,10 @@ SCHEMA = "org.gnome.desktop.interface"
 BEGIN, END = "-- BEGIN cursor-picker", "-- END cursor-picker"
 MENU_KEY = "appearance.ahmed-zekry-cursor-picker"
 MENU_ROW = json.dumps(MENU_KEY) + ": " + json.dumps({
-    "label": "Cursor Picker", "icon": "󰇀", "description": "Mouse pointer themes and sizes",
+    "label": "Cursor Studio", "icon": "󰇀", "description": "Mouse pointer themes and sizes",
     "action": f"omarchy-shell shell summon {PLUGIN} '{{}}'"
 }, ensure_ascii=False) + ","
+LEGACY_MENU_ROW = MENU_ROW.replace('"label": "Cursor Studio"', '"label": "Cursor Picker"', 1)
 
 
 def command(*args):
@@ -45,18 +46,22 @@ def atomic(path, text):
 def menu(add):
     raw = MENU.read_text() if MENU.exists() else "{}\n"
     line = "\n  " + MENU_ROW
+    legacy_line = "\n  " + LEGACY_MENU_ROW
     if add:
         if line in raw:
             return
-        if MENU_KEY in raw:
-            raise ValueError("Menu key already in use")
-        opening = re.search(r"(?m)^\s*\{", raw)
-        if not opening:
-            raise ValueError("Expected a JSONC menu object")
-        pos = opening.end()
-        result = raw[:pos] + line + raw[pos:]
+        if legacy_line in raw:
+            result = raw.replace(legacy_line, line, 1)
+        else:
+            if MENU_KEY in raw:
+                raise ValueError("Menu key already in use")
+            opening = re.search(r"(?m)^\s*\{", raw)
+            if not opening:
+                raise ValueError("Expected a JSONC menu object")
+            pos = opening.end()
+            result = raw[:pos] + line + raw[pos:]
     else:
-        result = raw.replace(line, "", 1)
+        result = raw.replace(line, "", 1).replace(legacy_line, "", 1)
     plain = re.sub(r"(?m)^\s*//[^\n]*", "", result)
     json.loads(re.sub(r",\s*([}\]])", r"\1", plain))
     if result != raw:

@@ -159,7 +159,7 @@ Rectangle {
                 Layout.fillWidth: true
                 font.bold: true
                 font.pixelSize: Commons.Style.font.heading
-                text: root.page === "size" && root.choice ? root.choice.label : strings.t("title")
+                text: strings.t("title")
             }
             Label {
                 visible: root.page === "list"
@@ -272,7 +272,7 @@ Rectangle {
             Layout.fillHeight: true
             spacing: root.gap
             RowLayout {
-                Label { text: strings.t("size"); Layout.fillWidth: true; opacity: 0.8 }
+                Label { text: strings.t("size").arg(root.choice ? root.choice.label : ""); Layout.fillWidth: true; opacity: 0.8 }
                 Label { text: strings.t("px").arg(root.number(root.pixels)); color: root.accent; font.bold: true }
             }
             RowLayout {

@@ -1,6 +1,6 @@
 # Cursor sources
 
-Cursor Picker is an independent project for Omarchy. The MIT license in this repository covers the plugin code. The repository includes no installable cursor sets. Each downloaded theme retains its upstream terms. Review the linked sources before sharing a collection.
+Cursor Studio is an independent project for Omarchy. The MIT license in this repository covers the plugin code. The repository includes no installable cursor sets. Each downloaded theme retains its upstream terms. Review the linked sources before sharing a collection.
 
 | Themes | Source | Download |
 | --- | --- | --- |

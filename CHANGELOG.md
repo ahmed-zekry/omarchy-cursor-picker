@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2
+
+- Rename Cursor Picker to Cursor Studio throughout the interface and documentation.
+- Update the existing menu entry in place when the menu setup command is run again.
+- Retain the plugin ID, repository URL, offline library and saved settings.
+
 ## 1.0.1
 
 - Retire five accent variants from the collection and remove the related downloader and file conversion code.

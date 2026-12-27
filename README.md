@@ -1,8 +1,8 @@
-# Cursor Picker for Omarchy
+# Cursor Studio for Omarchy
 
-Search cursor themes, try different sizes against dark and light backgrounds, then press **Enter** to apply. Cursor Picker runs as an on-demand overlay inside Omarchy Shell. It supports English and Arabic.
+Search cursor themes, try different sizes against dark and light backgrounds, then press **Enter** to apply. Cursor Studio runs as an on-demand overlay inside Omarchy Shell. It supports English and Arabic.
 
-![Hackneyed at 48 pixels in the Cursor Picker size view](preview.png)
+![Hackneyed at 48 pixels in the Cursor Studio size view](preview.png)
 
 ## Install
 
@@ -22,16 +22,18 @@ omarchy-shell shell summon io.github.ahmed-zekry.cursor-picker '{}'
 
 ### Add the Super + Space menu entry
 
-Run once to add **Appearance → Cursor Picker** to your personal Omarchy menu. This step is optional. It inserts one named entry into `~/.config/omarchy/extensions/omarchy-menu.jsonc` and preserves the other entries and comments. The plugin installer does not run this command for you.
+Run once to add **Appearance → Cursor Studio** to your personal Omarchy menu. This step is optional. It inserts one named entry into `~/.config/omarchy/extensions/omarchy-menu.jsonc` and preserves the other entries and comments. The plugin installer does not run this command for you.
 
 ```bash
 python3 -IB ~/.config/omarchy/plugins/io.github.ahmed-zekry.cursor-picker/picker.py menu-add
 omarchy menu refresh
 ```
 
+Existing installations can run the same menu-add command again to update the menu label to Cursor Studio after upgrading from 1.0.1. The plugin ID, settings and repository URL are stable.
+
 ## Use
 
-Press **Super + Space**, search for **Cursor Picker**, and open it.
+Press **Super + Space**, search for **Cursor Studio**, and open it.
 
 1. Type a theme name or move with **↑** and **↓**. Click a row or press **Enter**. A download requires a separate confirmation.
 2. Choose a size with the arrow keys or mouse. The preview uses a static frame from the actual theme, scaled to illustrate the selected size. Available shapes vary. Desktop scaling and the sizes supplied by the theme can affect the final result.
