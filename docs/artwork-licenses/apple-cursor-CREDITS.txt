@@ -1,0 +1,6 @@
+Credit section of the Apple Cursor v2.0.1 README
+https://github.com/ful1e5/apple_cursor/tree/v2.0.1#credit
+
+Adwaita  https://github.com/GNOME/adwaita-icon-theme
+Dmz      https://github.com/GalliumOS/dmz-cursor-theme
+Yaru     https://github.com/ubuntu/yaru

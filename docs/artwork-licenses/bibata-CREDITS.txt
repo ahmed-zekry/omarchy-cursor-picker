@@ -1,0 +1,7 @@
+Credit section of the Bibata Cursor v2.0.7 README
+https://github.com/ful1e5/Bibata_Cursor/tree/v2.0.7#credit
+
+Wedge Loading Animation  https://loading.io/spinner/wedges/-pie-wedge-pizza-circle-round-rotate
+Adwaita                  https://github.com/GNOME/adwaita-icon-theme
+Dmz                      https://github.com/GalliumOS/dmz-cursor-theme
+Yaru                     https://github.com/ubuntu/yaru

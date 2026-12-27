@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1
+
+- Link the exact editable source revision for every bundled preview family, including Capitaine, Vimix and Oreo.
+- Retain the upstream credits of Apple Cursor and Bibata to Adwaita, DMZ, Yaru and the Wedge loading animation.
+
 ## 1.3.0
 
 - Replace the curated collection with 122 choices from 22 cursor projects: Bibata, Phinger, Catppuccin Mocha, Capitaine, Apple Cursor, Rosé Pine, Nordzy, BreezeX, GoogleDot, Vimix, WhiteSur, Graphite, Qogir, Volantes, Layan, Fluent, Oreo, Future, Comix, Banana, Hackneyed and Adwaita.
