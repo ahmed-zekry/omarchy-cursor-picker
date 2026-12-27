@@ -4,6 +4,7 @@ from pathlib import Path
 import tempfile
 
 from library import NAME
+from association import valid_target
 
 MAX_FAVORITES = 256
 MAX_RECENT = 20
@@ -21,7 +22,8 @@ def clean_ids(value, limit):
 
 
 def defaults():
-    return {"layout": "grid", "favorites": [], "recent": [], "sizes": {}}
+    return {"layout": "grid", "favorites": [], "recent": [], "sizes": {},
+            "autoSwitch": False, "associations": {}}
 
 
 def load(path):
@@ -41,6 +43,15 @@ def load(path):
     if isinstance(sizes, dict):
         state["sizes"] = {key: value for key, value in list(sizes.items())[-MAX_SIZES:]
                           if valid_id(key) and type(value) is int and 1 <= value <= 256}
+    state["autoSwitch"] = data.get("autoSwitch") is True
+    mappings = data.get("associations")
+    if isinstance(mappings, dict):
+        state["associations"] = {
+            key: {"theme": value["theme"], "size": value["size"]}
+            for key, value in list(mappings.items())[:256]
+            if valid_target(key) and isinstance(value, dict) and valid_id(value.get("theme"))
+            and type(value.get("size")) is int and 1 <= value["size"] <= 256
+        }
     return state
 
 

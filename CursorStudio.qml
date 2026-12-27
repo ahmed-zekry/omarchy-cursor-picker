@@ -11,11 +11,16 @@ Item {
     property var manifest: null
     property bool opened: false
     property string operation: ""
-    readonly property bool preferenceOperation: operation === "layout" || operation === "favorite"
+    property var trialScreen: null
+    property int remainingMs: 0
+    property string expiryToken: ""
+    property bool closeAfterOperation: false
+    readonly property bool preferenceOperation: operation === "layout" || operation === "favorite" || operation.startsWith("association-") || operation === "auto-switch"
     readonly property string backend: decodeURIComponent(String(Qt.resolvedUrl("picker.py")).replace(/^file:\/\//, ""))
 
     function open(payload) {
         opened = true
+        closeAfterOperation = false
         if (!worker.running) {
             card.reset()
             run(["list"])
@@ -26,15 +31,22 @@ Item {
     function close() { opened = false }
     function toggle() { if (opened) dismiss(); else open("{}") }
     function dismiss() {
-        if (worker.running && (operation === "apply" || operation === "restore" || preferenceOperation)) return
+        if (worker.running && (operation === "apply" || operation === "restore" || operation.startsWith("trial-") || preferenceOperation)) return
+        if (card.trial) { card.revertTrial(); return }
         if (worker.running && operation.startsWith("download")) worker.running = false
+        hideNow()
+    }
+
+    function hideNow() {
         opened = false
+        closeAfterOperation = false
         if (shell) shell.hide("io.github.ahmed-zekry.cursor-picker")
     }
 
     function run(args) {
         if (worker.running) return
         operation = args[0]
+        if (operation === "trial-start") trialScreen = panel.screen
         card.progress = {stage:"", finished:0, total:0, label:""}
         worker.command = ["python3", "-IB", backend].concat(args)
         worker.running = true
@@ -69,13 +81,60 @@ Item {
         }
         onExited: function(code, status) {
             if (code !== 0) card.errorKey = "error"
-            Qt.callLater(card.focusPage)
+            if (root.closeAfterOperation) Qt.callLater(root.hideNow)
+            else Qt.callLater(card.focusPage)
+        }
+    }
+
+    function updateCountdown() {
+        if (!card.trial) return
+        remainingMs = Math.max(0, card.trial.deadlineMs - Date.now())
+        if (remainingMs <= 0 && !worker.running && expiryToken !== card.trial.token) {
+            expiryToken = card.trial.token
+            card.revertTrial()
+        }
+    }
+
+    Timer {
+        interval: 100
+        repeat: true
+        running: root.opened && card.trial !== null
+        triggeredOnStart: true
+        onTriggered: root.updateCountdown()
+    }
+
+    // A small layer-shell window reserves no work area and leaves all other
+    // desktop windows available while the user tries the temporary cursor.
+    PanelWindow {
+        id: confirmation
+        visible: root.opened && card.trial !== null
+        screen: root.trialScreen && Quickshell.screens.indexOf(root.trialScreen) >= 0
+                ? root.trialScreen : (Quickshell.screens[0] || null)
+        implicitWidth: trialCard.implicitWidth
+        implicitHeight: trialCard.implicitHeight
+        anchors { top: true; right: true }
+        margins { top: Commons.Style.space(46); right: Commons.Style.space(16) }
+        color: "transparent"
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.namespace: "cursor-studio-trial"
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+        TrialCard {
+            id: trialCard
+            anchors.fill: parent
+            trial: card.trial
+            thumbnail: card.trialThumbnail
+            remainingMs: root.remainingMs
+            busy: worker.running
+            errorKey: card.errorKey
+            onKeep: card.keepTrial()
+            onRevert: card.revertTrial()
         }
     }
 
     Ui.OverlayWindow {
         id: panel
-        shown: root.opened
+        shown: root.opened && card.trial === null
         WlrLayershell.namespace: "cursor-picker"
         Rectangle { anchors.fill: parent; color: Commons.Color.menu.scrim }
         MouseArea { anchors.fill: parent; onClicked: root.dismiss() }
@@ -91,7 +150,9 @@ Item {
             onDismiss: root.dismiss()
             onFinished: function(message) {
                 Quickshell.execDetached(["omarchy-notification-send", "--transient", "Cursor Studio", message])
-                Qt.callLater(root.dismiss)
+                root.opened = false
+                root.closeAfterOperation = true
+                if (!worker.running) Qt.callLater(root.hideNow)
             }
         }
     }

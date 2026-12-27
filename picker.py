@@ -1,10 +1,11 @@
 """Cursor Studio commands. Nothing from the UI goes through a shell."""
-import ast
 import fcntl
 import json
 import os
 from pathlib import Path
 import re
+import secrets
+import time
 import subprocess
 import sys
 import tempfile
@@ -12,14 +13,18 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import library as lib
 import preferences as prefs
+import trial_guard as guard
+import association as assoc
+from desktop import command, current, activate
 
 PLUGIN = "io.github.ahmed-zekry.cursor-picker"
 CONFIG = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
 START = CONFIG / "hypr/autostart.lua"
 MENU = CONFIG / "omarchy/extensions/omarchy-menu.jsonc"
+THEME_HOOK = CONFIG / "omarchy/hooks/theme-set.d/cursor-studio"
+THEME_NAME = Path.home() / ".local/state/omarchy/current/theme.name"
 STATE = lib.DATA / PLUGIN
 SNAPSHOT = STATE / "before.json"
-SCHEMA = "org.gnome.desktop.interface"
 BEGIN, END = "-- BEGIN cursor-picker", "-- END cursor-picker"
 MENU_KEY = "appearance.ahmed-zekry-cursor-picker"
 MENU_ROW = json.dumps(MENU_KEY) + ": " + json.dumps({
@@ -27,10 +32,6 @@ MENU_ROW = json.dumps(MENU_KEY) + ": " + json.dumps({
     "action": f"omarchy-shell shell summon {PLUGIN} '{{}}'"
 }, ensure_ascii=False) + ","
 LEGACY_MENU_ROW = MENU_ROW.replace('"label": "Cursor Studio"', '"label": "Cursor Picker"', 1)
-
-
-def command(*args):
-    return subprocess.run(args, capture_output=True, check=True, text=True, timeout=10).stdout.strip()
 
 
 def atomic(path, text):
@@ -67,12 +68,6 @@ def menu(add):
     json.loads(re.sub(r",\s*([}\]])", r"\1", plain))
     if result != raw:
         atomic(MENU, result)
-
-
-def current():
-    name = ast.literal_eval(command("gsettings", "get", SCHEMA, "cursor-theme"))
-    size = int(command("gsettings", "get", SCHEMA, "cursor-size"))
-    return name, size
 
 
 def block(raw):
@@ -139,16 +134,8 @@ def replace_optional(path, expected, replacement):
         atomic(path, replacement)
 
 
-def activate(name, size):
-    result = command("hyprctl", "setcursor", name or "default", str(size))
-    if result.lower() != "ok":
-        raise RuntimeError("Hyprland rejected the cursor")
-    command("gsettings", "set", SCHEMA, "cursor-theme", repr(name))
-    command("gsettings", "set", SCHEMA, "cursor-size", str(size))
-
-
-def change(name=None, size=None):
-    old_name, old_size = current()
+def change(name=None, size=None, baseline=None):
+    old_name, old_size = baseline if baseline is not None else current()
     raw = read_optional(START)
     if raw is None:
         raise ValueError("Missing Hyprland autostart configuration")
@@ -234,7 +221,213 @@ def report_progress(stage, finished, total, label, percent=None):
     print("cursor-studio-progress " + json.dumps(message), file=sys.stderr, flush=True)
 
 
+def trial_path():
+    return SNAPSHOT.with_name("trial.json")
+
+
+def trial_view(state):
+    if not state:
+        return None
+    name, size = state["selected"]
+    return dict(token=state["token"], key=name, size=size, duration=guard.DURATION,
+                deadlineMs=state["deadlineMs"], **lib.theme_metadata(name))
+
+
+def recover_trial():
+    path = trial_path()
+    state = guard.read_trial(path)
+    if state and guard.expired(state):
+        guard.revert(path, state["token"], current=current, activate=activate)
+        return None
+    return state
+
+
+def launch_watchdog(path, token):
+    # A transient systemd user service remains alive if the overlay or shell
+    # closes. The watchdog loads its code before the temporary change is made.
+    args = ["systemd-run", "--user", "--quiet", "--collect", "--property=Type=exec",
+            "--unit=cursor-studio-trial-" + token]
+    for key in ("HYPRLAND_INSTANCE_SIGNATURE", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"):
+        if os.environ.get(key):
+            args.append("--setenv=" + key + "=" + os.environ[key])
+    args += [sys.executable, "-IB", str(Path(__file__).resolve().with_name("trial_guard.py")),
+             str(path), token]
+    command(*args)
+    ready = guard.ready_path(path, token)
+    deadline = time.monotonic() + 3
+    while not ready.is_file():
+        if time.monotonic() >= deadline:
+            raise RuntimeError("Rollback watchdog did not start")
+        time.sleep(0.05)
+    ready.unlink()
+
+
+def start_trial(name, size):
+    path = trial_path()
+    if recover_trial():
+        raise ValueError("A trial is already active")
+    previous = list(current())
+    selected = [name, size]
+    if not guard.valid_cursor(previous) or not guard.valid_cursor(selected):
+        raise ValueError("Unsupported trial cursor")
+    lib.install(name)
+    token = secrets.token_hex(12)
+    state = dict(token=token, previous=previous, selected=selected, boot=guard.boot_id(),
+                 expires=0, deadlineMs=0)
+    atomic(path, json.dumps(state))
+    activated = False
+    try:
+        launch_watchdog(path, token)
+        activated = True
+        activate(name, size)
+        state["expires"] = time.monotonic() + guard.DURATION
+        state["deadlineMs"] = int((time.time() + guard.DURATION) * 1000)
+        atomic(path, json.dumps(state))
+    except Exception:
+        if activated:
+            # If recovery fails, leave the pending record for the watchdog.
+            guard.revert(path, token, current=current, activate=activate, force=True)
+        else:
+            path.unlink(missing_ok=True)
+            guard.ready_path(path, token).unlink(missing_ok=True)
+        raise
+    return {"trial": trial_view(state)}
+
+
+def keep_trial(token):
+    path = trial_path()
+    state = guard.read_trial(path)
+    if not state or state["token"] != token:
+        return {"trialExpired": True}
+    if guard.expired(state):
+        guard.revert(path, token, current=current, activate=activate)
+        return {"trialExpired": True}
+    if tuple(current()) != tuple(state["selected"]):
+        guard.revert(path, token, current=current, activate=activate)
+        return {"trialExpired": True}
+    try:
+        name, size = change(*state["selected"], baseline=tuple(state["previous"]))
+    except Exception:
+        guard.revert(path, token, current=current, activate=activate, force=True)
+        raise
+    path.unlink()
+    return {"kept": True, "name": name, "size": size}
+
+
+HOOK_CONTENT = """#!/bin/bash
+# Managed by Cursor Studio for automatic cursor matching.
+backend="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/io.github.ahmed-zekry.cursor-picker/picker.py"
+[[ -f "$backend" && $# -ge 1 ]] || exit 0
+exec python3 -IB "$backend" theme-switch "$1"
+"""
+
+
+def current_theme():
+    try:
+        slug = THEME_NAME.read_text().strip()
+    except OSError:
+        slug = ""
+    return slug if assoc.SLUG.fullmatch(slug) else ""
+
+
+def theme_context():
+    active = current_theme()
+    try:
+        themes = command("omarchy", "theme", "list", "--folders").splitlines()
+    except (OSError, subprocess.SubprocessError):
+        themes = []
+    available = list(dict.fromkeys(slug for slug in themes[:256] if assoc.SLUG.fullmatch(slug)))
+    if active:
+        available = [active] + [slug for slug in available if slug != active]
+    try:
+        mode = command("omarchy-theme-color", "mode")
+    except (OSError, subprocess.SubprocessError):
+        mode = ""
+    try:
+        hook_installed = read_optional(THEME_HOOK) == HOOK_CONTENT
+    except (ValueError, OSError):
+        hook_installed = False
+    return dict(current=active, mode=mode if mode in assoc.MODES else "", themes=available,
+                hookInstalled=hook_installed)
+
+
+def set_auto_switch(enable, path, preferences):
+    try:
+        previous = read_optional(THEME_HOOK)
+    except ValueError:
+        if enable:
+            raise
+        preferences["autoSwitch"] = False
+        prefs.save(path, preferences)
+        return
+    if previous is not None and previous != HOOK_CONTENT:
+        if enable:
+            raise ValueError("Existing Cursor Studio hook was customized")
+        # Disable the backend even when a user has replaced the hook. Preserve
+        # the user's file instead of removing content we no longer own.
+        preferences["autoSwitch"] = False
+        prefs.save(path, preferences)
+        return
+    new = HOOK_CONTENT if enable else None
+    replace_optional(THEME_HOOK, previous, new)
+    if enable:
+        THEME_HOOK.chmod(0o700)
+    try:
+        preferences["autoSwitch"] = enable
+        prefs.save(path, preferences)
+    except Exception:
+        replace_optional(THEME_HOOK, new, previous)
+        raise
+
+
+def apply_association(slug, preferences):
+    if not preferences["autoSwitch"] or not assoc.SLUG.fullmatch(slug) or current_theme() != slug:
+        return False
+    try:
+        mode = command("omarchy-theme-color", "mode")
+    except (OSError, subprocess.SubprocessError):
+        mode = ""
+    mapping = assoc.choose(preferences["associations"], slug, mode)
+    if not mapping:
+        return False
+    name, size = mapping["theme"], mapping["size"]
+    # Theme switching is local-only. A previously downloaded pack can be
+    # unpacked, but an unavailable cursor never triggers a network request.
+    if not lib.installed(name) and (name not in lib.CATALOG or not lib.pack_path(name).is_file()):
+        return False
+    if current_theme() != slug:
+        return False
+    if tuple(current()) != (name, size):
+        change(name, size)
+    return True
+
+
 def run(op, *args):
+    if op == "trial-start":
+        return start_trial(args[0], int(args[1]))
+    if op == "trial-revert":
+        guard.revert(trial_path(), args[0], current=current, activate=activate)
+        return {"reverted": True}
+    if op == "trial-keep":
+        result = keep_trial(args[0])
+        if result.get("kept"):
+            preferences = prefs.load(preference_path())
+            prefs.remember(preferences, result["name"], result["size"])
+            try:
+                prefs.save(preference_path(), preferences)
+            except (OSError, ValueError):
+                pass
+        return result
+    active_trial = recover_trial()
+    if op == "theme-switch":
+        preferences = prefs.load(preference_path())
+        if preferences["autoSwitch"] and current_theme() == args[0]:
+            if active_trial:
+                guard.revert(trial_path(), active_trial["token"], current=current, activate=activate)
+            return {"matched": apply_association(args[0], preferences)}
+        return {"matched": False}
+    if active_trial and op != "list":
+        raise ValueError("Finish the active cursor trial first")
     if op in ("menu-add", "menu-remove"):
         menu(op == "menu-add")
         return {}
@@ -246,6 +439,26 @@ def run(op, *args):
 
     path = preference_path()
     preferences = prefs.load(path)
+    if op == "association-save":
+        target, name, size = args[0], args[1], int(args[2])
+        if not assoc.valid_target(target) or not guard.valid_cursor([name, size]):
+            raise ValueError("Invalid theme association")
+        if not lib.installed(name) and (name not in lib.CATALOG or not lib.pack_path(name).is_file()):
+            raise ValueError("Download the cursor before associating it")
+        if target not in preferences["associations"] and len(preferences["associations"]) >= 256:
+            raise ValueError("Association limit reached")
+        preferences["associations"][target] = {"theme": name, "size": size}
+        prefs.save(path, preferences)
+        return {"preferences": preferences, "desktopTheme": theme_context()}
+    if op == "association-remove":
+        preferences["associations"].pop(args[0], None)
+        prefs.save(path, preferences)
+        return {"preferences": preferences, "desktopTheme": theme_context()}
+    if op == "auto-switch":
+        if args[0] not in ("on", "off"):
+            raise ValueError("Unknown switching mode")
+        set_auto_switch(args[0] == "on", path, preferences)
+        return {"preferences": preferences, "desktopTheme": theme_context()}
     if op == "layout":
         layout = args[0]
         if layout not in ("grid", "list"):
@@ -295,7 +508,7 @@ def run(op, *args):
         raise ValueError("Unknown command")
     name, size = current()
     return dict(rows=lib.listing(name), size=size, canRestore=SNAPSHOT.is_file(),
-                preferences=preferences,
+                preferences=preferences, trial=trial_view(active_trial), desktopTheme=theme_context(),
                 complete=all(lib.pack_path(n).is_file() for n in lib.CATALOG), failed=failed)
 
 
@@ -303,7 +516,10 @@ if __name__ == "__main__":
     try:
         STATE.mkdir(parents=True, exist_ok=True)
         with (STATE / "lock").open("w") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            # Theme-set runs in the background and can wait for an active
+            # explicit picker operation. Interactive calls fail promptly.
+            flags = fcntl.LOCK_EX if len(sys.argv) > 1 and sys.argv[1] == "theme-switch" else fcntl.LOCK_EX | fcntl.LOCK_NB
+            fcntl.flock(lock, flags)
             print(json.dumps(run(*sys.argv[1:])))
     except Exception as error:
         print(type(error).__name__, str(error)[:200], file=sys.stderr)

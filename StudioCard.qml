@@ -9,8 +9,13 @@ Rectangle {
     property bool busy: false
     property bool downloading: false
     property bool preferenceBusy: false
+    property var trial: null
+    property string noticeKey: ""
+    readonly property string trialThumbnail: trial ? ((rows.find(row => row.key === trial.key) || {}).images || [])[0] || "" : ""
     property var progress: ({stage:"", finished:0, total:0, label:""})
-    property var preferences: ({layout:"grid", favorites:[], recent:[], sizes:{}})
+    property var preferences: ({layout:"grid", favorites:[], recent:[], sizes:{}, autoSwitch:false, associations:{}})
+    property var desktopTheme: ({current:"", mode:"", themes:[], hookInstalled:false})
+    property bool associationFromSize: false
     property string filter: "all"
     property string family: ""
     property string hand: "all"
@@ -46,9 +51,9 @@ Rectangle {
     signal dismiss()
     signal finished(string message)
 
-    implicitWidth: page === "list" ? Math.max(Commons.Style.space(gridMode ? 760 : 650), Commons.Style.font.body * 45)
+    implicitWidth: page === "associations" ? Commons.Style.space(700) : page === "list" ? Math.max(Commons.Style.space(gridMode ? 760 : 650), Commons.Style.font.body * 45)
                                   : Math.max(Commons.Style.space(552), Commons.Style.font.body * 37)
-    implicitHeight: page === "list" ? Commons.Style.space(gridMode ? 680 : 630)
+    implicitHeight: page === "associations" ? Commons.Style.space(640) : page === "list" ? Commons.Style.space(gridMode ? 680 : 630)
                     : page === "size" ? Commons.Style.space(506) : Commons.Style.space(250)
     color: Commons.Color.menu.background
     border.width: Math.max(1, Commons.Style.space(2))
@@ -62,6 +67,7 @@ Rectangle {
         page = "list"
         search.clear()
         errorKey = ""
+        noticeKey = ""
         choice = null
         selectionIndex = 0
     }
@@ -71,12 +77,15 @@ Rectangle {
     }
     function go(next) {
         errorKey = ""
+        noticeKey = ""
         page = next
         Qt.callLater(focusPage)
     }
     function back() {
         if (busy) { dismiss(); return }
+        if (trial) { revertTrial(); return }
         if (page === "download" && choice) go("size")
+        else if (page === "associations" && associationFromSize) go("size")
         else if (page !== "list") go("list")
         else if (search.text) search.clear()
         else if (family) leaveFamily()
@@ -113,9 +122,47 @@ Rectangle {
         else if (page === "download") execute(["download", choice.key])
         else execute([page])
     }
+    function openAssociations(fromSize) {
+        associationFromSize = fromSize
+        go("associations")
+        associationView.reset()
+    }
+    function tryCursor() {
+        if (busy || preferenceBusy || !choice || choice.status === "download") return
+        execute(["trial-start", choice.key, String(pixels)])
+    }
+    function keepTrial() {
+        if (trial && !busy) execute(["trial-keep", trial.token])
+    }
+    function revertTrial() {
+        if (trial && !busy) execute(["trial-revert", trial.token])
+    }
+    function finishTrial(message) {
+        trial = null
+        go(choice ? "size" : "list")
+        noticeKey = message
+    }
     function receive(op, result) {
         if (result.error) { errorKey = "error"; return }
+        if (op === "trial-start") {
+            trial = result.trial
+            go("trial")
+            return
+        }
+        if (op === "trial-keep") {
+            if (result.trialExpired) { finishTrial("trialExpired"); return }
+            const previousTrial = trial
+            trial = null
+            finished(strings.t("applied").arg(displayLabel(previousTrial)).arg(number(result.size)))
+            return
+        }
+        if (op === "trial-revert") { finishTrial("trialReverted"); return }
         if (result.preferences) preferences = result.preferences
+        if (result.desktopTheme) desktopTheme = result.desktopTheme
+        if (op.startsWith("association-") || op === "auto-switch") {
+            noticeKey = op === "association-save" ? "matchSaved" : op === "association-remove" ? "matchRemoved" : "matchSwitchUpdated"
+            return
+        }
         if (op === "favorite" || op === "layout") {
             Qt.callLater(positionSelection)
             return
@@ -129,6 +176,7 @@ Rectangle {
         currentSize = result.size
         complete = result.complete
         canRestore = result.canRestore
+        if (result.trial) { trial = result.trial; go("trial"); return }
         if (op === "download" && choice) {
             const updated = rows.find(row => row.key === choice.key)
             if (updated) choice = updated
@@ -200,6 +248,7 @@ Rectangle {
         const key = Commons.Util.readingKey(event)
         if (key === Qt.Key_Escape) back()
         else if (busy || preferenceBusy) return
+        else if (page === "associations") { associationView.navigate(event); return }
         else if (key === Qt.Key_Enter || key === Qt.Key_Return) accept()
         else if (page === "list") {
             if (key === Qt.Key_Up) move(gridMode ? -columns : -1)
@@ -269,6 +318,12 @@ Rectangle {
                 visible: root.page === "list"
                 text: strings.tn("results", root.matches.length).arg(root.number(root.matches.length))
                 opacity: 0.65
+            }
+            Action {
+                visible: root.page === "list"
+                text: strings.t("matchTitle")
+                tooltipText: strings.t("matchTooltip")
+                onClicked: root.openAssociations(false)
             }
             Action {
                 visible: root.page === "list"
@@ -422,6 +477,22 @@ Rectangle {
             text: strings.t("empty")
             horizontalAlignment: Text.AlignHCenter
         }
+        AssociationView {
+            id: associationView
+            visible: root.page === "associations" && !root.busy
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            desktopTheme: root.desktopTheme
+            preferences: root.preferences
+            rows: root.rows
+            selectedCursor: root.associationFromSize ? root.choice : null
+            selectedSize: root.pixels
+            busy: root.busy || root.preferenceBusy
+            onSaveMapping: (target, name, size) => root.execute(["association-save", target, name, String(size)])
+            onRemoveMapping: target => root.execute(["association-remove", target])
+            onSwitchAutomatic: enable => root.execute(["auto-switch", enable ? "on" : "off"])
+            onSelectedTarget: root.focusPage()
+        }
         ColumnLayout {
             visible: root.page === "size" && !root.busy
             Layout.fillWidth: true
@@ -537,11 +608,18 @@ Rectangle {
             Layout.fillHeight: true
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            visible: (root.busy && !(root.downloading && root.progress.total > 0)) || (!root.busy && root.page !== "size" && root.page !== "list")
+            visible: (root.busy && !(root.downloading && root.progress.total > 0)) || (!root.busy && root.page !== "size" && root.page !== "list" && root.page !== "associations")
             text: root.busy ? strings.t(root.downloading ? "saving" : "loading")
                 : root.page === "restore" ? strings.t("restoreAsk")
                 : root.page === "download" && root.choice ? strings.t("oneAsk").arg(root.displayLabel(root.choice))
                 : strings.t("allAsk")
+        }
+        Label {
+            Layout.fillWidth: true
+            visible: !!root.noticeKey
+            text: root.noticeKey ? strings.t(root.noticeKey) : ""
+            wrapMode: Text.WordWrap
+            color: root.accent
         }
         Label {
             Layout.fillWidth: true
@@ -582,7 +660,18 @@ Rectangle {
                 onClicked: root.dismiss()
             }
             Action {
-                visible: root.page !== "list" && !root.busy
+                visible: root.page === "size" && root.choice !== null && root.choice.status !== "download" && !root.busy
+                text: strings.t("matchAssociate")
+                onClicked: root.openAssociations(true)
+            }
+            Action {
+                visible: root.page === "size" && root.choice !== null && root.choice.status !== "download" && !root.busy
+                text: strings.t("tryCursor")
+                tooltipText: strings.t("trialTooltip")
+                onClicked: root.tryCursor()
+            }
+            Action {
+                visible: root.page !== "list" && root.page !== "associations" && !root.busy
                 text: strings.t(root.page === "size" && root.choice && root.choice.status !== "download" ? "apply" : root.page === "restore" ? "restore" : "download")
                 active: true
                 foreground: root.accent

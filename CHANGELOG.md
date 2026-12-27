@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0-beta.1
+
+- Try installed or offline-ready cursors on the desktop for ten seconds with an independent user-service rollback.
+- Confirm or revert a temporary cursor from a compact, non-blocking confirmation panel.
+- Save cursor and size associations for Omarchy themes, with optional light and dark mode fallbacks.
+- Enable or disable automatic matching through a managed theme-set hook. No network activity occurs during a theme switch.
+
 ## 1.1.0-beta.2
 
 - Bundle lightweight static previews for all 25 curated themes, including four cursor shapes each.

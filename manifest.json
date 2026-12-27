@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "io.github.ahmed-zekry.cursor-picker",
   "name": "Cursor Studio",
-  "version": "1.1.0-beta.2",
+  "version": "1.2.0-beta.1",
   "author": "Ahmed Zekry",
-  "description": "Browse cursor families, preview themes and sizes, save favorites, and download optional offline themes.",
+  "description": "Browse and try cursor themes, save favorites, and optionally match cursors to Omarchy themes and sizes.",
   "license": "MIT",
   "kinds": ["overlay"],
   "entryPoints": { "overlay": "CursorStudio.qml" }

@@ -11,6 +11,8 @@ from unittest.mock import patch
 import library
 import picker
 import preferences
+import trial_guard as guard
+import association
 
 
 def frame():
@@ -26,11 +28,15 @@ class PickerTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name)
         self.enterContext(patch.multiple(picker, START=self.home / "autostart.lua",
-                                         MENU=self.home / "menu.jsonc", SNAPSHOT=self.home / "before"))
+                                         MENU=self.home / "menu.jsonc", SNAPSHOT=self.home / "before",
+                                         THEME_HOOK=self.home / "hooks/theme-set.d/cursor-studio",
+                                         THEME_NAME=self.home / "theme.name"))
         self.enterContext(patch.multiple(library, ICONS=(self.home / "icons",),
                                          PACKS=self.home / "packs", CACHE=self.home / "cache"))
         self.enterContext(patch.object(picker, "current", return_value=("Adwaita", 24)))
         self.activate = self.enterContext(patch.object(picker, "activate"))
+        self.enterContext(patch.object(picker, "theme_context", return_value=dict(current="nord", mode="dark", themes=["nord","tokyo-night"],hookInstalled=False)))
+        picker.THEME_NAME.write_text("nord\n")
         picker.START.write_text("-- user's settings\n")
         folder = library.ICONS[0] / "Hackneyed/cursors"
         folder.mkdir(parents=True)
@@ -206,6 +212,96 @@ class PickerTests(unittest.TestCase):
         entry = next(row for row in data["rows"] if row["key"] == "Hackneyed")
         self.assertTrue(entry["images"][0].endswith("left_ptr.png"))
         self.assertTrue(library.png(frame()).startswith(b"\x89PNG"))
+
+    def test_trial_revert_preserves_startup_and_snapshot(self):
+        previous = picker.START.read_text()
+        with patch.object(picker, "launch_watchdog") as watchdog:
+            result = picker.run("trial-start", "Hackneyed", "36")
+        trial = result["trial"]
+        watchdog.assert_called_once()
+        self.assertEqual(trial["duration"], 10)
+        self.activate.assert_called_with("Hackneyed", 36)
+        self.assertEqual(picker.START.read_text(), previous)
+        self.assertFalse(picker.SNAPSHOT.exists())
+        self.assertEqual(picker.run("trial-revert", trial["token"]), {"reverted": True})
+        self.activate.assert_called_with("Adwaita", 24)
+        self.assertFalse(picker.trial_path().exists())
+        self.assertFalse(picker.preference_path().exists())
+
+    def test_keep_trial_uses_original_snapshot(self):
+        with patch.object(picker, "launch_watchdog"):
+            trial = picker.run("trial-start", "Hackneyed", "36")["trial"]
+        with patch.object(picker, "current", return_value=("Hackneyed", 36)):
+            result = picker.run("trial-keep", trial["token"])
+        self.assertTrue(result["kept"])
+        saved = json.loads(picker.SNAPSHOT.read_text())
+        self.assertEqual((saved["name"], saved["size"]), ("Adwaita",24))
+        self.assertFalse(picker.trial_path().exists())
+        self.assertEqual(preferences.load(picker.preference_path())["sizes"]["Hackneyed"], 36)
+
+    def test_trial_expiry_and_stale_token(self):
+        with patch.object(picker, "launch_watchdog"):
+            trial = picker.run("trial-start", "Hackneyed", "36")["trial"]
+        self.assertTrue(picker.run("trial-keep", "0" * 24)["trialExpired"])
+        self.assertTrue(picker.trial_path().exists())
+        state = guard.read_trial(picker.trial_path())
+        state["expires"] = 0
+        picker.atomic(picker.trial_path(), json.dumps(state))
+        self.assertTrue(picker.run("trial-keep", trial["token"])["trialExpired"])
+        self.activate.assert_called_with("Adwaita", 24)
+        self.assertFalse(picker.SNAPSHOT.exists())
+
+    def test_trial_watchdog_failure_changes_nothing(self):
+        with patch.object(picker, "launch_watchdog", side_effect=RuntimeError("service unavailable")):
+            with self.assertRaises(RuntimeError):
+                picker.run("trial-start", "Hackneyed", "36")
+        self.activate.assert_not_called()
+        self.assertFalse(picker.trial_path().exists())
+
+    def test_trial_respects_newer_external_selection(self):
+        with patch.object(picker, "launch_watchdog"):
+            trial = picker.run("trial-start", "Hackneyed", "36")["trial"]
+        self.activate.reset_mock()
+        with patch.object(picker, "current", return_value=("CustomCursor", 48)):
+            picker.run("trial-revert", trial["token"])
+        self.activate.assert_not_called()
+        self.assertFalse(picker.trial_path().exists())
+
+    def test_associations_precedence_and_local_only(self):
+        picker.run("association-save", "theme:nord", "Hackneyed", "36")
+        picker.run("association-save", "mode:dark", "Hackneyed", "48")
+        picker.run("auto-switch", "on")
+        self.assertEqual(picker.THEME_HOOK.read_text(), picker.HOOK_CONTENT)
+        with patch.object(picker, "command", return_value="dark"), patch.object(picker, "change") as apply:
+            with patch.object(library, "fetch") as fetch:
+                self.assertTrue(picker.run("theme-switch", "nord")["matched"])
+                apply.assert_called_once_with("Hackneyed", 36)
+                fetch.assert_not_called()
+                self.assertFalse(picker.run("theme-switch", "stale-theme")["matched"])
+            picker.run("association-remove", "theme:nord")
+            self.assertTrue(picker.run("theme-switch", "nord")["matched"])
+            apply.assert_called_with("Hackneyed", 48)
+        picker.run("auto-switch", "off")
+        self.assertFalse(picker.THEME_HOOK.exists())
+        self.assertFalse(preferences.load(picker.preference_path())["autoSwitch"])
+
+    def test_unavailable_association_and_custom_hook(self):
+        with self.assertRaises(ValueError):
+            picker.run("association-save", "mode:dark", "Bibata-Modern-Ice", "24")
+        with self.assertRaises(ValueError):
+            picker.run("association-save", "../theme", "Hackneyed", "24")
+        picker.THEME_HOOK.parent.mkdir(parents=True)
+        picker.THEME_HOOK.write_text("# user's custom hook")
+        with self.assertRaises(ValueError):
+            picker.run("auto-switch", "on")
+        self.assertEqual(picker.THEME_HOOK.read_text(), "# user's custom hook")
+        state = preferences.load(picker.preference_path())
+        state["autoSwitch"] = True
+        preferences.save(picker.preference_path(), state)
+        picker.run("auto-switch", "off")
+        self.assertFalse(preferences.load(picker.preference_path())["autoSwitch"])
+        self.assertEqual(picker.THEME_HOOK.read_text(), "# user's custom hook")
+        self.assertEqual(association.choose({"mode:light":{"size":32}}, "nord", "dark"), None)
 
     def test_download_progress_meter(self):
         updates = []

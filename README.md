@@ -1,12 +1,12 @@
 # Cursor Studio for Omarchy
 
-Search cursor themes, try different sizes against dark and light backgrounds, then press **Enter** to apply. Cursor Studio runs as an on-demand overlay inside Omarchy Shell. It supports English and Arabic. The 1.1 beta adds grid and list browsing, cursor families, favorites and per-theme size preferences.
+Search cursor themes, try different sizes against dark and light backgrounds, then press **Enter** to apply. Cursor Studio runs as an on-demand overlay inside Omarchy Shell. It supports English and Arabic. The 1.2 beta adds temporary desktop trials and optional automatic cursor associations.
 
 ![Cursor Studio 1.0.3 first-run theme selection with offline thumbnails](preview.png)
 
 ## Install
 
-Tested on Omarchy 4.6.3 with Hyprland 0.57.2 and Python 3.14. Requires the Omarchy shell, Python 3.14 with zstd support, hyprctl, GSettings with the GNOME desktop interface schema, and curl for optional downloads. No Python packages, package manager or administrator privileges are needed.
+Tested on Omarchy 4.6.3 with Hyprland 0.57.2 and Python 3.14. Requires the Omarchy shell, Python 3.14 with zstd support, hyprctl, GSettings with the GNOME desktop interface schema, and curl for optional downloads. No Python packages, package manager or administrator privileges are needed. Temporary trials also require the standard systemd user manager in the Omarchy session.
 
 Review the code first. Omarchy plugins run with your user permissions.
 
@@ -57,6 +57,28 @@ Click a heart to save a favorite. Recent shows up to 20 successfully applied the
 
 The curated collection contains 21 original choices plus four left-handed variants of Bibata Modern and Nordzy. Additional installed left-handed variants are shown where recognized. Other detected local Xcursor themes follow. Detection looks for a readable `cursors/left_ptr` in the user's icon directories and system icon directories. Simple theme IDs with letters, digits, periods, underscores, plus and minus signs are supported. The list is limited to 256 entries. Hyprcursor-only themes without Xcursor files are outside this release.
 
+## Try a cursor on the desktop
+
+After choosing a theme and size, select **Try 10s**. If the cursor is downloadable, download it first. Cursor Studio temporarily changes the live pointer and opens a small confirmation panel in the corner of the display. Move the pointer over other windows to try it.
+
+- **Keep** saves the selected theme and size as your persistent cursor.
+- **Revert** restores the previous cursor.
+- The independent transient systemd user service restores the previous cursor after ten seconds if you do nothing, even when the overlay closes or the shell reloads.
+
+A saved offline cursor pack may be unpacked for the trial. No startup settings or recent-history entries change until Keep. If another tool sets a different cursor during the trial, that newer selection takes precedence. Individual applications may still retain their own cursor until reopened.
+
+## Automatic cursor matching
+
+Automatic matching starts disabled.
+
+1. Select an installed or downloaded cursor and size, then choose **Associate**.
+2. Select an Omarchy theme, or the **Light themes** or **Dark themes** fallback, and choose **Save mapping**.
+3. Choose **Enable** to let Cursor Studio apply matching cursors on subsequent Omarchy theme changes.
+
+The **Auto match** button in the main browser opens the mapping manager. There you can remove mappings or disable automatic switching. A specific desktop theme mapping overrides the light or dark fallback. If no mapping exists, the current cursor is retained. Each mapping stores its own cursor size. Matching uses only installed or saved offline cursor packs.
+
+Enabling installs a single managed script at `~/.config/omarchy/hooks/theme-set.d/cursor-studio`. It calls the local plugin backend after Omarchy completes a theme change. Disabling removes the managed hook and retains the saved mappings. The hook checks that it is handling the current theme and that the plugin is still installed. No background downloads are performed. If a theme is switched during a live trial, the trial is reverted before applying any association.
+
 ## Downloads and privacy
 
 - **Installed** uses an existing theme. **Offline** uses a saved pack and unpacks it only when applied. **Download** asks before contacting a source. No network requests run at startup or while searching. The static curated preview images ship with the plugin (about 166 KB) and are available even when no themes have been installed or downloaded.
@@ -67,10 +89,11 @@ The curated collection contains 21 original choices plus four left-handed varian
 
 ## Remove
 
-To revert your selection, choose **Restore** before removal or run the first helper command below. Omit it to keep your current theme. The second helper removes the exact menu entry added above.
+Finish or revert any active trial before removal. To revert your selection, choose **Restore** or run the restore command below. Omit that command to keep your current theme. Disable automatic matching to remove its managed hook. The menu helper removes the exact menu entry added above.
 
 ```bash
 plugin="$HOME/.config/omarchy/plugins/io.github.ahmed-zekry.cursor-picker"
+python3 -IB "$plugin/picker.py" auto-switch off
 python3 -IB "$plugin/picker.py" restore
 python3 -IB "$plugin/picker.py" menu-remove
 omarchy menu refresh
