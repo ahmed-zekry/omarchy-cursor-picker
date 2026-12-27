@@ -7,5 +7,5 @@
   "description": "Browse cursor families, preview themes and sizes, save favorites, and download optional offline themes.",
   "license": "MIT",
   "kinds": ["overlay"],
-  "entryPoints": { "overlay": "CursorPicker.qml" }
+  "entryPoints": { "overlay": "CursorStudio.qml" }
 }

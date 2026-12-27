@@ -79,7 +79,7 @@ Item {
         WlrLayershell.namespace: "cursor-picker"
         Rectangle { anchors.fill: parent; color: Commons.Color.menu.scrim }
         MouseArea { anchors.fill: parent; onClicked: root.dismiss() }
-        PickerCard {
+        StudioCard {
             id: card
             anchors.centerIn: parent
             width: Math.min(implicitWidth, panel.width - Commons.Style.space(24))
