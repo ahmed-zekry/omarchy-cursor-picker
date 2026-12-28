@@ -787,7 +787,8 @@ Rectangle {
             visible: root.page === "size" && !root.busy
             Layout.fillWidth: true
             text: strings.t(root.choice && root.choice.status === "download" ? "previewConsent"
-                : root.editingTarget ? (root.preferences.autoSwitch ? "matchWhileOn" : "matchWhileOff") : "consent")
+                : root.editingTarget ? (root.preferences.autoSwitch ? "matchWhileOn" : "matchWhileOff")
+                : root.choice && root.choice.hyprcursorOnly ? "hyprConsent" : "consent")
             font.pixelSize: Commons.Style.font.bodySmall
             wrapMode: Text.WordWrap
             opacity: 0.8

@@ -23,11 +23,11 @@ Fixes ship as 1.3.x from `main`.
 Developed on `feature/1.4`.
 
 1. Import a cursor theme from a local archive, with the same validation as curated downloads. Done on `feature/1.4`.
-2. Import from a URL.
+2. Import from a URL. Done on `feature/1.4`.
 3. Remove themes that the user imported. Curated themes are not removable. Done on `feature/1.4`.
-4. Export and import preferences, including favorites, sizes and theme assignments.
-5. Hyprcursor support. Today only themes with Xcursor files are listed.
-6. Optional top-bar shortcut that opens the overlay.
+4. Export and import preferences, including favorites, sizes and theme assignments. Done on `feature/1.4`.
+5. Hyprcursor support for imported and installed themes. Done on `feature/1.4`. Curated downloads still install Xcursor files only.
+6. Top-bar shortcut that opens the overlay. Built on `feature/1.4-bar-shortcut` and on hold: Omarchy places a plugin’s bar widget automatically on enable, so it would not be optional.
 
 ## Later: 1.5 customization
 

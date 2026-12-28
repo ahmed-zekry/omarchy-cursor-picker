@@ -287,7 +287,7 @@ def change(name=None, size=None, baseline=None):
             owned_link(LOGIN_HOOK, login_path, False)
         SNAPSHOT.unlink()
     # The cursor is already live. Applications started later follow this.
-    follow_default(None if restore else name)
+    follow_default(name if not restore and lib.has_xcursor(name) else None)
     return name, size
 
 

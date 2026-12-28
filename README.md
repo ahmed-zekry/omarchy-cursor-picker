@@ -70,13 +70,22 @@ The curated collection contains 122 choices from 22 cursor projects: Bibata, Phi
 
 ## Import your own theme
 
-Select **Import** on the main screen, or press **Ctrl+I**, to install a cursor theme from a tar or zip archive on your computer, such as a release downloaded from a theme’s project page.
+Select **Import** on the main screen, or press **Ctrl+I**, to install a cursor theme from a tar or zip archive, such as a release from a theme’s project page. The archive can be a file on your computer or an `https://` link.
 
-- The page lists the archives in your Downloads folder that contain a cursor theme, newest first. Choose one with the arrow keys and **Enter**, or type the path of an archive stored elsewhere.
+- The page lists the archives in your Downloads folder that contain a cursor theme, newest first. Choose one with the arrow keys and **Enter**, or type the path of an archive stored elsewhere. Type or paste an `https://` link to download the archive first. Links are fetched over HTTPS only, up to 64 MB, and **Cancel** stops the download.
 - Every cursor theme in the archive is installed into `~/.local/share/icons` and appears under **Installed**. A single theme opens directly on its size page.
-- Only Xcursor files and their aliases are copied. Scripts, installers and other files in the archive are ignored and nothing from it is run.
+- Only Xcursor files, their aliases and Hyprcursor shape files are copied. Scripts, installers and other files in the archive are ignored and nothing from it is run.
 - A theme is skipped if one with the same name is already installed or belongs to the curated collection. Download curated themes from the collection instead, where their checksums are verified.
 - Imported themes come from a source you chose. The plugin does not verify their origin or license.
+
+### Hyprcursor themes
+
+Cursor Studio lists, previews and applies themes in Hyprland’s Hyprcursor format, including themes that have no Xcursor files.
+
+- An imported archive keeps both formats when it ships both. Hyprland then draws the sharper Hyprcursor shapes, and other applications use the Xcursor files.
+- A theme with Hyprcursor shapes only is shown by Hyprland and by applications that use its cursor. Older applications that draw their own cursor, such as X11 applications, keep the default cursor. The size page says so before you apply.
+- Previews of vector shapes are drawn with `rsvg-convert` from librsvg in a separate process. Without it, such a theme has no preview and still applies.
+- Curated downloads still install Xcursor files only.
 
 ### Remove an imported theme
 
@@ -85,6 +94,15 @@ Imported themes are marked **Imported** in the list. Open one and select the tra
 - Only themes imported through Cursor Studio can be removed. Curated themes from the collection and themes you installed yourself stay in place.
 - Your current cursor, your login cursor and the cursor that **Restore** returns to cannot be removed. Apply or restore another cursor first.
 - A theme whose folder you changed after importing it is treated as your own and is no longer removable from the plugin.
+
+## Move your settings
+
+The Import page also handles your settings: favorites, recent cursors, saved sizes and theme assignments.
+
+- **Export settings** writes `cursor-studio-settings.json` to your Downloads folder.
+- On another computer, copy that file into Downloads, open **Import** and choose it from the top of the list, or type its path. Confirm to replace the settings there.
+- Automatic switching is never taken from the file. It keeps the setting of the computer you import on.
+- Cursor themes are not part of the file. A favorite or assignment for a theme that is not installed appears once that theme is installed or imported.
 
 ## Try a cursor on the desktop
 

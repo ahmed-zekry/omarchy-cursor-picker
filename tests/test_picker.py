@@ -3,12 +3,14 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import struct
 import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
 import zipfile
+import zlib
 
 import library
 import picker
@@ -547,6 +549,8 @@ class PickerTests(unittest.TestCase):
             self.write_tar("Saved Files/project.tar.gz", [("src/main.py", b"print()")])
             with zipfile.ZipFile(downloads / "new.zip", "w") as archive:
                 archive.writestr("Pack/Theme/cursors/left_ptr", frame())
+            with zipfile.ZipFile(downloads / "hypr.zip", "w") as archive:
+                archive.writestr("Glass/manifest.hl", "name = Glass\n")
             with zipfile.ZipFile(downloads / "photos.zip", "w") as archive:
                 archive.writestr("holiday/cursors.txt", b"not a theme")
             (downloads / "broken.zip").write_bytes(b"not a zip")
@@ -554,16 +558,16 @@ class PickerTests(unittest.TestCase):
             (downloads / "empty.zip").write_bytes(b"")
             (downloads / "folder.zip").mkdir()
             (downloads / "link.zip").symlink_to(downloads / "new.zip")
-            for age, name in enumerate(("old.tar.gz", "Theme.TAR.GZ", "project.tar.gz", "photos.zip", "new.zip")):
+            for age, name in enumerate(("hypr.zip", "old.tar.gz", "Theme.TAR.GZ", "project.tar.gz", "photos.zip", "new.zip")):
                 os.utime(downloads / name, (1000 + age, 1000 + age))
             listing = picker.run("import-list")
             self.assertEqual(listing["folder"], "~/Saved Files")
-            self.assertEqual([item["name"] for item in listing["archives"]], ["new.zip", "Theme.TAR.GZ", "old.tar.gz"])
+            self.assertEqual([item["name"] for item in listing["archives"]], ["new.zip", "Theme.TAR.GZ", "old.tar.gz", "hypr.zip"])
             self.assertEqual(listing["archives"][0], dict(path=str(downloads / "new.zip"), name="new.zip",
                                                           size=(downloads / "new.zip").stat().st_size))
             # An archive that could not be scanned in time stays available.
             slow = library.import_candidates(budget=-1)
-            self.assertEqual([item["name"] for item in slow["archives"]], ["new.zip", "project.tar.gz", "Theme.TAR.GZ", "old.tar.gz"])
+            self.assertEqual([item["name"] for item in slow["archives"]], ["new.zip", "project.tar.gz", "Theme.TAR.GZ", "old.tar.gz", "hypr.zip"])
             with patch.object(library, "IMPORT_LIMIT", 8):
                 self.assertEqual(library.import_candidates()["archives"], [])
             (self.home / "user-dirs.dirs").write_text('XDG_DOWNLOAD_DIR="$(rm -rf ~)"\n')
@@ -631,6 +635,83 @@ class PickerTests(unittest.TestCase):
         imported, skipped = library.import_archive(path)
         self.assertEqual(imported, [])
         self.assertIn(dict(name="Fresh", reason="exists"), skipped)
+
+    def shape(self, files):
+        raw = io.BytesIO()
+        with zipfile.ZipFile(raw, "w") as archive:
+            for name, content in files.items():
+                archive.writestr(name, content)
+        return raw.getvalue()
+
+    def hyprcursor_archive(self, name, extra=()):
+        pointer = self.shape({"meta.hl": "hotspot_x = 0.1\ndefine_size = 32, small.png\ndefine_size = 64, default.png\n"
+                                         "define_override = left_ptr\ndefine_override = arrow\n",
+                              "default.png": library.png(frame()), "small.png": library.png(frame())})
+        path = self.home / (name + ".zip")
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr(name + "/manifest.hl", "name = A Different Name\ncursors_directory = shapes\n")
+            archive.writestr(name + "/shapes/default.hlc", pointer)
+            archive.writestr(name + "/shapes/text.hlc", self.shape({"meta.hl": "define_size = 0, text.svg\n", "text.svg": "<svg/>"}))
+            archive.writestr(name + "/shapes/notes.txt", "ignored")
+            archive.writestr(name + "/shapes/fake.hlc", b"not a zip")
+            archive.writestr(name + "/shapes/../../escape.hlc", pointer)
+            archive.writestr(name + "/hyprcursors/elsewhere.hlc", pointer)
+            for member, content in extra:
+                archive.writestr(member, content)
+        return path
+
+    def test_import_and_apply_a_hyprcursor_only_theme(self):
+        result = picker.run("import", str(self.hyprcursor_archive("Glass")))
+        self.assertEqual(result["imported"], ["Glass"])
+        folder = library.ICONS[0] / "Glass"
+        self.assertEqual(sorted(item.name for item in folder.iterdir()), ["hyprcursors", "index.theme", "manifest.hl"])
+        self.assertEqual(sorted(item.name for item in (folder / "hyprcursors").iterdir()), ["default.hlc", "text.hlc"])
+        self.assertEqual((folder / "manifest.hl").read_text(), "name = Glass\ncursors_directory = hyprcursors\n")
+        self.assertFalse(list(self.home.rglob("escape.hlc")))
+        row = next(item for item in result["rows"] if item["key"] == "Glass")
+        self.assertEqual((row["status"], row["hyprcursorOnly"], row["imported"], row["removable"]),
+                         ("installed", True, True, True))
+        shutil.rmtree(library.CACHE)
+        with patch.object(library.subprocess, "run", side_effect=FileNotFoundError):
+            images = library.listing("Adwaita")
+        self.assertEqual([Path(image).name for image in next(item for item in images if item["key"] == "Glass")["images"]],
+                         ["left_ptr.png"])
+        self.assertFalse(next(item for item in result["rows"] if item["key"] == "Hackneyed")["hyprcursorOnly"])
+        self.assertFalse(library.has_xcursor("Glass"))
+        # X11 applications cannot load it, so the default theme must not point at it.
+        picker.change("Hackneyed", 32)
+        picker.change("Glass", 32)
+        self.activate.assert_called_with("Glass", 32)
+        self.assertFalse((library.ICONS[0] / "default").exists())
+        picker.change()
+        picker.run("remove", "Glass")
+        self.assertFalse(folder.exists())
+
+    def test_import_keeps_both_cursor_formats(self):
+        path = self.hyprcursor_archive("Duo", [("Duo/cursors/left_ptr", frame())])
+        self.assertEqual(library.import_archive(path), (["Duo"], []))
+        folder = library.ICONS[0] / "Duo"
+        self.assertEqual(sorted(item.name for item in folder.iterdir()), ["cursors", "hyprcursors", "index.theme", "manifest.hl"])
+        row = next(item for item in library.listing("Adwaita") if item["key"] == "Duo")
+        self.assertEqual((row["hyprcursorOnly"], row["imported"]), (False, True))
+        self.assertTrue(library.has_xcursor("Duo"))
+        empty = self.home / "Hollow.zip"
+        with zipfile.ZipFile(empty, "w") as archive:
+            archive.writestr("Hollow/manifest.hl", "name = Hollow\n")
+            archive.writestr("Hollow/hyprcursors/fake.hlc", b"not a zip")
+        self.assertEqual(library.import_archive(empty), ([], [dict(name="Hollow", reason="invalid")]))
+        self.assertFalse((library.ICONS[0] / "Hollow").exists())
+
+    def test_preview_images_are_rebuilt_from_checked_chunks(self):
+        good = library.png(frame())
+        extra = good[:33] + struct.pack(">I", 4) + b"tEXt" + b"note" + struct.pack(">I", zlib.crc32(b"tEXtnote")) + good[33:]
+        self.assertEqual(library.clean_png(extra), good)
+        huge = bytearray(good)
+        huge[16:20] = struct.pack(">I", 5000)
+        huge[29:33] = struct.pack(">I", zlib.crc32(bytes(huge[12:29])))
+        for bad in (b"GIF89a", good[:-8], good[:40] + b"x" + good[41:], bytes(huge), good[:33] + good[-12:]):
+            with self.assertRaises(ValueError):
+                library.clean_png(bad)
 
     def test_settings_export_and_import(self):
         downloads = self.home / "Downloads"

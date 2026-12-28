@@ -92,13 +92,39 @@ def download(source, progress=None):
     return raw
 
 
+HLC = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.+-]{0,95}\.hlc")
+# The preview shapes under the names Hyprcursor themes commonly give them.
+HYPR_SHAPES = dict(left_ptr=("default", "left_ptr", "arrow"), hand2=("pointer", "hand2", "hand1"),
+                   xterm=("text", "xterm", "ibeam"), sb_h_double_arrow=("ew-resize", "sb_h_double_arrow", "col-resize", "size_hor"))
+
+
+def hyprcursor_directory(folder):
+    """The shape directory of a Hyprcursor theme, or None for any other folder."""
+    try:
+        manifest = next((item for item in (folder / "manifest.hl", folder / "manifest.toml") if item.is_file()), None)
+        if not manifest or manifest.stat().st_size > 65536:
+            return None
+        named = re.search(r'^\s*cursors_directory\s*=\s*["\']?([A-Za-z0-9_][A-Za-z0-9_.+-]{0,95})',
+                          manifest.read_text(errors="replace"), re.MULTILINE)
+        directory = folder / (named[1] if named else "hyprcursors")
+        if directory.is_dir() and any(HLC.fullmatch(item.name) for item in directory.iterdir()):
+            return directory
+    except OSError:
+        pass
+    return None
+
+
+def has_xcursor(name):
+    return any((base / name / "cursors/left_ptr").is_file() for base in ICONS)
+
+
 def installed(name):
     # Do not rediscover retired accent variants installed by earlier versions.
     if name.casefold().split("-", 1)[0] == "alkano":
         return None
     if NAME.fullmatch(name):
         for base in ICONS:
-            if (base / name / "cursors/left_ptr").is_file():
+            if (base / name / "cursors/left_ptr").is_file() or hyprcursor_directory(base / name):
                 return base / name
 
 
@@ -230,13 +256,14 @@ def downloads_folder():
 
 def holds_cursors(path, deadline):
     """Peek at member names only. None means the archive was not fully scanned."""
+    marks = ("cursors/left_ptr", "manifest.hl", "manifest.toml")
     try:
         if path.name.casefold().endswith(".zip"):
             with zipfile.ZipFile(path) as archive:
-                return any(name.endswith("cursors/left_ptr") for name in archive.namelist()[:20_000])
+                return any(name.endswith(marks) for name in archive.namelist()[:20_000])
         with tarfile.open(path) as archive:
             for count, member in enumerate(archive):
-                if member.name.endswith("cursors/left_ptr"):
+                if member.name.endswith(marks):
                     return True
                 if count >= 20_000 or time.monotonic() > deadline:
                     return None
@@ -285,7 +312,7 @@ def archive_stem(path):
 
 
 def archive_themes(archive, fallback):
-    """Map each theme name to the archive folder that holds its pointer."""
+    """Map each theme name to the archive folder that holds its pointer or Hyprcursor manifest."""
     found = {}
     total = 0
     for count, member in enumerate(archive):
@@ -296,6 +323,8 @@ def archive_themes(archive, fallback):
         if path.name == "left_ptr" and path.parent.name == "cursors" and (member.isfile() or member.issym()):
             folder = path.parent.parent
             found.setdefault(folder.name or fallback, str(folder))
+        elif path.name in ("manifest.hl", "manifest.toml") and member.isfile():
+            found.setdefault(path.parent.name or fallback, str(path.parent))
     return found
 
 
@@ -310,6 +339,37 @@ def import_conflict(name):
     return ""
 
 
+def unpack_hyprcursors(archive, prefix, target):
+    """Copy a theme's Hyprcursor shape files unopened and write a manifest of our own."""
+    root = Path(prefix)
+    members = {Path(member.name): member for member in archive if member.isfile()}
+    manifest = members.get(root / "manifest.hl") or members.get(root / "manifest.toml")
+    if not manifest or manifest.size > 65536:
+        return False
+    text = archive.extractfile(manifest).read().decode(errors="replace")
+    named = re.search(r'^\s*cursors_directory\s*=\s*["\']?([A-Za-z0-9_][A-Za-z0-9_.+-]{0,95})', text, re.MULTILINE)
+    source = root / (named[1] if named else "hyprcursors")
+    shapes = [(path.name, member) for path, member in members.items()
+              if path.parent == source and HLC.fullmatch(path.name)][:512]
+    if not shapes:
+        return False
+    output = target / "hyprcursors"
+    output.mkdir(parents=True)
+    budget = 96 * 1024 * 1024
+    for name, member in shapes:
+        budget -= member.size
+        if budget < 0 or member.size > 16_000_000:
+            raise ValueError("Oversized cursor")
+        data = archive.extractfile(member).read()
+        if data[:4] == b"PK\x03\x04":
+            with (output / name).open("xb") as out:
+                out.write(data)
+    if not any(output.iterdir()):
+        raise ValueError("Missing shapes")
+    (target / "manifest.hl").write_text(f"name = {target.name}\ncursors_directory = hyprcursors\n")
+    return True
+
+
 def import_index(name):
     return f"[Icon Theme]\nName={name}\nComment=Imported by Cursor Studio\nExample=left_ptr\n"
 
@@ -321,9 +381,10 @@ def imported(name):
     folder = ICONS[0] / name
     index = folder / "index.theme"
     try:
-        return (folder.is_dir() and not folder.is_symlink() and not index.is_symlink()
-                and not (folder / "cursors").is_symlink()
-                and sorted(entry.name for entry in folder.iterdir()) == ["cursors", "index.theme"]
+        entries = {entry.name for entry in folder.iterdir()} if folder.is_dir() and not folder.is_symlink() else set()
+        return ("index.theme" in entries and bool(entries & {"cursors", "hyprcursors"})
+                and entries <= {"cursors", "index.theme", "hyprcursors", "manifest.hl"}
+                and not any((folder / entry).is_symlink() for entry in entries)
                 and index.stat().st_size < 1024 and index.read_text() == import_index(name))
     except (OSError, UnicodeDecodeError):
         return False
@@ -389,14 +450,21 @@ def import_bytes(raw, fallback):
             reason = import_conflict(name)
             if not reason:
                 folder = Path(tmp) / name
-                try:
-                    unpack(archive, [prefix], folder)
+                kept = 0
+                for part, extract in (("cursors", lambda: unpack(archive, [prefix], folder) or True),
+                                      ("hyprcursors", lambda: unpack_hyprcursors(archive, prefix, folder))):
+                    try:
+                        kept += bool(extract())
+                    except ARCHIVE_ERRORS:
+                        # A theme may ship either format. Drop the incomplete one.
+                        shutil.rmtree(folder / part, ignore_errors=True)
+                        (folder / "manifest.hl").unlink(missing_ok=True)
+                if kept:
                     (folder / "index.theme").write_text(import_index(name))
                     folder.rename(target / name)
                     imported.append(name)
                     continue
-                except ARCHIVE_ERRORS:
-                    reason = "invalid"
+                reason = "invalid"
             skipped.append(dict(name=name if NAME.fullmatch(name) else "", reason=reason))
     return imported, skipped
 
@@ -439,8 +507,97 @@ def catalog_previews(name):
             if (path := directory / (shape + ".png")).is_file()]
 
 
+def clean_png(data):
+    """Rebuild a PNG from its essential chunks after checking its size and checksums."""
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("Not a PNG")
+    output, position, seen = [data[:8]], 8, []
+    while position + 12 <= len(data):
+        length, tag = struct.unpack_from(">I4s", data, position)
+        body = data[position + 8:position + 8 + length]
+        crc = data[position + 8 + length:position + 12 + length]
+        if len(body) != length or len(crc) != 4 or struct.unpack(">I", crc)[0] != zlib.crc32(tag + body):
+            raise ValueError("Damaged PNG")
+        if tag == b"IHDR":
+            width, height = struct.unpack_from(">2I", body)
+            if seen or length != 13 or not (0 < width <= 1024 and 0 < height <= 1024):
+                raise ValueError("Unsupported PNG")
+        if tag in (b"IHDR", b"PLTE", b"tRNS", b"IDAT", b"IEND"):
+            output.append(data[position:position + 12 + length])
+            seen.append(tag)
+        position += 12 + length
+        if tag == b"IEND":
+            break
+    if seen[:1] != [b"IHDR"] or seen[-1:] != [b"IEND"] or b"IDAT" not in seen:
+        raise ValueError("Incomplete PNG")
+    return b"".join(output)
+
+
+def hyprcursor_image(path):
+    """Return one preview frame of a Hyprcursor shape as PNG bytes."""
+    with zipfile.ZipFile(path) as shape:
+        sizes = {info.filename: info.file_size for info in shape.infolist()[:256]}
+        meta = next((name for name in ("meta.hl", "meta.toml") if sizes.get(name, 1 << 30) <= 65536), None)
+        if not meta:
+            raise ValueError("Missing shape description")
+        text = shape.read(meta).decode(errors="replace")
+        frames = re.findall(r"(\d{1,4})\s*,\s*([A-Za-z0-9_][A-Za-z0-9_.+-]{0,95}\.(?:png|svg))", text)
+        frames = [(int(size), name) for size, name in frames if sizes.get(name, 1 << 30) <= 4_000_000]
+        raster = [item for item in frames if item[1].endswith(".png")]
+        if raster:
+            image = clean_png(shape.read(min(raster, key=lambda item: abs(item[0] - 64))[1]))
+        elif frames:
+            # Vector shapes are drawn by librsvg in a separate process, never inside the shell.
+            image = clean_png(subprocess.run(
+                ["rsvg-convert", "--format=png", "--width=64", "--height=64", "--keep-aspect-ratio"],
+                input=shape.read(frames[0][1]), capture_output=True, check=True, timeout=6).stdout)
+        else:
+            raise ValueError("Missing frames")
+    return image
+
+
+def hyprcursor_previews(name, directory):
+    """Thumbnails for a theme that has no Xcursor files."""
+    stamp = str(directory.stat().st_mtime_ns)
+    cache = CACHE / name / ("hypr-" + stamp)
+    done = cache / "ready"
+    if not done.exists():
+        cache.mkdir(parents=True, exist_ok=True)
+        wanted = {alias: shape for shape, aliases in HYPR_SHAPES.items() for alias in reversed(aliases)}
+        found = {}
+        for path in sorted(directory.iterdir())[:512]:
+            if not HLC.fullmatch(path.name) or path.is_symlink() or path.stat().st_size > 16_000_000:
+                continue
+            try:
+                with zipfile.ZipFile(path) as shape:
+                    listed = set(shape.namelist()[:256])
+                    meta = next((item for item in ("meta.hl", "meta.toml") if item in listed), None)
+                    text = shape.read(meta).decode(errors="replace") if meta and shape.getinfo(meta).file_size <= 65536 else ""
+            except ARCHIVE_ERRORS:
+                continue
+            aliases = [path.name[:-4]] + [item.strip() for line in re.findall(r"^\s*define_override\s*=\s*(.+)$", text, re.MULTILINE)
+                                           for item in line.strip("\"' ").split(";")]
+            for position, alias in enumerate(aliases):
+                shape_name = wanted.get(alias)
+                if shape_name:
+                    rank = (HYPR_SHAPES[shape_name].index(alias), position)
+                    if rank < found.get(shape_name, ((99, 99), None))[0]:
+                        found[shape_name] = (rank, path)
+        for shape_name, (_, path) in found.items():
+            try:
+                (cache / (shape_name + ".png")).write_bytes(hyprcursor_image(path))
+            except (*ARCHIVE_ERRORS, struct.error, subprocess.SubprocessError, KeyError):
+                continue
+        done.touch()
+    return [path.as_uri() for shape in SHAPES if (path := cache / (shape + ".png")).is_file()]
+
+
 def previews(name, folder):
     source = folder / "cursors/left_ptr" if folder else pack_path(name)
+    if folder and not source.is_file():
+        directory = hyprcursor_directory(folder)
+        if directory:
+            return hyprcursor_previews(name, directory)
     if not source.is_file():
         return catalog_previews(name)
     stamp = str(source.stat().st_mtime_ns)
@@ -541,5 +698,6 @@ def listing(current):
             images = catalog_previews(key)
         rows.append(dict(key=key, status=status, current=key == current,
                          images=images, curated=key in CATALOG, imported=bool(folder) and imported(key),
+                         hyprcursorOnly=bool(folder) and not (folder / "cursors/left_ptr").is_file(),
                          **theme_metadata(key)))
     return rows

@@ -139,5 +139,6 @@
   "settingsFile": "Settings backup",
   "settingsAsk": "Replace your favorites, recent cursors, saved sizes and theme assignments with those in %1? Automatic switching keeps its current setting.",
   "settingsImported": "Settings imported.",
-  "settingsError": "This is not a Cursor Studio settings file."
+  "settingsError": "This is not a Cursor Studio settings file.",
+  "hyprConsent": "This is a Hyprcursor theme without Xcursor files. Hyprland and apps that use its cursor show it. Older apps that draw their own cursor, such as X11 apps, keep the default cursor."
 }

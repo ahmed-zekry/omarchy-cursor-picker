@@ -5,6 +5,10 @@
 - Import cursor themes from a local tar or zip archive. The new Import page (Ctrl+I) lists the archives in the Downloads folder that contain a cursor theme and accepts the path of any other archive. Imports use the same restricted unpacking as curated downloads and never replace an installed or curated theme.
 - Remove an imported theme from its size page with the trash button or the Delete key. Curated themes, themes installed by hand and any cursor in use cannot be removed. Removing a theme also clears its favorite, saved size and theme assignments.
 - Label imported themes as Imported in the list.
+- Import from an `https://` link typed into the Import page. The archive is downloaded over HTTPS only and installed like a local one.
+- Export settings to a file in the Downloads folder and import them on another computer. Automatic switching is never taken from a file.
+- Support Hyprcursor themes. Imports keep Hyprcursor shapes alongside Xcursor files, and themes with Hyprcursor shapes only are listed, previewed and applied.
+- Refuse redirects to protocols other than HTTPS for every download.
 
 ## 1.3.2
 
