@@ -16,7 +16,6 @@ This is the plan for Cursor Studio. Released work is listed in the [changelog](C
 Fixes ship as 1.3.x from `main`.
 
 - Watch for download sources that move or change. A changed archive fails its checksum and is rejected.
-- Test an upgrade from 1.0.3 and 1.2.0 with an applied cursor. The cursor, its size and Restore must survive.
 - Decide whether downloaded packs of retired themes (Breeze, Material, Quintom, Sunity) stay listed as Offline. Today only installed copies stay listed.
 
 ## Next: 1.4 theme management
