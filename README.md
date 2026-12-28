@@ -22,9 +22,12 @@ omarchy-shell shell summon io.github.ahmed-zekry.cursor-picker '{}'
 
 ### Open from Super + Space
 
-Run this optional command once to add **Cursor Studio** to the application launcher. Open **Super + Space → Apps** and select **Cursor Studio**, or search from the application launcher. The command creates a dedicated desktop-entry link in your user applications directory and refuses a conflicting file. Existing **Appearance → Cursor Studio** entries still work.
+Cursor Studio adds itself to the application launcher the first time the plugin is enabled. Open **Super + Space → Apps** and select **Cursor Studio**, or search from the application launcher. The entry is a dedicated desktop-entry link in your user applications directory, and an existing file at that path is left alone. Existing **Appearance → Cursor Studio** entries still work.
+
+The entry is added only once. Remove it with the first command below and it stays removed. Add it again with the second.
 
 ```bash
+python3 -IB ~/.config/omarchy/plugins/io.github.ahmed-zekry.cursor-picker/picker.py menu-remove
 python3 -IB ~/.config/omarchy/plugins/io.github.ahmed-zekry.cursor-picker/picker.py menu-add
 ```
 
@@ -103,7 +106,7 @@ The plugin's small shell service watches the committed Omarchy theme name and ch
 
 ## Remove
 
-Finish or revert any active trial before removal. To revert your selection, choose **Restore** or run the restore command below. Omit that command to keep your current theme. Disable automatic matching before removal. The shell service stops when the plugin is disabled or removed. The menu helper removes its own application launcher link. If you have an Appearance entry, remove its named row in your editor.
+Finish or revert any active trial before removal. To revert your selection, choose **Restore** or run the restore command below. Omit that command to keep your current theme. Disable automatic matching before removal. The shell service stops when the plugin is disabled or removed. The menu helper removes its own application launcher link. If you remove the plugin without it, delete the leftover link `~/.local/share/applications/io.github.ahmed-zekry.cursor-picker.desktop` yourself. If you have an Appearance entry, remove its named row in your editor.
 
 ```bash
 plugin="$HOME/.config/omarchy/plugins/io.github.ahmed-zekry.cursor-picker"

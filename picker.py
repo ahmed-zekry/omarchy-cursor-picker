@@ -67,6 +67,26 @@ def menu(add):
     owned_link(LAUNCHER, LAUNCHER_SOURCE, add)
 
 
+def offer_launcher():
+    """Add the application launcher entry once per account.
+
+    A new installation is otherwise reachable only from a terminal. The
+    marker keeps a later menu-remove final, and a file already at the
+    launcher path is left alone.
+    """
+    marker = SNAPSHOT.with_name("launcher-offered")
+    try:
+        if marker.exists() or marker.is_symlink():
+            return
+        try:
+            menu(True)
+        except ValueError:
+            pass
+        atomic(marker, "")
+    except OSError as exc:
+        print("Launcher entry:", type(exc).__name__, file=sys.stderr)
+
+
 def block(raw):
     if BEGIN not in raw and END not in raw:
         return ""
@@ -465,6 +485,7 @@ def run(op, *args):
     active_trial = recover_trial()
     if op == "theme-switch":
         retire_legacy_hook()
+        offer_launcher()
         preferences = prefs.load(preference_path())
         if preferences["autoSwitch"] and current_theme() == args[0]:
             if active_trial:
@@ -566,6 +587,7 @@ def run(op, *args):
         raise ValueError("Unknown command")
     if op == "list":
         retire_legacy_hook()
+        offer_launcher()
     name, size = current()
     return dict(rows=lib.listing(name), size=size, canRestore=SNAPSHOT.is_file(),
                 preferences=preferences, trial=trial_view(active_trial), desktopTheme=theme_context(),

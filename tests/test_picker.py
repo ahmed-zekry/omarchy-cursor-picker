@@ -64,6 +64,24 @@ class PickerTests(unittest.TestCase):
         self.assertFalse(picker.LAUNCHER.is_symlink())
         self.assertEqual(shared.read_text(), "{ /* concurrent edit */ }")
 
+    def test_launcher_is_offered_once(self):
+        picker.run("theme-switch", "nord")
+        self.assertEqual(picker.LAUNCHER.resolve(), picker.LAUNCHER_SOURCE)
+        picker.run("menu-remove")
+        picker.run("theme-switch", "nord")
+        picker.run("list")
+        self.assertFalse(picker.LAUNCHER.is_symlink())
+        picker.run("menu-add")
+        self.assertTrue(picker.LAUNCHER.is_symlink())
+
+    def test_launcher_offer_respects_an_existing_file(self):
+        picker.LAUNCHER.parent.mkdir()
+        picker.LAUNCHER.write_text("Existing launcher")
+        picker.run("list")
+        picker.run("list")
+        self.assertEqual(picker.LAUNCHER.read_text(), "Existing launcher")
+        self.assertTrue((self.home / "launcher-offered").is_file())
+
     def test_launcher_collision(self):
         picker.LAUNCHER.parent.mkdir()
         picker.LAUNCHER.write_text("Existing launcher")

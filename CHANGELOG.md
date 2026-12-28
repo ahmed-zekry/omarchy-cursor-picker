@@ -4,6 +4,7 @@
 
 - Show the selected cursor in X11 applications such as Steam, which previously fell back to the system default. Apply, kept trials and theme matching now point the per-user `default` cursor theme at the selection, and Restore removes it. Restart an application that was already running.
 - Leave a `default` cursor theme that belongs to the user untouched.
+- Add Cursor Studio to the application launcher the first time the plugin is enabled, so a new installation can be opened without a terminal. The entry is added once and stays removed after `menu-remove`.
 
 ## 1.3.1
 
