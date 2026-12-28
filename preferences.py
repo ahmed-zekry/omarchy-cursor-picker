@@ -27,12 +27,17 @@ def defaults():
 
 
 def load(path):
-    state = defaults()
     try:
         with path.open("rb") as handle:
             data = json.loads(handle.read(128_000))
     except (FileNotFoundError, ValueError, OSError):
-        return state
+        return defaults()
+    return clean(data)
+
+
+def clean(data):
+    """Keep only well-formed preferences from saved or imported data."""
+    state = defaults()
     if not isinstance(data, dict):
         return state
     if data.get("layout") in ("grid", "list"):

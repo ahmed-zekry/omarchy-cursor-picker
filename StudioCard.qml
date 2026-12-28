@@ -14,6 +14,7 @@ Rectangle {
     property string importFolder: ""
     property int importIndex: 0
     property string noticeMessage: ""
+    property var settingsFile: null
     readonly property bool removableChoice: !editingTarget && !!choice && choice.imported === true && choice.removable === true
     property var trial: null
     property string noticeKey: ""
@@ -103,6 +104,7 @@ Rectangle {
         if (busy) { dismiss(); return }
         if (trial) { revertTrial(); return }
         if ((page === "download" || page === "remove") && choice) go("size")
+        else if (page === "settings-import") go("import")
         else if (page === "associations" && associationFromSize) go("size")
         else if (page !== "list") go("list")
         else if (search.text) search.clear()
@@ -147,6 +149,7 @@ Rectangle {
         else if (page === "download") execute(["download", choice.key])
         else if (page === "import") importSelected()
         else if (page === "remove") { if (choice) execute(["remove", choice.key]) }
+        else if (page === "settings-import") { if (settingsFile) execute(["settings-import", settingsFile.path]) }
         else execute([page])
     }
     function openImport() {
@@ -157,7 +160,14 @@ Rectangle {
         const typed = importPath.text.trim()
         const archive = archives[importIndex]
         const path = typed || (archive ? archive.path : "")
-        if (path && !busy && !preferenceBusy) execute([/^https:\/\//i.test(path) ? "import-url" : "import", path])
+        if (!path || busy || preferenceBusy) return
+        if (typed ? /\.json$/i.test(typed) : archive.kind === "settings") {
+            settingsFile = typed ? {path: typed, name: typed.split("/").pop()} : archive
+            go("settings-import")
+        } else execute([/^https:\/\//i.test(path) ? "import-url" : "import", path])
+    }
+    function exportSettings() {
+        if (!busy && !preferenceBusy) execute(["settings-export"])
     }
     function finishImport(result) {
         const count = result.imported.length
@@ -213,7 +223,12 @@ Rectangle {
         noticeKey = message
     }
     function receive(op, result) {
-        if (result.error) { errorKey = result.legacyStartup ? "legacyStartup" : op === "import" ? "importError" : op === "import-url" ? "importUrlError" : "error"; return }
+        if (result.error) { errorKey = result.legacyStartup ? "legacyStartup" : op === "import" ? "importError" : op === "import-url" ? "importUrlError" : op === "settings-import" ? "settingsError" : "error"; return }
+        if (op === "settings-export") {
+            noticeMessage = strings.t("settingsExported").arg(result.path)
+            noticeKey = "import"
+            return
+        }
         if (op === "import-list") {
             archives = result.archives
             importFolder = result.folder
@@ -267,6 +282,12 @@ Rectangle {
         canRestore = result.canRestore
         if (result.trial) { trial = result.trial; go("trial"); return }
         if (op === "import" || op === "import-url") { finishImport(result); return }
+        if (op === "settings-import") {
+            go("list")
+            noticeMessage = strings.t("settingsImported")
+            noticeKey = "import"
+            return
+        }
         if (op === "remove") {
             const label = displayLabel(choice)
             choice = null
@@ -638,7 +659,7 @@ Rectangle {
                         anchors.leftMargin: root.gap
                         anchors.rightMargin: root.gap
                         spacing: root.gap
-                        Label { text: "󰗄"; color: archiveRow.marked ? root.accent : root.ink }
+                        Label { text: archiveRow.modelData.kind === "settings" ? "󰒓" : "󰗄"; color: archiveRow.marked ? root.accent : root.ink }
                         Label {
                             Layout.fillWidth: true
                             text: archiveRow.modelData.name
@@ -646,7 +667,8 @@ Rectangle {
                             elide: Text.ElideMiddle
                         }
                         Label {
-                            text: strings.t("importSize").arg(Commons.I18n.formatNumber(Math.max(0.1, archiveRow.modelData.size / 1048576), 1))
+                            text: archiveRow.modelData.kind === "settings" ? strings.t("settingsFile")
+                                : strings.t("importSize").arg(Commons.I18n.formatNumber(Math.max(0.1, archiveRow.modelData.size / 1048576), 1))
                             opacity: 0.65
                         }
                     }
@@ -816,6 +838,7 @@ Rectangle {
             text: root.busy ? strings.t(root.downloading ? "saving" : root.importing ? "importing" : "loading")
                 : root.page === "restore" ? strings.t("restoreAsk")
                 : root.page === "remove" && root.choice ? strings.t("removeAsk").arg(root.displayLabel(root.choice))
+                : root.page === "settings-import" && root.settingsFile ? strings.t("settingsAsk").arg(root.settingsFile.name)
                 : root.page === "download" && root.choice ? strings.t("oneAsk").arg(root.displayLabel(root.choice))
                 : strings.t("allAsk")
         }
@@ -856,6 +879,12 @@ Rectangle {
                 font.pixelSize: Commons.Style.font.bodySmall
                 text: root.page === "list" ? strings.t(root.gridMode ? "gridHint" : "hint") : root.page === "size" ? strings.t("sizeHint")
                     : root.page === "import" ? strings.t("importHint") : ""
+            }
+            Action {
+                visible: root.page === "import" && !root.busy
+                text: strings.t("settingsExport")
+                tooltipText: strings.t("settingsExportTooltip")
+                onClicked: root.exportSettings()
             }
             Action {
                 visible: root.page === "list" && !root.editingTarget
@@ -911,7 +940,7 @@ Rectangle {
             Action {
                 visible: !root.saveTarget && root.page !== "list" && root.page !== "associations" && !root.busy
                 text: strings.t(root.page === "size" && root.choice && root.choice.status !== "download" ? "apply"
-                    : root.page === "restore" ? "restore" : root.page === "import" ? "import"
+                    : root.page === "restore" ? "restore" : root.page === "import" || root.page === "settings-import" ? "import"
                     : root.page === "remove" ? "remove" : "download")
                 active: true
                 foreground: root.accent

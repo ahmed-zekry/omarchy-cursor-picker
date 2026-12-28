@@ -335,6 +335,53 @@ def remove_theme(name, path, preferences):
         print("Preferences:", type(exc).__name__, file=sys.stderr)
 
 
+SETTINGS_FORMAT = "cursor-studio-settings"
+SETTINGS_FILE = SETTINGS_FORMAT + ".json"
+
+
+def export_settings(preferences):
+    """Save the preferences to the download folder for moving to another computer."""
+    target = lib.downloads_folder() / SETTINGS_FILE
+    if target.is_symlink() or (target.exists() and not target.is_file()):
+        raise ValueError("Export path already in use")
+    saved = {key: value for key, value in preferences.items() if key != "autoSwitch"}
+    atomic(target, json.dumps(dict(format=SETTINGS_FORMAT, version=1, preferences=saved), indent=2) + "\n")
+    return lib.import_candidates(limit=0)["folder"] + "/" + SETTINGS_FILE
+
+
+def read_settings(path):
+    """Read an exported settings file. Automatic switching is never taken from a file."""
+    path = Path(path).expanduser()
+    if not path.is_absolute() or not path.is_file() or path.stat().st_size > 128_000:
+        raise ValueError("Unsupported settings file")
+    try:
+        data = json.loads(path.read_text())
+    except (ValueError, OSError):
+        raise ValueError("Unreadable settings file") from None
+    if not isinstance(data, dict) or data.get("format") != SETTINGS_FORMAT or data.get("version") != 1:
+        raise ValueError("Not a Cursor Studio settings file")
+    return prefs.clean(data.get("preferences"))
+
+
+def settings_candidates():
+    """Exported settings files in the download folder, newest first."""
+    folder = lib.downloads_folder()
+    found = []
+    try:
+        for entry in folder.iterdir():
+            if (entry.name.startswith(SETTINGS_FORMAT) and entry.suffix == ".json" and entry.name.isprintable()
+                    and len(entry.name) <= 200 and entry.is_file() and not entry.is_symlink()):
+                try:
+                    read_settings(entry)
+                except ValueError:
+                    continue
+                found.append((entry.stat().st_mtime, entry))
+    except OSError:
+        pass
+    return [dict(path=str(entry), name=entry.name, size=entry.stat().st_size, kind="settings")
+            for _, entry in sorted(found, key=lambda item: -item[0])[:5]]
+
+
 def preference_path():
     return SNAPSHOT.with_name("preferences.json")
 
@@ -543,7 +590,9 @@ def run(op, *args):
         menu(op == "menu-add")
         return {}
     if op == "import-list":
-        return lib.import_candidates()
+        found = lib.import_candidates()
+        found["archives"] = settings_candidates() + found["archives"]
+        return found
     if op == "restore" and not SNAPSHOT.exists():
         return {}
     if op == "restore":
@@ -576,6 +625,8 @@ def run(op, *args):
         if result["applied"]:
             result.update(rows=listing(name), size=size, canRestore=SNAPSHOT.is_file())
         return result
+    if op == "settings-export":
+        return {"path": export_settings(preferences)}
     if op == "association-remove":
         preferences["associations"].pop(args[0], None)
         prefs.save(path, preferences)
@@ -643,6 +694,11 @@ def run(op, *args):
         imported, skipped = lib.import_bytes(raw, label)
     elif op == "remove":
         remove_theme(args[0], path, preferences)
+    elif op == "settings-import":
+        restored = read_settings(args[0])
+        restored["autoSwitch"] = preferences["autoSwitch"]
+        prefs.save(path, restored)
+        preferences = restored
     elif op != "list":
         raise ValueError("Unknown command")
     if op == "list":

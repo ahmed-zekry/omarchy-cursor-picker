@@ -632,6 +632,45 @@ class PickerTests(unittest.TestCase):
         self.assertEqual(imported, [])
         self.assertIn(dict(name="Fresh", reason="exists"), skipped)
 
+    def test_settings_export_and_import(self):
+        downloads = self.home / "Downloads"
+        downloads.mkdir()
+        state = preferences.defaults()
+        state.update(layout="list", favorites=["Hackneyed"], recent=["Hackneyed"], sizes={"Hackneyed": 40},
+                     autoSwitch=True, associations={"theme:nord": {"theme": "Hackneyed", "size": 40}})
+        preferences.save(picker.preference_path(), state)
+        with patch.object(library, "HOME", self.home), patch.dict("os.environ", XDG_CONFIG_HOME=str(self.home / "none")):
+            self.assertEqual(picker.run("settings-export"), {"path": "~/Downloads/cursor-studio-settings.json"})
+            exported = downloads / "cursor-studio-settings.json"
+            saved = json.loads(exported.read_text())
+            self.assertEqual((saved["format"], saved["version"]), ("cursor-studio-settings", 1))
+            self.assertNotIn("autoSwitch", saved["preferences"])
+            (downloads / "cursor-studio-settings-other.json").write_text('{"format": "something else"}')
+            (downloads / "notes.json").write_text(exported.read_text())
+            listed = picker.run("import-list")["archives"]
+            self.assertEqual([(item["name"], item["kind"]) for item in listed], [("cursor-studio-settings.json", "settings")])
+
+            preferences.save(picker.preference_path(), preferences.defaults())
+            result = picker.run("settings-import", str(exported))
+            expected = dict(state, autoSwitch=False)
+            self.assertEqual(result["preferences"], expected)
+            self.assertEqual(preferences.load(picker.preference_path()), expected)
+
+            hostile = dict(saved, preferences=dict(saved["preferences"], favorites=["../../etc", "Hackneyed", 7],
+                                                   autoSwitch=True, sizes={"Hackneyed": 9000}, extra="x"))
+            exported.write_text(json.dumps(hostile))
+            cleaned = picker.run("settings-import", str(exported))["preferences"]
+            self.assertEqual((cleaned["favorites"], cleaned["sizes"], cleaned["autoSwitch"]), (["Hackneyed"], {}, False))
+            self.assertNotIn("extra", cleaned)
+            for bad in (downloads / "cursor-studio-settings-other.json", downloads / "missing.json", downloads, "relative.json"):
+                with self.assertRaises(ValueError, msg=str(bad)):
+                    picker.run("settings-import", str(bad))
+            self.assertEqual(preferences.load(picker.preference_path()), cleaned)
+            exported.unlink()
+            exported.symlink_to(downloads / "notes.json")
+            with self.assertRaises(ValueError):
+                picker.run("settings-export")
+
     def test_import_from_an_https_link(self):
         path = self.write_tar("Nimbus.tar.gz", [("cursors/left_ptr", frame())])
         calls = []
@@ -684,7 +723,7 @@ class PickerTests(unittest.TestCase):
 
         state = preferences.defaults()
         state.update(favorites=["Nimbus", "Hackneyed"], recent=["Nimbus", "Hackneyed"], sizes={"Nimbus": 40, "Hackneyed": 32},
-                     associations={"nord": {"theme": "Nimbus", "size": 40}, "mode:dark": {"theme": "Hackneyed", "size": 32}})
+                     associations={"theme:nord": {"theme": "Nimbus", "size": 40}, "mode:dark": {"theme": "Hackneyed", "size": 32}})
         preferences.save(picker.preference_path(), state)
         self.assertTrue(rows["Nimbus"]["images"])
         result = picker.run("remove", "Nimbus")

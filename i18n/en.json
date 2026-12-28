@@ -108,7 +108,7 @@
   "legacyStartup": "Open hypr/autostart.lua in your editor and remove the old BEGIN cursor-picker through END cursor-picker block. Then retry.",
   "import": "Import",
   "importTooltip": "Import a cursor theme from an archive (Ctrl+I)",
-  "importTitle": "Import a cursor theme",
+  "importTitle": "Import",
   "importHelp": "Archives with cursor themes in %1. Choose one, or type the path or https:// link of another tar or zip archive below.",
   "importEmpty": "No archives with cursor themes in %1. Type the path or https:// link of a tar or zip archive below.",
   "importPath": "Path or https:// link of another archive",
@@ -132,5 +132,12 @@
   "removeInUse": "This is your current or previous cursor. Apply or restore another cursor before removing it.",
   "removeAsk": "Remove %1? Its cursor files are deleted from your computer, along with its favorite, saved size and theme assignments. You can import it again from its archive.",
   "removed": "Removed %1.",
-  "importUrlError": "Could not download a cursor theme from this link. Check the link and your connection."
+  "importUrlError": "Could not download a cursor theme from this link. Check the link and your connection.",
+  "settingsExport": "Export settings",
+  "settingsExportTooltip": "Save your favorites, recent cursors, sizes and theme assignments to a file in Downloads",
+  "settingsExported": "Settings saved to %1.",
+  "settingsFile": "Settings backup",
+  "settingsAsk": "Replace your favorites, recent cursors, saved sizes and theme assignments with those in %1? Automatic switching keeps its current setting.",
+  "settingsImported": "Settings imported.",
+  "settingsError": "This is not a Cursor Studio settings file."
 }
