@@ -521,6 +521,94 @@ class PickerTests(unittest.TestCase):
         self.assertEqual(cursors.joinpath("left_ptr").readlink(), Path("default"))
         self.assertFalse(list(self.home.rglob("escape")))
 
+    def write_tar(self, name, members):
+        path = self.home / name
+        with tarfile.open(path, "w:gz") as archive:
+            for member, content in members:
+                item = tarfile.TarInfo(member)
+                if isinstance(content, str):
+                    item.type, item.linkname = tarfile.SYMTYPE, content
+                    archive.addfile(item)
+                else:
+                    item.size = len(content)
+                    archive.addfile(item, io.BytesIO(content))
+        return path
+
+    def test_import_archive_with_several_themes(self):
+        path = self.write_tar("pack.tar.gz", [
+            ("release/README.md", b"Xcur is not a cursor here"),
+            ("release/Nimbus/cursors/left_ptr", frame()),
+            ("release/Nimbus/cursors/hand2", frame()),
+            ("release/Nimbus/cursors/arrow", "left_ptr"),
+            ("release/Nimbus/cursors/bad", "../../outside"),
+            ("release/Nimbus/cursors/notes.txt", b"plain text"),
+            ("release/Nimbus/cursors/../../escape", frame()),
+            ("release/Nimbus/install.sh", b"#!/bin/sh\ntouch /tmp/owned\n"),
+            ("./release/Nimbus-Dark/cursors/left_ptr", frame()),
+            ("release/Hollow/cursors/hand2", frame()),
+        ])
+        result = picker.run("import", str(path))
+        self.assertEqual(result["imported"], ["Nimbus", "Nimbus-Dark"])
+        self.assertEqual(result["skipped"], [])
+        cursors = library.ICONS[0] / "Nimbus/cursors"
+        self.assertEqual(sorted(item.name for item in cursors.iterdir()), ["arrow", "hand2", "left_ptr"])
+        self.assertEqual(cursors.joinpath("arrow").readlink(), Path("left_ptr"))
+        self.assertEqual(sorted(item.name for item in cursors.parent.iterdir()), ["cursors", "index.theme"])
+        self.assertIn("Imported by Cursor Studio", cursors.parent.joinpath("index.theme").read_text())
+        for stray in ("escape", "outside", "bad", "install.sh", "notes.txt", "Hollow"):
+            self.assertFalse(list(self.home.rglob(stray)), stray)
+        rows = {row["key"]: row for row in result["rows"]}
+        self.assertEqual((rows["Nimbus"]["status"], rows["Nimbus"]["curated"]), ("installed", False))
+        self.assertTrue(rows["Nimbus"]["images"])
+        self.assertEqual([item.name for item in library.ICONS[0].iterdir() if item.name.startswith("tmp")], [])
+
+    def test_import_zip_named_after_its_file(self):
+        path = self.home / "Aurora-Cursors.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("cursors/default", frame())
+            link = zipfile.ZipInfo("cursors/left_ptr")
+            link.external_attr = 0o120777 << 16
+            archive.writestr(link, "default")
+        self.assertEqual(library.import_archive(path), (["Aurora-Cursors"], []))
+        self.assertTrue(library.installed("Aurora-Cursors"))
+        self.assertEqual(library.archive_stem(Path("Theme.v2.TAR.XZ")), "Theme.v2")
+
+    def test_import_never_replaces_or_impersonates_a_theme(self):
+        mine = library.ICONS[0] / "Mine/cursors"
+        mine.mkdir(parents=True)
+        (mine / "left_ptr").write_bytes(frame())
+        before = (mine / "left_ptr").stat().st_mtime_ns
+        path = self.write_tar("mixed.tar.gz", [
+            (name + "/cursors/left_ptr", frame()) for name in
+            ("Mine", "Hackneyed", "Vimix-cursors", "default", "Alkano-Amber", "bad name", "Fresh")
+        ] + [("Broken/cursors/left_ptr", b"not a cursor")])
+        imported, skipped = library.import_archive(path)
+        self.assertEqual(imported, ["Fresh"])
+        self.assertEqual({item["name"]: item["reason"] for item in skipped}, {
+            "Mine": "exists", "Hackneyed": "curated", "Vimix-cursors": "curated", "default": "name",
+            "Alkano-Amber": "name", "": "name", "Broken": "invalid"})
+        self.assertEqual((mine / "left_ptr").stat().st_mtime_ns, before)
+        for absent in ("default", "Vimix-cursors", "Broken", "Alkano-Amber"):
+            self.assertFalse((library.ICONS[0] / absent).exists(), absent)
+        imported, skipped = library.import_archive(path)
+        self.assertEqual(imported, [])
+        self.assertIn(dict(name="Fresh", reason="exists"), skipped)
+
+    def test_import_rejects_what_it_cannot_read(self):
+        empty = self.write_tar("empty.tar.gz", [("Theme/readme", b"no cursors")])
+        text = self.home / "notes.tar.gz"
+        text.write_text("not an archive")
+        with patch.object(library, "IMPORT_LIMIT", 64):
+            large = self.write_tar("large.tar.gz", [("Big/cursors/left_ptr", frame() * 64)])
+            for path in (empty, text, self.home / "missing.zip", self.home, large):
+                with self.assertRaises(ValueError, msg=str(path)):
+                    library.import_archive(path)
+        bomb = self.write_tar("many.tar.gz", [("Theme/cursors/left_ptr", frame())])
+        with patch.object(library, "archive_themes", side_effect=ValueError("Oversized archive")):
+            with self.assertRaises(ValueError):
+                library.import_archive(bomb)
+        self.assertEqual([item.name for item in library.ICONS[0].iterdir()], ["Hackneyed"])
+
     def test_left_handed_set_completes_from_its_base_theme(self):
         raw = io.BytesIO()
         with tarfile.open(fileobj=raw, mode="w") as archive:

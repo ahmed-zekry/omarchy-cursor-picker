@@ -206,6 +206,88 @@ def install(name):
         folder.rename(target)
 
 
+IMPORT_LIMIT = 64 * 1024 * 1024
+IMPORT_THEMES = 64
+ARCHIVE_SUFFIXES = (".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.bz2", ".tbz2", ".tar.zst", ".tar", ".zip")
+# Names with a meaning of their own in the icon theme search path.
+RESERVED = ("default", "hicolor", "locolor")
+ARCHIVE_ERRORS = (ValueError, OSError, EOFError, tarfile.TarError, zipfile.BadZipFile, zlib.error)
+
+
+def archive_stem(path):
+    lower = path.name.casefold()
+    suffix = next((item for item in ARCHIVE_SUFFIXES if lower.endswith(item)), "")
+    return path.name[:len(path.name) - len(suffix)] if suffix else path.stem
+
+
+def archive_themes(archive, fallback):
+    """Map each theme name to the archive folder that holds its pointer."""
+    found = {}
+    total = 0
+    for count, member in enumerate(archive):
+        total += member.size
+        if count >= 20_000 or total > 1024 * 1024 * 1024:
+            raise ValueError("Oversized archive")
+        path = Path(member.name)
+        if path.name == "left_ptr" and path.parent.name == "cursors" and (member.isfile() or member.issym()):
+            folder = path.parent.parent
+            found.setdefault(folder.name or fallback, str(folder))
+    return found
+
+
+def import_conflict(name):
+    """Say why an archive theme cannot be installed under its own name."""
+    if not NAME.fullmatch(name) or name.casefold() in RESERVED or name.casefold().split("-", 1)[0] == "alkano":
+        return "name"
+    if name in CATALOG:
+        return "curated"
+    if any((base / name).exists() or (base / name).is_symlink() for base in ICONS):
+        return "exists"
+    return ""
+
+
+def import_archive(path):
+    """Install every Xcursor theme in a local tar or zip archive.
+
+    The archive is never executed and its paths are never followed. Only flat
+    Xcursor files and local aliases reach the icons directory, exactly as for
+    a curated download. A theme never replaces an installed or curated one.
+    """
+    path = Path(path).expanduser()
+    if not path.is_file() or path.stat().st_size > IMPORT_LIMIT:
+        raise ValueError("Unsupported archive")
+    raw = path.read_bytes()
+    imported, skipped = [], []
+    target = ICONS[0]
+    target.mkdir(parents=True, exist_ok=True)
+    try:
+        archive = release(raw)
+    except ARCHIVE_ERRORS:
+        raise ValueError("Unreadable archive") from None
+    with tempfile.TemporaryDirectory(dir=target) as tmp, archive:
+        try:
+            themes = archive_themes(archive, archive_stem(path))
+        except ARCHIVE_ERRORS:
+            raise ValueError("Unreadable archive") from None
+        if not themes:
+            raise ValueError("No cursor theme in archive")
+        for name, prefix in sorted(themes.items())[:IMPORT_THEMES]:
+            reason = import_conflict(name)
+            if not reason:
+                folder = Path(tmp) / name
+                try:
+                    unpack(archive, [prefix], folder)
+                    (folder / "index.theme").write_text(
+                        f"[Icon Theme]\nName={name}\nComment=Imported by Cursor Studio\nExample=left_ptr\n")
+                    folder.rename(target / name)
+                    imported.append(name)
+                    continue
+                except ARCHIVE_ERRORS:
+                    reason = "invalid"
+            skipped.append(dict(name=name if NAME.fullmatch(name) else "", reason=reason))
+    return imported, skipped
+
+
 def png(data):
     """Render the first frame nearest 64 px. Xcursor pixels are premultiplied BGRA."""
     magic, header, _, count = struct.unpack_from("<4I", data)

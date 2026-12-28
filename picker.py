@@ -564,7 +564,7 @@ def run(op, *args):
             return {"preferencesSaved": False}
         return {}
 
-    failed = []
+    failed, imported, skipped = [], [], []
     if op in ("download", "download-all"):
         wanted = list(lib.CATALOG) if op == "download-all" else [args[0]]
         pending = {}
@@ -583,6 +583,8 @@ def run(op, *args):
                 print(source, type(exc).__name__, file=sys.stderr)
                 failed.append(source)
             report_progress("done", index + 1, total, label)
+    elif op == "import":
+        imported, skipped = lib.import_archive(args[0])
     elif op != "list":
         raise ValueError("Unknown command")
     if op == "list":
@@ -591,7 +593,8 @@ def run(op, *args):
     name, size = current()
     return dict(rows=lib.listing(name), size=size, canRestore=SNAPSHOT.is_file(),
                 preferences=preferences, trial=trial_view(active_trial), desktopTheme=theme_context(),
-                complete=all(lib.pack_path(n).is_file() for n in lib.CATALOG), failed=failed)
+                complete=all(lib.pack_path(n).is_file() for n in lib.CATALOG), failed=failed,
+                imported=imported, skipped=skipped)
 
 
 if __name__ == "__main__":
