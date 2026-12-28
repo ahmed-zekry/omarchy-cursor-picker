@@ -68,6 +68,16 @@ Click a heart to save a favorite. Recent shows up to 20 successfully applied the
 
 The curated collection contains 122 choices from 22 cursor projects: Bibata, Phinger, Catppuccin Mocha, Capitaine, Apple Cursor, Rosé Pine, Nordzy, BreezeX, GoogleDot, Vimix, WhiteSur, Graphite, Qogir, Volantes, Layan, Fluent, Oreo, Future, Comix, Banana, Hackneyed and Adwaita. Every color accent that a project publishes is included, grouped into families such as Bibata Modern and Bibata Original. Catppuccin is limited to the Mocha flavor in its 16 accents. The 24 official left-handed variants of Bibata, Phinger, Nordzy, Comix and Hackneyed sit beside their right-handed counterparts. Additional installed left-handed variants are shown where recognized. Breeze, Material, Quintom and Sunity left the collection in 1.3. Installed copies of them remain listed and usable. Other detected local Xcursor themes follow. Detection looks for a readable `cursors/left_ptr` in the user's icon directories and system icon directories. Simple theme IDs with letters, digits, periods, underscores, plus and minus signs are supported. The list is limited to 256 entries. Hyprcursor-only themes without Xcursor files are outside this release.
 
+## Import your own theme
+
+Select **Import** on the main screen, or press **Ctrl+I**, to install a cursor theme from a tar or zip archive on your computer, such as a release downloaded from a theme’s project page.
+
+- The page lists the archives in your Downloads folder that contain a cursor theme, newest first. Choose one with the arrow keys and **Enter**, or type the path of an archive stored elsewhere.
+- Every cursor theme in the archive is installed into `~/.local/share/icons` and appears under **Installed**. A single theme opens directly on its size page.
+- Only Xcursor files and their aliases are copied. Scripts, installers and other files in the archive are ignored and nothing from it is run.
+- A theme is skipped if one with the same name is already installed or belongs to the curated collection. Download curated themes from the collection instead, where their checksums are verified.
+- Imported themes come from a source you chose. The plugin does not verify their origin or license.
+
 ## Try a cursor on the desktop
 
 After choosing a theme and size, select **Try 10s**. If the cursor is downloadable, download it first. Cursor Studio temporarily changes the live pointer and opens a small confirmation panel in the corner of the display. Move the pointer over other windows to try it.
@@ -95,6 +105,7 @@ The plugin's small shell service watches the committed Omarchy theme name and ch
 - **Installed** uses an existing theme. **Offline** uses a saved pack and unpacks it only when applied. **Download** asks before contacting a source. No network requests run at startup or while searching. The static curated preview images ship with the plugin (about 900 KB) and are available even when no themes have been installed or downloaded.
 - **Download all** prepares 122 choices for offline use from 83 archives (about 125 MB), including copies of installed favorites from the collection. A download may include several variants. The progress bar shows the current archive and the overall archive count. Cancel closes the download operation and previously completed packs remain available. A failed source leaves completed downloads available.
 - [Source credits](CREDITS.md) and [pinned checksums](sources.json) document the downloads. The helper reads cursor data from HTTPS tar and zip archives, including several Arch archives, without installing packages or running downloaded code. If the archive changes, the plugin rejects it. Report a stale download link with its theme name.
+- Opening the Import page reads the file names in your Downloads folder and the member names inside its archives to find cursor themes. Nothing is uploaded, and an archive is unpacked only when you select it.
 - Local installs go into `~/.local/share/icons`. Personal packs are in `~/.local/share/cursor-picker/packs`. Previews for installed or cached themes are generated in `~/.cache/cursor-picker/previews`. These paths follow XDG data and cache settings.
 - The previous cursor and preferences are saved under `~/.local/share/io.github.ahmed-zekry.cursor-picker`. Apply updates GSettings and the live Hyprland cursor. It also writes `~/.local/share/icons/default/index.theme`, a one-line theme that inherits your selection, because X11 applications such as Steam load the theme called `default` and do not follow the live cursor. A `default` theme of your own is left untouched. On a fresh installation it saves the login cursor in this same private directory and registers it with Omarchy through a dedicated link at `~/.config/omarchy/hooks/post-boot.d/io.github.ahmed-zekry.cursor-picker`. Restore removes the plugin’s login override and its `default` theme, and recovers the previous cursor and size.
 

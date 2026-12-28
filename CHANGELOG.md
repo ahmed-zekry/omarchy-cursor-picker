@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Import cursor themes from a local tar or zip archive. The new Import page (Ctrl+I) lists the archives in the Downloads folder that contain a cursor theme and accepts the path of any other archive. Imports use the same restricted unpacking as curated downloads and never replace an installed or curated theme.
+
 ## 1.3.2
 
 - Show the selected cursor in X11 applications such as Steam, which previously fell back to the system default. Apply, kept trials and theme matching now point the per-user `default` cursor theme at the selection, and Restore removes it. Restart an application that was already running.

@@ -22,7 +22,7 @@ Fixes ship as 1.3.x from `main`.
 
 Developed on `feature/1.4`.
 
-1. Import a cursor theme from a local archive, with the same validation as curated downloads. This comes first.
+1. Import a cursor theme from a local archive, with the same validation as curated downloads. Done on `feature/1.4`.
 2. Import from a URL.
 3. Remove themes that the plugin installed.
 4. Export and import preferences, including favorites, sizes and theme assignments.
