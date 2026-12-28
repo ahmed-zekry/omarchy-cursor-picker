@@ -105,5 +105,25 @@
   "matchApplied": "%1 is using %2 at %3 px now.",
   "matchFallbackNext": "%1 saved. Matching themes without their own assignment will use %2 at %3 px.",
   "matchApplyFailed": "Assignment saved. The cursor could not be applied to the desktop now.",
-  "legacyStartup": "Open hypr/autostart.lua in your editor and remove the old BEGIN cursor-picker through END cursor-picker block. Then retry."
+  "legacyStartup": "Open hypr/autostart.lua in your editor and remove the old BEGIN cursor-picker through END cursor-picker block. Then retry.",
+  "import": "Import",
+  "importTooltip": "Import a cursor theme from an archive (Ctrl+I)",
+  "importTitle": "Import a cursor theme",
+  "importHelp": "Archives with cursor themes in %1. Choose one, or type the path of another tar or zip archive below.",
+  "importEmpty": "No archives with cursor themes in %1. Type the path of a tar or zip archive below.",
+  "importPath": "Path of another archive",
+  "importSize": "%1 MB",
+  "importHint": "↑ ↓ Navigate   Enter Import",
+  "importing": "Reading the archive and installing its cursors…",
+  "importedOne": "Imported %1.",
+  "importedMany": {
+    "one": "Imported %1 theme.",
+    "other": "Imported %1 themes."
+  },
+  "importSkipped": {
+    "one": "%1 theme was skipped because it is already installed, part of the collection or not a valid cursor theme.",
+    "other": "%1 themes were skipped because they are already installed, part of the collection or not valid cursor themes."
+  },
+  "importNone": "Nothing was imported. The themes in this archive are already installed, part of the collection or not valid cursor themes.",
+  "importError": "No cursor theme could be read from this archive."
 }

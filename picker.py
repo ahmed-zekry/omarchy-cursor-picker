@@ -497,6 +497,8 @@ def run(op, *args):
     if op in ("menu-add", "menu-remove"):
         menu(op == "menu-add")
         return {}
+    if op == "import-list":
+        return lib.import_candidates()
     if op == "restore" and not SNAPSHOT.exists():
         return {}
     if op == "restore":

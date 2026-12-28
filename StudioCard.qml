@@ -9,6 +9,11 @@ Rectangle {
     property bool busy: false
     property bool downloading: false
     property bool preferenceBusy: false
+    property bool importing: false
+    property var archives: []
+    property string importFolder: ""
+    property int importIndex: 0
+    property string noticeMessage: ""
     property var trial: null
     property string noticeKey: ""
     readonly property string trialThumbnail: trial ? ((rows.find(row => row.key === trial.key) || {}).images || [])[0] || "" : ""
@@ -58,7 +63,7 @@ Rectangle {
     implicitWidth: page === "associations" ? Commons.Style.space(700) : page === "list" ? Math.max(Commons.Style.space(gridMode ? 760 : 650), Commons.Style.font.body * 45)
                                   : Math.max(Commons.Style.space(552), Commons.Style.font.body * 37)
     implicitHeight: page === "associations" ? Commons.Style.space(640) : page === "list" ? Commons.Style.space(gridMode ? 680 : 630)
-                    : page === "size" ? Commons.Style.space(506) : Commons.Style.space(250)
+                    : page === "size" || page === "import" ? Commons.Style.space(506) : Commons.Style.space(250)
     color: Commons.Color.menu.background
     border.width: Math.max(1, Commons.Style.space(2))
     border.color: Commons.Color.menu.border
@@ -77,9 +82,13 @@ Rectangle {
         noticeKey = ""
         choice = null
         selectionIndex = 0
+        archives = []
+        importIndex = 0
+        importPath.clear()
     }
     function focusPage() {
         if (page === "list") search.forceActiveFocus()
+        else if (page === "import") importPath.forceActiveFocus()
         else keys.forceActiveFocus()
     }
     function go(next) {
@@ -109,6 +118,9 @@ Rectangle {
             focusPage()
             return
         }
+        showSizes(row)
+    }
+    function showSizes(row) {
         choice = row
         let options = [16,20,24,28,32,36,40,48,56,64,72,96]
         const savedSize = Object.prototype.hasOwnProperty.call(preferences.sizes, row.key) ? preferences.sizes[row.key] : 0
@@ -132,7 +144,30 @@ Rectangle {
             else execute(["apply", choice.key, String(pixels)])
         }
         else if (page === "download") execute(["download", choice.key])
+        else if (page === "import") importSelected()
         else execute([page])
+    }
+    function openImport() {
+        if (!busy && !preferenceBusy) execute(["import-list"])
+    }
+    // A typed path takes precedence over the highlighted archive.
+    function importSelected() {
+        const typed = importPath.text.trim()
+        const archive = archives[importIndex]
+        const path = typed || (archive ? archive.path : "")
+        if (path && !busy && !preferenceBusy) execute(["import", path])
+    }
+    function finishImport(result) {
+        const count = result.imported.length
+        if (!count) { errorKey = "importNone"; return }
+        const row = count === 1 ? rows.find(item => item.key === result.imported[0]) : null
+        if (row) showSizes(row)
+        else { setFilter("installed"); go("list") }
+        const skipped = result.skipped.length
+        noticeMessage = (row ? strings.t("importedOne").arg(displayLabel(row))
+                             : strings.tn("importedMany", count).arg(number(count)))
+            + (skipped ? " " + strings.tn("importSkipped", skipped).arg(number(skipped)) : "")
+        noticeKey = "import"
     }
     function openAssociations(fromSize) {
         editingTarget = null
@@ -155,6 +190,7 @@ Rectangle {
     }
     function noticeText() {
         if (!noticeKey) return ""
+        if (noticeKey === "import") return noticeMessage
         if (noticeKey === "matchApplied" || noticeKey === "matchNext" || noticeKey === "matchFallbackNext")
             return strings.t(noticeKey).arg(savedAssignment.target).arg(savedAssignment.name).arg(number(savedAssignment.size))
         return strings.t(noticeKey)
@@ -175,7 +211,15 @@ Rectangle {
         noticeKey = message
     }
     function receive(op, result) {
-        if (result.error) { errorKey = result.legacyStartup ? "legacyStartup" : "error"; return }
+        if (result.error) { errorKey = result.legacyStartup ? "legacyStartup" : op === "import" ? "importError" : "error"; return }
+        if (op === "import-list") {
+            archives = result.archives
+            importFolder = result.folder
+            importIndex = 0
+            importPath.clear()
+            go("import")
+            return
+        }
         if (op === "trial-start") {
             trial = result.trial
             go("trial")
@@ -220,6 +264,7 @@ Rectangle {
         complete = result.complete
         canRestore = result.canRestore
         if (result.trial) { trial = result.trial; go("trial"); return }
+        if (op === "import") { finishImport(result); return }
         if (op === "download" && choice) {
             const updated = rows.find(row => row.key === choice.key)
             if (updated) choice = updated
@@ -308,6 +353,7 @@ Rectangle {
             else if (event.modifiers & Qt.ControlModifier && key === Qt.Key_B) toggleFavorite(matches[selectionIndex])
             else if (event.modifiers & Qt.ControlModifier && key === Qt.Key_R && !editingTarget && canRestore) go("restore")
             else if (event.modifiers & Qt.ControlModifier && key === Qt.Key_D && !editingTarget && !complete) go("download-all")
+            else if (event.modifiers & Qt.ControlModifier && key === Qt.Key_I && !editingTarget) openImport()
             else return
         } else if (page === "size") {
             let delta = 0
@@ -317,6 +363,10 @@ Rectangle {
             else if (key === Qt.Key_Down) delta = 4
             else return
             sizeIndex = Math.max(0, Math.min(sizes.length - 1, sizeIndex + delta))
+        } else if (page === "import") {
+            if (key !== Qt.Key_Up && key !== Qt.Key_Down) return
+            importIndex = Math.max(0, Math.min(archives.length - 1, importIndex + (key === Qt.Key_Up ? -1 : 1)))
+            archiveList.positionViewAtIndex(importIndex, ListView.Contain)
         } else return
         event.accepted = true
     }
@@ -356,6 +406,7 @@ Rectangle {
                 font.bold: true
                 font.pixelSize: Commons.Style.font.heading
                 text: root.page === "associations" ? strings.t("matchTitle")
+                    : root.page === "import" ? strings.t("importTitle")
                     : root.editingTarget ? strings.t("matchCursorFor").arg(root.editingTarget.label) : strings.t("title")
             }
             Label {
@@ -540,6 +591,101 @@ Rectangle {
             onSwitchAutomatic: enable => root.execute(["auto-switch", enable ? "on" : "off"])
         }
         ColumnLayout {
+            visible: root.page === "import" && !root.busy
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: root.gap
+            Label {
+                Layout.fillWidth: true
+                text: strings.t(root.archives.length ? "importHelp" : "importEmpty").arg(root.importFolder)
+                wrapMode: Text.WordWrap
+                opacity: 0.8
+            }
+            ListView {
+                id: archiveList
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                model: root.archives
+                currentIndex: root.importIndex
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                highlightMoveDuration: 0
+                delegate: Rectangle {
+                    id: archiveRow
+                    required property var modelData
+                    required property int index
+                    readonly property bool marked: index === root.importIndex && !importPath.text
+                    width: ListView.view.width
+                    height: root.rowHeight
+                    radius: root.miniRadius
+                    color: marked ? root.selected : archiveHover.containsMouse ? root.faint : "transparent"
+                    Accessible.name: modelData.name
+                    Accessible.role: Accessible.Button
+                    Accessible.onPressAction: archiveHover.clicked(null)
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: root.gap
+                        anchors.rightMargin: root.gap
+                        spacing: root.gap
+                        Label { text: "󰗄"; color: archiveRow.marked ? root.accent : root.ink }
+                        Label {
+                            Layout.fillWidth: true
+                            text: archiveRow.modelData.name
+                            color: archiveRow.marked ? root.accent : root.ink
+                            elide: Text.ElideMiddle
+                        }
+                        Label {
+                            text: strings.t("importSize").arg(Commons.I18n.formatNumber(Math.max(0.1, archiveRow.modelData.size / 1048576), 1))
+                            opacity: 0.65
+                        }
+                    }
+                    MouseArea {
+                        id: archiveHover
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: !root.busy && !root.preferenceBusy
+                        onClicked: {
+                            root.importIndex = archiveRow.index
+                            importPath.clear()
+                            root.importSelected()
+                        }
+                    }
+                }
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Commons.Style.space(40)
+                color: root.faint
+                radius: root.miniRadius
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: root.gap
+                    anchors.rightMargin: root.gap
+                    spacing: root.gap
+                    Label { text: "󰉋"; color: root.accent; font.pixelSize: Commons.Style.font.title }
+                    TextInput {
+                        id: importPath
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        clip: true
+                        color: root.ink
+                        font.family: Commons.Style.font.menuFamily
+                        font.pixelSize: Commons.Style.font.body
+                        verticalAlignment: TextInput.AlignVCenter
+                        maximumLength: 1024
+                        Keys.priority: Keys.BeforeItem
+                        Keys.onPressed: event => root.navigate(event)
+                        Label {
+                            anchors.fill: parent
+                            visible: !importPath.text && !importPath.preeditText
+                            text: strings.t("importPath")
+                            opacity: 0.6
+                        }
+                    }
+                }
+            }
+        }
+        ColumnLayout {
             visible: root.page === "size" && !root.busy
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -655,8 +801,8 @@ Rectangle {
             Layout.fillHeight: true
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            visible: (root.busy && !(root.downloading && root.progress.total > 0)) || (!root.busy && root.page !== "size" && root.page !== "list" && root.page !== "associations")
-            text: root.busy ? strings.t(root.downloading ? "saving" : "loading")
+            visible: (root.busy && !(root.downloading && root.progress.total > 0)) || (!root.busy && root.page !== "size" && root.page !== "list" && root.page !== "associations" && root.page !== "import")
+            text: root.busy ? strings.t(root.downloading ? "saving" : root.importing ? "importing" : "loading")
                 : root.page === "restore" ? strings.t("restoreAsk")
                 : root.page === "download" && root.choice ? strings.t("oneAsk").arg(root.displayLabel(root.choice))
                 : strings.t("allAsk")
@@ -688,7 +834,14 @@ Rectangle {
                 Layout.fillWidth: true
                 opacity: 0.7
                 font.pixelSize: Commons.Style.font.bodySmall
-                text: root.page === "list" ? strings.t(root.gridMode ? "gridHint" : "hint") : root.page === "size" ? strings.t("sizeHint") : ""
+                text: root.page === "list" ? strings.t(root.gridMode ? "gridHint" : "hint") : root.page === "size" ? strings.t("sizeHint")
+                    : root.page === "import" ? strings.t("importHint") : ""
+            }
+            Action {
+                visible: root.page === "list" && !root.editingTarget
+                text: strings.t("import")
+                tooltipText: strings.t("importTooltip")
+                onClicked: root.openImport()
             }
             Action {
                 visible: root.page === "list" && !root.editingTarget && root.canRestore
@@ -737,7 +890,8 @@ Rectangle {
             }
             Action {
                 visible: !root.saveTarget && root.page !== "list" && root.page !== "associations" && !root.busy
-                text: strings.t(root.page === "size" && root.choice && root.choice.status !== "download" ? "apply" : root.page === "restore" ? "restore" : "download")
+                text: strings.t(root.page === "size" && root.choice && root.choice.status !== "download" ? "apply"
+                    : root.page === "restore" ? "restore" : root.page === "import" ? "import" : "download")
                 active: true
                 foreground: root.accent
                 onClicked: root.accept()

@@ -10,6 +10,7 @@ import struct
 import subprocess
 import tarfile
 import tempfile
+import time
 from threading import Thread
 from urllib.parse import urlsplit
 import zipfile
@@ -214,6 +215,68 @@ RESERVED = ("default", "hicolor", "locolor")
 ARCHIVE_ERRORS = (ValueError, OSError, EOFError, tarfile.TarError, zipfile.BadZipFile, zlib.error)
 
 
+def downloads_folder():
+    """The XDG download directory, read without running a shell."""
+    config = Path(os.getenv("XDG_CONFIG_HOME") or HOME / ".config") / "user-dirs.dirs"
+    try:
+        match = re.search(r'^XDG_DOWNLOAD_DIR="(\$HOME/[^"$`\\]*|/[^"$`\\]*)"\s*$', config.read_text(), re.MULTILINE)
+    except (OSError, UnicodeDecodeError):
+        match = None
+    if match:
+        return Path(match[1].replace("$HOME", str(HOME), 1))
+    return HOME / "Downloads"
+
+
+def holds_cursors(path, deadline):
+    """Peek at member names only. None means the archive was not fully scanned."""
+    try:
+        if path.name.casefold().endswith(".zip"):
+            with zipfile.ZipFile(path) as archive:
+                return any(name.endswith("cursors/left_ptr") for name in archive.namelist()[:20_000])
+        with tarfile.open(path) as archive:
+            for count, member in enumerate(archive):
+                if member.name.endswith("cursors/left_ptr"):
+                    return True
+                if count >= 20_000 or time.monotonic() > deadline:
+                    return None
+        return False
+    except ARCHIVE_ERRORS:
+        return False
+
+
+def import_candidates(limit=40, budget=1.5):
+    """List the newest archives in the download directory that may hold cursors.
+
+    Only member names are read. Archives known to hold no cursor theme are
+    left out, and archives too slow to scan within the budget stay listed.
+    """
+    folder = downloads_folder()
+    found = []
+    try:
+        with os.scandir(folder) as entries:
+            for entry in entries:
+                name = entry.name
+                if (not name.casefold().endswith(ARCHIVE_SUFFIXES) or not name.isprintable()
+                        or len(name) > 200 or not entry.is_file(follow_symlinks=False)):
+                    continue
+                info = entry.stat(follow_symlinks=False)
+                if 0 < info.st_size <= IMPORT_LIMIT:
+                    found.append((info.st_mtime, name, info.st_size))
+    except OSError:
+        pass
+    found.sort(key=lambda item: (-item[0], item[1]))
+    deadline = time.monotonic() + budget
+    archives = []
+    for _, name, size in found[:200]:
+        if len(archives) < limit and holds_cursors(folder / name, deadline) is not False:
+            archives.append(dict(path=str(folder / name), name=name, size=size))
+    try:
+        shown = "~/" + str(folder.relative_to(HOME))
+    except ValueError:
+        shown = str(folder)
+    return dict(folder=shown, archives=archives)
+
+
 def archive_stem(path):
     lower = path.name.casefold()
     suffix = next((item for item in ARCHIVE_SUFFIXES if lower.endswith(item)), "")
@@ -254,7 +317,7 @@ def import_archive(path):
     a curated download. A theme never replaces an installed or curated one.
     """
     path = Path(path).expanduser()
-    if not path.is_file() or path.stat().st_size > IMPORT_LIMIT:
+    if not path.is_absolute() or not path.is_file() or path.stat().st_size > IMPORT_LIMIT:
         raise ValueError("Unsupported archive")
     raw = path.read_bytes()
     imported, skipped = [], []

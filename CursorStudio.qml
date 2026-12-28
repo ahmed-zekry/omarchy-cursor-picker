@@ -146,6 +146,7 @@ Item {
             busy: worker.running && !root.preferenceOperation
             preferenceBusy: worker.running && root.preferenceOperation
             downloading: root.operation.startsWith("download")
+            importing: root.operation === "import"
             onExecute: args => root.run(args)
             onDismiss: root.dismiss()
             onFinished: function(message) {

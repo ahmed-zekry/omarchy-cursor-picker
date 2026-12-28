@@ -1,6 +1,7 @@
 """No desktop, network or package manager needed."""
 import io
 import json
+import os
 from pathlib import Path
 import struct
 import tarfile
@@ -533,6 +534,43 @@ class PickerTests(unittest.TestCase):
                     item.size = len(content)
                     archive.addfile(item, io.BytesIO(content))
         return path
+
+    def test_import_candidates_come_from_the_download_folder(self):
+        downloads = self.home / "Saved Files"
+        downloads.mkdir()
+        (self.home / "user-dirs.dirs").write_text('XDG_DESKTOP_DIR="$HOME/Desktop"\nXDG_DOWNLOAD_DIR="$HOME/Saved Files"\n')
+        cursor = [("Theme/cursors/left_ptr", frame())]
+        with patch.dict("os.environ", XDG_CONFIG_HOME=str(self.home)), patch.object(library, "HOME", self.home):
+            self.assertEqual(library.downloads_folder(), downloads)
+            self.write_tar("Saved Files/old.tar.gz", cursor)
+            self.write_tar("Saved Files/Theme.TAR.GZ", cursor)
+            self.write_tar("Saved Files/project.tar.gz", [("src/main.py", b"print()")])
+            with zipfile.ZipFile(downloads / "new.zip", "w") as archive:
+                archive.writestr("Pack/Theme/cursors/left_ptr", frame())
+            with zipfile.ZipFile(downloads / "photos.zip", "w") as archive:
+                archive.writestr("holiday/cursors.txt", b"not a theme")
+            (downloads / "broken.zip").write_bytes(b"not a zip")
+            (downloads / "notes.txt").write_bytes(b"data")
+            (downloads / "empty.zip").write_bytes(b"")
+            (downloads / "folder.zip").mkdir()
+            (downloads / "link.zip").symlink_to(downloads / "new.zip")
+            for age, name in enumerate(("old.tar.gz", "Theme.TAR.GZ", "project.tar.gz", "photos.zip", "new.zip")):
+                os.utime(downloads / name, (1000 + age, 1000 + age))
+            listing = picker.run("import-list")
+            self.assertEqual(listing["folder"], "~/Saved Files")
+            self.assertEqual([item["name"] for item in listing["archives"]], ["new.zip", "Theme.TAR.GZ", "old.tar.gz"])
+            self.assertEqual(listing["archives"][0], dict(path=str(downloads / "new.zip"), name="new.zip",
+                                                          size=(downloads / "new.zip").stat().st_size))
+            # An archive that could not be scanned in time stays available.
+            slow = library.import_candidates(budget=-1)
+            self.assertEqual([item["name"] for item in slow["archives"]], ["new.zip", "project.tar.gz", "Theme.TAR.GZ", "old.tar.gz"])
+            with patch.object(library, "IMPORT_LIMIT", 8):
+                self.assertEqual(library.import_candidates()["archives"], [])
+            (self.home / "user-dirs.dirs").write_text('XDG_DOWNLOAD_DIR="$(rm -rf ~)"\n')
+            self.assertEqual(library.downloads_folder(), self.home / "Downloads")
+            self.assertEqual(library.import_candidates(), dict(folder="~/Downloads", archives=[]))
+        with self.assertRaises(ValueError):
+            library.import_archive("relative.zip")
 
     def test_import_archive_with_several_themes(self):
         path = self.write_tar("pack.tar.gz", [
