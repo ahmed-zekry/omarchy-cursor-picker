@@ -157,7 +157,7 @@ Rectangle {
         const typed = importPath.text.trim()
         const archive = archives[importIndex]
         const path = typed || (archive ? archive.path : "")
-        if (path && !busy && !preferenceBusy) execute(["import", path])
+        if (path && !busy && !preferenceBusy) execute([/^https:\/\//i.test(path) ? "import-url" : "import", path])
     }
     function finishImport(result) {
         const count = result.imported.length
@@ -213,7 +213,7 @@ Rectangle {
         noticeKey = message
     }
     function receive(op, result) {
-        if (result.error) { errorKey = result.legacyStartup ? "legacyStartup" : op === "import" ? "importError" : "error"; return }
+        if (result.error) { errorKey = result.legacyStartup ? "legacyStartup" : op === "import" ? "importError" : op === "import-url" ? "importUrlError" : "error"; return }
         if (op === "import-list") {
             archives = result.archives
             importFolder = result.folder
@@ -266,7 +266,7 @@ Rectangle {
         complete = result.complete
         canRestore = result.canRestore
         if (result.trial) { trial = result.trial; go("trial"); return }
-        if (op === "import") { finishImport(result); return }
+        if (op === "import" || op === "import-url") { finishImport(result); return }
         if (op === "remove") {
             const label = displayLabel(choice)
             choice = null
@@ -683,7 +683,7 @@ Rectangle {
                         font.family: Commons.Style.font.menuFamily
                         font.pixelSize: Commons.Style.font.body
                         verticalAlignment: TextInput.AlignVCenter
-                        maximumLength: 1024
+                        maximumLength: 2000
                         Keys.priority: Keys.BeforeItem
                         Keys.onPressed: event => root.navigate(event)
                         Label {

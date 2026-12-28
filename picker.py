@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import signal
 import time
 import subprocess
 import sys
@@ -631,6 +632,15 @@ def run(op, *args):
             report_progress("done", index + 1, total, label)
     elif op == "import":
         imported, skipped = lib.import_archive(args[0])
+    elif op == "import-url":
+        _, label = lib.archive_url(args[0])
+        label = label[:60]
+        report_progress("fetch", 0, 1, label)
+        raw = lib.fetch(args[0], lib.IMPORT_LIMIT, lambda percent: report_progress("fetch", 0, 1, label, percent))
+        report_progress("prepare", 0, 1, label)
+        # Cancel stops the download. Installation then finishes without interruption.
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        imported, skipped = lib.import_bytes(raw, label)
     elif op == "remove":
         remove_theme(args[0], path, preferences)
     elif op != "list":

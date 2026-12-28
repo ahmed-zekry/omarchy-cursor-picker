@@ -33,7 +33,7 @@ Item {
     function dismiss() {
         if (worker.running && (operation === "apply" || operation === "restore" || operation === "import" || operation === "remove" || operation.startsWith("trial-") || preferenceOperation)) return
         if (card.trial) { card.revertTrial(); return }
-        if (worker.running && operation.startsWith("download")) worker.running = false
+        if (worker.running && (operation.startsWith("download") || operation === "import-url")) worker.running = false
         hideNow()
     }
 
@@ -145,7 +145,7 @@ Item {
             height: Math.min(implicitHeight, panel.height - Commons.Style.space(24))
             busy: worker.running && !root.preferenceOperation
             preferenceBusy: worker.running && root.preferenceOperation
-            downloading: root.operation.startsWith("download")
+            downloading: root.operation.startsWith("download") || root.operation === "import-url"
             importing: root.operation === "import"
             onExecute: args => root.run(args)
             onDismiss: root.dismiss()

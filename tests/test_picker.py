@@ -632,6 +632,28 @@ class PickerTests(unittest.TestCase):
         self.assertEqual(imported, [])
         self.assertIn(dict(name="Fresh", reason="exists"), skipped)
 
+    def test_import_from_an_https_link(self):
+        path = self.write_tar("Nimbus.tar.gz", [("cursors/left_ptr", frame())])
+        calls = []
+
+        def fetch(url, limit, progress=None):
+            calls.append((url, limit))
+            progress(50)
+            return path.read_bytes()
+        with patch.object(library, "fetch", side_effect=fetch), patch("sys.stderr", io.StringIO()) as log, \
+                patch.object(picker.signal, "signal"):
+            result = picker.run("import-url", "https://example.org/releases/Nimbus.tar.gz?download=1")
+        self.assertEqual(result["imported"], ["Nimbus"])
+        self.assertEqual(calls, [("https://example.org/releases/Nimbus.tar.gz?download=1", library.IMPORT_LIMIT)])
+        self.assertIn('"percent": 50', log.getvalue())
+        self.assertEqual(library.archive_url("https://example.org/")[1], "theme")
+        for link in ("http://example.org/a.zip", "file:///etc/passwd", "https://user:pw@example.org/a.zip",
+                     "https:///a.zip", "https://example.org/a b.zip", "ftp://example.org/a.zip", "example.org/a.zip",
+                     "https://example.org/" + "a" * 2000):
+            with self.assertRaises(ValueError, msg=link), patch.object(library, "fetch") as never:
+                picker.run("import-url", link)
+            never.assert_not_called()
+
     def test_only_imported_themes_can_be_removed(self):
         library.import_archive(self.write_tar("pack.tar.gz", [
             (name + "/cursors/left_ptr", frame()) for name in ("Nimbus", "Keeper", "Edited", "Linked")]))

@@ -54,7 +54,7 @@ def read_progress(stream, callback):
 
 
 def fetch(url, limit=16_000_000, progress=None):
-    args = ["curl", "--fail", "--show-error", "--location", "--proto", "=https",
+    args = ["curl", "--fail", "--show-error", "--location", "--proto", "=https", "--proto-redir", "=https",
             "--max-time", "75", "--connect-timeout", "12", "--max-filesize", str(limit)]
     if progress is None:
         return subprocess.check_output(args + ["--silent", url], timeout=80)
@@ -342,16 +342,35 @@ def remove_imported(name):
 
 
 def import_archive(path):
-    """Install every Xcursor theme in a local tar or zip archive.
+    """Install every Xcursor theme in a local tar or zip archive."""
+    path = Path(path).expanduser()
+    if not path.is_absolute() or not path.is_file() or path.stat().st_size > IMPORT_LIMIT:
+        raise ValueError("Unsupported archive")
+    return import_bytes(path.read_bytes(), archive_stem(path))
+
+
+def archive_url(url):
+    """Accept only a plain HTTPS link and return it with the archive name it ends in."""
+    parts = urlsplit(url)
+    if (parts.scheme != "https" or not parts.hostname or parts.username or parts.password
+            or len(url) > 2000 or not url.isprintable() or " " in url):
+        raise ValueError("Unsupported link")
+    return url, archive_stem(Path(Path(parts.path).name or "theme"))
+
+
+def import_url(url, progress=None):
+    """Download an archive over HTTPS into memory and import it like a local one."""
+    url, fallback = archive_url(url)
+    return import_bytes(fetch(url, IMPORT_LIMIT, progress), fallback)
+
+
+def import_bytes(raw, fallback):
+    """Install every Xcursor theme in a tar or zip archive held in memory.
 
     The archive is never executed and its paths are never followed. Only flat
     Xcursor files and local aliases reach the icons directory, exactly as for
     a curated download. A theme never replaces an installed or curated one.
     """
-    path = Path(path).expanduser()
-    if not path.is_absolute() or not path.is_file() or path.stat().st_size > IMPORT_LIMIT:
-        raise ValueError("Unsupported archive")
-    raw = path.read_bytes()
     imported, skipped = [], []
     target = ICONS[0]
     target.mkdir(parents=True, exist_ok=True)
@@ -361,7 +380,7 @@ def import_archive(path):
         raise ValueError("Unreadable archive") from None
     with tempfile.TemporaryDirectory(dir=target) as tmp, archive:
         try:
-            themes = archive_themes(archive, archive_stem(path))
+            themes = archive_themes(archive, fallback)
         except ARCHIVE_ERRORS:
             raise ValueError("Unreadable archive") from None
         if not themes:

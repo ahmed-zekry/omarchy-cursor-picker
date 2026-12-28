@@ -109,9 +109,9 @@
   "import": "Import",
   "importTooltip": "Import a cursor theme from an archive (Ctrl+I)",
   "importTitle": "Import a cursor theme",
-  "importHelp": "Archives with cursor themes in %1. Choose one, or type the path of another tar or zip archive below.",
-  "importEmpty": "No archives with cursor themes in %1. Type the path of a tar or zip archive below.",
-  "importPath": "Path of another archive",
+  "importHelp": "Archives with cursor themes in %1. Choose one, or type the path or https:// link of another tar or zip archive below.",
+  "importEmpty": "No archives with cursor themes in %1. Type the path or https:// link of a tar or zip archive below.",
+  "importPath": "Path or https:// link of another archive",
   "importSize": "%1 MB",
   "importHint": "↑ ↓ Navigate   Enter Import",
   "importing": "Reading the archive and installing its cursors…",
@@ -131,5 +131,6 @@
   "removeTooltip": "Remove this imported theme (Delete)",
   "removeInUse": "This is your current or previous cursor. Apply or restore another cursor before removing it.",
   "removeAsk": "Remove %1? Its cursor files are deleted from your computer, along with its favorite, saved size and theme assignments. You can import it again from its archive.",
-  "removed": "Removed %1."
+  "removed": "Removed %1.",
+  "importUrlError": "Could not download a cursor theme from this link. Check the link and your connection."
 }
