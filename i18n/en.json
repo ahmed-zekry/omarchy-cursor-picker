@@ -125,5 +125,11 @@
     "other": "%1 themes were skipped because they are already installed, part of the collection or not valid cursor themes."
   },
   "importNone": "Nothing was imported. The themes in this archive are already installed, part of the collection or not valid cursor themes.",
-  "importError": "No cursor theme could be read from this archive."
+  "importError": "No cursor theme could be read from this archive.",
+  "imported": "Imported",
+  "remove": "Remove",
+  "removeTooltip": "Remove this imported theme (Delete)",
+  "removeInUse": "This is your current or previous cursor. Apply or restore another cursor before removing it.",
+  "removeAsk": "Remove %1? Its cursor files are deleted from your computer, along with its favorite, saved size and theme assignments. You can import it again from its archive.",
+  "removed": "Removed %1."
 }

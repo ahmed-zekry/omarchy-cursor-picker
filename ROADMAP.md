@@ -24,7 +24,7 @@ Developed on `feature/1.4`.
 
 1. Import a cursor theme from a local archive, with the same validation as curated downloads. Done on `feature/1.4`.
 2. Import from a URL.
-3. Remove themes that the plugin installed.
+3. Remove themes that the user imported. Curated themes are not removable. Done on `feature/1.4`.
 4. Export and import preferences, including favorites, sizes and theme assignments.
 5. Hyprcursor support. Today only themes with Xcursor files are listed.
 6. Optional top-bar shortcut that opens the overlay.

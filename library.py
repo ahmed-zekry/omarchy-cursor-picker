@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
 import struct
 import subprocess
@@ -309,6 +310,37 @@ def import_conflict(name):
     return ""
 
 
+def import_index(name):
+    return f"[Icon Theme]\nName={name}\nComment=Imported by Cursor Studio\nExample=left_ptr\n"
+
+
+def imported(name):
+    """True only for a theme that this plugin imported for the user and nobody changed since."""
+    if not NAME.fullmatch(name) or name in CATALOG:
+        return False
+    folder = ICONS[0] / name
+    index = folder / "index.theme"
+    try:
+        return (folder.is_dir() and not folder.is_symlink() and not index.is_symlink()
+                and not (folder / "cursors").is_symlink()
+                and sorted(entry.name for entry in folder.iterdir()) == ["cursors", "index.theme"]
+                and index.stat().st_size < 1024 and index.read_text() == import_index(name))
+    except (OSError, UnicodeDecodeError):
+        return False
+
+
+def remove_imported(name):
+    """Delete an imported theme and its generated previews. Nothing else is removable."""
+    if not imported(name):
+        raise ValueError("Not an imported theme")
+    with tempfile.TemporaryDirectory(dir=ICONS[0]) as tmp:
+        # The theme disappears in one step. Cleanup never follows a link.
+        (ICONS[0] / name).rename(Path(tmp) / name)
+    cache = CACHE / name
+    if cache.is_dir() and not cache.is_symlink():
+        shutil.rmtree(cache, ignore_errors=True)
+
+
 def import_archive(path):
     """Install every Xcursor theme in a local tar or zip archive.
 
@@ -340,8 +372,7 @@ def import_archive(path):
                 folder = Path(tmp) / name
                 try:
                     unpack(archive, [prefix], folder)
-                    (folder / "index.theme").write_text(
-                        f"[Icon Theme]\nName={name}\nComment=Imported by Cursor Studio\nExample=left_ptr\n")
+                    (folder / "index.theme").write_text(import_index(name))
                     folder.rename(target / name)
                     imported.append(name)
                     continue
@@ -490,5 +521,6 @@ def listing(current):
         except (OSError, ValueError, tarfile.TarError):
             images = catalog_previews(key)
         rows.append(dict(key=key, status=status, current=key == current,
-                         images=images, curated=key in CATALOG, **theme_metadata(key)))
+                         images=images, curated=key in CATALOG, imported=bool(folder) and imported(key),
+                         **theme_metadata(key)))
     return rows

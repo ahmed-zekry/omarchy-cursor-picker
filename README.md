@@ -78,6 +78,14 @@ Select **Import** on the main screen, or press **Ctrl+I**, to install a cursor t
 - A theme is skipped if one with the same name is already installed or belongs to the curated collection. Download curated themes from the collection instead, where their checksums are verified.
 - Imported themes come from a source you chose. The plugin does not verify their origin or license.
 
+### Remove an imported theme
+
+Imported themes are marked **Imported** in the list. Open one and select the trash button beside **Back**, or press **Delete**, then confirm. The theme’s files are deleted along with its favorite, saved size and theme assignments.
+
+- Only themes imported through Cursor Studio can be removed. Curated themes from the collection and themes you installed yourself stay in place.
+- Your current cursor, your login cursor and the cursor that **Restore** returns to cannot be removed. Apply or restore another cursor first.
+- A theme whose folder you changed after importing it is treated as your own and is no longer removable from the plugin.
+
 ## Try a cursor on the desktop
 
 After choosing a theme and size, select **Try 10s**. If the cursor is downloadable, download it first. Cursor Studio temporarily changes the live pointer and opens a small confirmation panel in the corner of the display. Move the pointer over other windows to try it.

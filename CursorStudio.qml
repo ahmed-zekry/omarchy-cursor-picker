@@ -31,7 +31,7 @@ Item {
     function close() { opened = false }
     function toggle() { if (opened) dismiss(); else open("{}") }
     function dismiss() {
-        if (worker.running && (operation === "apply" || operation === "restore" || operation.startsWith("trial-") || preferenceOperation)) return
+        if (worker.running && (operation === "apply" || operation === "restore" || operation === "import" || operation === "remove" || operation.startsWith("trial-") || preferenceOperation)) return
         if (card.trial) { card.revertTrial(); return }
         if (worker.running && operation.startsWith("download")) worker.running = false
         hideNow()

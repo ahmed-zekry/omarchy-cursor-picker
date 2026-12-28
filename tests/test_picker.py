@@ -632,6 +632,75 @@ class PickerTests(unittest.TestCase):
         self.assertEqual(imported, [])
         self.assertIn(dict(name="Fresh", reason="exists"), skipped)
 
+    def test_only_imported_themes_can_be_removed(self):
+        library.import_archive(self.write_tar("pack.tar.gz", [
+            (name + "/cursors/left_ptr", frame()) for name in ("Nimbus", "Keeper", "Edited", "Linked")]))
+        icons = library.ICONS[0]
+        manual = icons / "Manual/cursors"
+        manual.mkdir(parents=True)
+        (manual / "left_ptr").write_bytes(frame())
+        (icons / "Manual/index.theme").write_text("[Icon Theme]\nName=Manual\n")
+        (icons / "Edited/notes.txt").write_text("mine")
+        outside = self.home / "outside"
+        outside.mkdir()
+        (outside / "keep").write_text("keep")
+        (icons / "Linked/cursors/left_ptr").unlink()
+        (icons / "Linked/cursors").rmdir()
+        (icons / "Linked/cursors").symlink_to(outside)
+        rows = {row["key"]: row for row in picker.run("list")["rows"]}
+        self.assertEqual((rows["Nimbus"]["imported"], rows["Nimbus"]["removable"]), (True, True))
+        for name in ("Manual", "Edited", "Hackneyed"):
+            self.assertEqual((rows[name]["imported"], rows[name]["removable"]), (False, False), name)
+        self.assertFalse(rows["Vimix-cursors"]["removable"])
+        for name in ("Manual", "Edited", "Linked", "Hackneyed", "Vimix-cursors", "default", "../Nimbus", "Missing"):
+            with self.assertRaises(ValueError, msg=name):
+                picker.run("remove", name)
+        self.assertTrue((manual / "left_ptr").is_file())
+        self.assertEqual((icons / "Edited/notes.txt").read_text(), "mine")
+        self.assertEqual((outside / "keep").read_text(), "keep")
+        self.assertTrue(library.installed("Hackneyed"))
+
+        state = preferences.defaults()
+        state.update(favorites=["Nimbus", "Hackneyed"], recent=["Nimbus", "Hackneyed"], sizes={"Nimbus": 40, "Hackneyed": 32},
+                     associations={"nord": {"theme": "Nimbus", "size": 40}, "mode:dark": {"theme": "Hackneyed", "size": 32}})
+        preferences.save(picker.preference_path(), state)
+        self.assertTrue(rows["Nimbus"]["images"])
+        result = picker.run("remove", "Nimbus")
+        self.assertFalse((icons / "Nimbus").exists())
+        self.assertFalse((library.CACHE / "Nimbus").exists())
+        self.assertNotIn("Nimbus", [row["key"] for row in result["rows"]])
+        self.assertEqual(result["preferences"]["favorites"], ["Hackneyed"])
+        self.assertEqual(result["preferences"]["recent"], ["Hackneyed"])
+        self.assertEqual(result["preferences"]["sizes"], {"Hackneyed": 32})
+        self.assertEqual(result["preferences"]["associations"], {"mode:dark": {"theme": "Hackneyed", "size": 32}})
+        self.assertEqual(preferences.load(picker.preference_path()), result["preferences"])
+        self.assertEqual([item.name for item in icons.iterdir() if item.name.startswith("tmp")], [])
+
+    def test_a_cursor_in_use_is_not_removed(self):
+        library.import_archive(self.write_tar("pack.tar.gz", [
+            (name + "/cursors/left_ptr", frame()) for name in ("Nimbus", "Before")]))
+        with patch.object(picker, "current", return_value=("Before", 24)):
+            picker.change("Nimbus", 32)
+        with patch.object(picker, "current", return_value=("Nimbus", 32)):
+            rows = {row["key"]: row for row in picker.run("list")["rows"]}
+            self.assertEqual((rows["Nimbus"]["imported"], rows["Nimbus"]["removable"]), (True, False))
+            self.assertFalse(rows["Before"]["removable"])
+            for name in ("Nimbus", "Before"):
+                with self.assertRaises(ValueError, msg=name):
+                    picker.run("remove", name)
+        # A cursor chosen outside the plugin still protects the login and Restore cursors.
+        for name in ("Nimbus", "Before"):
+            with self.assertRaises(ValueError, msg=name):
+                picker.run("remove", name)
+        self.assertEqual((library.ICONS[0] / "default/index.theme").read_text(), picker.default_theme("Nimbus"))
+        picker.change()
+        with patch.object(picker, "current", return_value=("Before", 24)):
+            picker.run("remove", "Nimbus")
+            with self.assertRaises(ValueError):
+                picker.run("remove", "Before")
+        self.assertFalse((library.ICONS[0] / "Nimbus").exists())
+        self.assertTrue(library.installed("Before"))
+
     def test_import_rejects_what_it_cannot_read(self):
         empty = self.write_tar("empty.tar.gz", [("Theme/readme", b"no cursors")])
         text = self.home / "notes.tar.gz"

@@ -14,6 +14,7 @@ Rectangle {
     property string importFolder: ""
     property int importIndex: 0
     property string noticeMessage: ""
+    readonly property bool removableChoice: !editingTarget && !!choice && choice.imported === true && choice.removable === true
     property var trial: null
     property string noticeKey: ""
     readonly property string trialThumbnail: trial ? ((rows.find(row => row.key === trial.key) || {}).images || [])[0] || "" : ""
@@ -101,7 +102,7 @@ Rectangle {
         if (preferenceBusy) return
         if (busy) { dismiss(); return }
         if (trial) { revertTrial(); return }
-        if (page === "download" && choice) go("size")
+        if ((page === "download" || page === "remove") && choice) go("size")
         else if (page === "associations" && associationFromSize) go("size")
         else if (page !== "list") go("list")
         else if (search.text) search.clear()
@@ -145,6 +146,7 @@ Rectangle {
         }
         else if (page === "download") execute(["download", choice.key])
         else if (page === "import") importSelected()
+        else if (page === "remove") { if (choice) execute(["remove", choice.key]) }
         else execute([page])
     }
     function openImport() {
@@ -265,6 +267,14 @@ Rectangle {
         canRestore = result.canRestore
         if (result.trial) { trial = result.trial; go("trial"); return }
         if (op === "import") { finishImport(result); return }
+        if (op === "remove") {
+            const label = displayLabel(choice)
+            choice = null
+            go("list")
+            noticeMessage = strings.t("removed").arg(label)
+            noticeKey = "import"
+            return
+        }
         if (op === "download" && choice) {
             const updated = rows.find(row => row.key === choice.key)
             if (updated) choice = updated
@@ -328,8 +338,8 @@ Rectangle {
                 : row.groupStatus ? strings.t("variantStatus").arg(count).arg(strings.t(row.groupStatus)) : count
         }
         if (row.current) return row.leftHanded ? strings.t("activeLeft") : "✓ " + strings.t("active")
-        if (row.leftHanded) return strings.t("leftStatus").arg(strings.t(row.status))
-        return strings.t(row.status)
+        const status = strings.t(row.imported ? "imported" : row.status)
+        return row.leftHanded ? strings.t("leftStatus").arg(status) : status
     }
 
     function navigate(event) {
@@ -356,6 +366,7 @@ Rectangle {
             else if (event.modifiers & Qt.ControlModifier && key === Qt.Key_I && !editingTarget) openImport()
             else return
         } else if (page === "size") {
+            if (key === Qt.Key_Delete && removableChoice) { go("remove"); event.accepted = true; return }
             let delta = 0
             if (key === Qt.Key_Left) delta = -1
             else if (key === Qt.Key_Right) delta = 1
@@ -804,6 +815,7 @@ Rectangle {
             visible: (root.busy && !(root.downloading && root.progress.total > 0)) || (!root.busy && root.page !== "size" && root.page !== "list" && root.page !== "associations" && root.page !== "import")
             text: root.busy ? strings.t(root.downloading ? "saving" : root.importing ? "importing" : "loading")
                 : root.page === "restore" ? strings.t("restoreAsk")
+                : root.page === "remove" && root.choice ? strings.t("removeAsk").arg(root.displayLabel(root.choice))
                 : root.page === "download" && root.choice ? strings.t("oneAsk").arg(root.displayLabel(root.choice))
                 : strings.t("allAsk")
         }
@@ -829,6 +841,14 @@ Rectangle {
                 visible: (root.page !== "list" || !!root.editingTarget) && !root.busy
                 text: strings.t("back")
                 onClicked: root.back()
+            }
+            Action {
+                visible: root.page === "size" && !root.editingTarget && root.choice !== null && root.choice.imported === true && !root.busy
+                iconText: "󰆴"
+                tooltipText: strings.t(root.removableChoice ? "removeTooltip" : "removeInUse")
+                enabled: !root.busy && !root.preferenceBusy && root.removableChoice
+                opacity: enabled ? 1 : 0.45
+                onClicked: root.go("remove")
             }
             Label {
                 Layout.fillWidth: true
@@ -891,7 +911,8 @@ Rectangle {
             Action {
                 visible: !root.saveTarget && root.page !== "list" && root.page !== "associations" && !root.busy
                 text: strings.t(root.page === "size" && root.choice && root.choice.status !== "download" ? "apply"
-                    : root.page === "restore" ? "restore" : root.page === "import" ? "import" : "download")
+                    : root.page === "restore" ? "restore" : root.page === "import" ? "import"
+                    : root.page === "remove" ? "remove" : "download")
                 active: true
                 foreground: root.accent
                 onClicked: root.accept()

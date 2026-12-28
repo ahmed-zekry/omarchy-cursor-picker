@@ -290,6 +290,50 @@ def change(name=None, size=None, baseline=None):
     return name, size
 
 
+def cursor_in_use(name):
+    """A cursor that is live, restored at login or kept for Restore must stay installed."""
+    names = {current()[0]}
+    try:
+        if SNAPSHOT.is_file():
+            snapshot = json.loads(SNAPSHOT.read_text())
+            names.add(snapshot.get("name"))
+            names.add((snapshot.get("loginCursor") or [None])[0])
+        script = read_optional(SNAPSHOT.with_name("login-cursor.sh"))
+        if script:
+            names.add((re.match(r"#!/bin/sh\nexec hyprctl setcursor (\S+) ", script) or [None, None])[1])
+    except (OSError, ValueError, AttributeError, TypeError):
+        return True
+    return name in names
+
+
+def listing(name):
+    rows = lib.listing(name)
+    for row in rows:
+        row["removable"] = row["imported"] and not cursor_in_use(row["key"])
+    return rows
+
+
+def remove_theme(name, path, preferences):
+    """Remove a theme the user imported. Curated and hand-installed themes are never deleted."""
+    if not lib.imported(name):
+        raise ValueError("Only imported themes can be removed")
+    if cursor_in_use(name):
+        raise ValueError("Theme in use")
+    lib.remove_imported(name)
+    link = lib.ICONS[0] / "default/index.theme"
+    if link.is_file() and not link.is_symlink() and link.read_text() == default_theme(name):
+        follow_default(None)
+    preferences["favorites"] = [key for key in preferences["favorites"] if key != name]
+    preferences["recent"] = [key for key in preferences["recent"] if key != name]
+    preferences["sizes"].pop(name, None)
+    preferences["associations"] = {target: value for target, value in preferences["associations"].items()
+                                   if value["theme"] != name}
+    try:
+        prefs.save(path, preferences)
+    except (OSError, ValueError) as exc:
+        print("Preferences:", type(exc).__name__, file=sys.stderr)
+
+
 def preference_path():
     return SNAPSHOT.with_name("preferences.json")
 
@@ -529,7 +573,7 @@ def run(op, *args):
             print("Saved assignment, desktop apply failed:", exc, file=sys.stderr)
             result["applyFailed"] = True
         if result["applied"]:
-            result.update(rows=lib.listing(name), size=size, canRestore=SNAPSHOT.is_file())
+            result.update(rows=listing(name), size=size, canRestore=SNAPSHOT.is_file())
         return result
     if op == "association-remove":
         preferences["associations"].pop(args[0], None)
@@ -587,13 +631,15 @@ def run(op, *args):
             report_progress("done", index + 1, total, label)
     elif op == "import":
         imported, skipped = lib.import_archive(args[0])
+    elif op == "remove":
+        remove_theme(args[0], path, preferences)
     elif op != "list":
         raise ValueError("Unknown command")
     if op == "list":
         retire_legacy_hook()
         offer_launcher()
     name, size = current()
-    return dict(rows=lib.listing(name), size=size, canRestore=SNAPSHOT.is_file(),
+    return dict(rows=listing(name), size=size, canRestore=SNAPSHOT.is_file(),
                 preferences=preferences, trial=trial_view(active_trial), desktopTheme=theme_context(),
                 complete=all(lib.pack_path(n).is_file() for n in lib.CATALOG), failed=failed,
                 imported=imported, skipped=skipped)
