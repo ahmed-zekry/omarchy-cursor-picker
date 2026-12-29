@@ -650,6 +650,10 @@ FAMILY_PREFIXES = (
     ("banana", "Banana"),
     ("hackneyed", "Hackneyed"),
     ("lhackneyed", "Hackneyed"),
+    # Imported Tint themes: one group for each of its three families.
+    ("tint-arc-", "Tint Arc"),
+    ("tint-tail-", "Tint Tail"),
+    ("tint-", "Tint"),
     # Retired from the catalog. Existing installations stay grouped.
     ("quintom_", "Quintom"),
     ("breeze", "Breeze"),
@@ -670,12 +674,15 @@ def theme_metadata(name):
         or lower.startswith("comixcursors-lh-")
         or lower.startswith("lhackneyed")
         or (lower.startswith("hackneyed-") and lower.endswith("-left"))
+        or (lower.startswith("tint-") and lower.endswith("-left"))
     )
     label = CATALOG.get(name, (name,))[0]
     if name not in CATALOG and left:
         label = re.sub(r"-(Right|lefthand|left)$|(?<=^ComixCursors)-LH", "", label, flags=re.IGNORECASE)
         if lower.startswith("lhackneyed"):
             label = label[1:]
+    if name not in CATALOG and lower.startswith("tint-"):
+        label = label.replace("-", " ")
     return dict(label=label, family=family, leftHanded=left)
 
 

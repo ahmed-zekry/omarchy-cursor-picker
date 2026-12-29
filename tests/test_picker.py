@@ -262,6 +262,12 @@ class PickerTests(unittest.TestCase):
             self.assertFalse(library.theme_metadata(name)["leftHanded"])
         self.assertEqual(library.theme_metadata("ComixCursors-LH-Opaque-Blue"),
                          dict(label="ComixCursors-Opaque-Blue", family="Comix", leftHanded=True))
+        for name, expected in (
+                ("Tint-Tokyo-Night", dict(label="Tint Tokyo Night", family="Tint", leftHanded=False)),
+                ("Tint-Arc-Nord", dict(label="Tint Arc Nord", family="Tint Arc", leftHanded=False)),
+                ("Tint-Tail-Catppuccin-Latte-Left",
+                 dict(label="Tint Tail Catppuccin Latte", family="Tint Tail", leftHanded=True))):
+            self.assertEqual(library.theme_metadata(name), expected)
 
     def test_families(self):
         for name, family in (("macOS", "Apple Cursor"), ("macOS-White", "Apple Cursor"), ("macOS-BigSur", ""),
