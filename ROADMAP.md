@@ -29,6 +29,20 @@ Developed on `feature/1.4`.
 5. Hyprcursor support for imported and installed themes. Done on `feature/1.4`. Curated downloads still install Xcursor files only.
 6. Top-bar shortcut that opens the overlay. Left out of 1.4: Omarchy places a plugin’s bar widget automatically on enable, so it could not be optional. A prototype is on `feature/1.4-bar-shortcut`.
 
+### Open issues to fix before 1.4 is released
+
+Found on 2026-12-29 while testing a cursor theme in real applications. Neither is fixed yet.
+
+1. **Importing drops a theme's fallback.** `import_index()` in `library.py` rewrites the theme's `index.theme` without its
+   `Inherits=` line. A cursor name the theme lacks then has no theme to fall back to. Keep the original `Inherits=` value
+   when it names a theme, and keep recognising such a folder as imported.
+2. **Newly started applications are handed a stale theme name.** After a theme is applied, applications that Hyprland
+   starts still receive the `XCURSOR_THEME` and `HYPRCURSOR_THEME` of an earlier theme, while `XCURSOR_SIZE` is current.
+   Seen in Folio, Steam and the shell process. It is harmless only while the stale name is not an installed theme, because
+   the application then falls back to `~/.local/share/icons/default`, which the plugin points at the current theme. The
+   cause is not confirmed: Hyprland appears to refresh the size but not the theme name on `hyprctl setcursor`. Confirm it,
+   then set both variables in Hyprland when a theme is applied.
+
 ## Later: 1.5 customization
 
 - Profiles that switch a set of preferences together.
