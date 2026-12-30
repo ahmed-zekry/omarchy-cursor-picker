@@ -72,8 +72,9 @@ size the shell read when it started.
    4. Done in the plugin's own login script, which Omarchy runs from `hooks/post-boot.d`: it sets the four variables
       with `hl.env` and runs `xsetroot` after applying the cursor. The plugin no longer edits `hypr/autostart.lua`, so
       the earlier idea of a managed block there does not apply. The hook runs after the shell has started, so the
-      launcher still hands out the values the shell read at start. Only step 5 fixes that. Not yet tested at a real
-      login.
+      launcher still hands out the values the shell read at start. Only step 5 fixes that. Tested at a real
+      login on 2026-12-30: the cursor and its size came back, and Steam started from the launcher showed the chosen
+      theme.
 
    For applications started from the launcher, without logging out:
 
@@ -86,6 +87,14 @@ size the shell read when it started.
 
    Limits that remain: an X11 application that is already running keeps the size it read at launch, and step 5
    depends on Omarchy's launcher keeping its login shell.
+
+   **A config reload resets the two size variables.** Measured on 2026-12-30: with `XCURSOR_SIZE` set to 32 through
+   `hyprctl eval`, `hyprctl reload` put it back to 24, because Omarchy's default `envs.lua` sets `XCURSOR_SIZE` and
+   `HYPRCURSOR_SIZE` to 24 each time the config is read. Omarchy reloads Hyprland on every theme change, and Hyprland
+   reloads when a config file is saved. The two theme variables are not in the config and keep their values. Until the
+   next Apply or login, an X11 application that Hyprland starts then shows the chosen theme at 24 px. The desktop
+   cursor is not affected. A fix for 1.4.x: set the variables again when Hyprland reports that its config was
+   reloaded.
 
    **Alternatives examined and not chosen:**
 
