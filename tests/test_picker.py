@@ -48,10 +48,15 @@ class PickerTests(unittest.TestCase):
         (folder / "left_ptr").write_bytes(frame())
 
     def test_catalog(self):
-        self.assertEqual(len(library.CATALOG), 122)
+        self.assertEqual(len(library.CATALOG), 266)
+        self.assertEqual(list(library.CATALOG)[:2], ["Tint-Tokyo-Night", "Tint-Tokyo-Night-Left"])
         self.assertEqual(set(library.SOURCES), {src for label, src in library.CATALOG.values()})
         self.assertLessEqual(set(library.FOLDERS), set(library.CATALOG))
-        self.assertEqual(sum(library.theme_metadata(name)["leftHanded"] for name in library.CATALOG), 24)
+        self.assertEqual(sum(library.theme_metadata(name)["leftHanded"] for name in library.CATALOG), 96)
+        families = list(dict.fromkeys(library.theme_metadata(name)["family"] for name in library.CATALOG))
+        self.assertEqual(families[:4], ["Tint", "Tint Arc", "Tint Tail", "Bibata Modern"])
+        for name in library.CATALOG:
+            self.assertEqual(len(list((library.ROOT / "previews" / name).glob("*.png"))), 4, name)
         self.assertEqual([name for name in library.CATALOG if not library.theme_metadata(name)["family"]], ["Adwaita"])
         self.assertEqual(set(json.loads((library.ROOT / "i18n/en.json").read_text())),
                          set(json.loads((library.ROOT / "i18n/ar.json").read_text())))
@@ -416,6 +421,43 @@ class PickerTests(unittest.TestCase):
         self.assertEqual(enabled["size"], 40)
         self.assertTrue(enabled["canRestore"])
         self.assertTrue(preferences.load(picker.preference_path())["autoSwitch"])
+
+    def test_match_every_theme_with_one_family(self):
+        self.assertEqual(library.family_cursor("Tint Arc", "tokyo-night"), "Tint-Arc-Tokyo-Night")
+        self.assertEqual(library.family_cursor("Tint", "rose-pine", True), "Tint-Rose-Pine-Left")
+        for family, slug in (("Tint", "mine"), ("Bibata Modern", "ice"), ("Tint", "arc-nord"), ("Tint", "nord-left")):
+            self.assertIsNone(library.family_cursor(family, slug), (family, slug))
+        context = dict(current="nord", mode="dark", themes=["nord", "tokyo-night", "mine"], hookInstalled=False)
+        fetched = []
+
+        def download(source, progress=None):
+            fetched.append(source)
+            if source == "Tint-Arc-Tokyo-Night":
+                raise OSError("offline")
+            return self.write_tar("raw.tar.gz", [(source + "/cursors/left_ptr", frame())]).read_bytes()
+
+        picker.run("association-save", "theme:mine", "Hackneyed", "24")
+        picker.run("association-save", "theme:nord", "Hackneyed", "24")
+        picker.run("association-save", "mode:dark", "Hackneyed", "24")
+        with patch.object(picker, "theme_context", return_value=context), patch.object(library, "download", download):
+            for bad in (("Bibata Modern", "32", "right"), ("Tint Arc", "0", "right"), ("Tint Arc", "32", "both"), ("Tint Arc", "32")):
+                with self.assertRaises(ValueError):
+                    picker.run("match-family", *bad)
+            self.assertEqual(fetched, [])
+            self.activate.assert_not_called()
+            result = picker.run("match-family", "Tint Arc", "32", "right")
+        self.assertEqual(fetched, ["Tint-Arc-Nord", "Tint-Arc-Tokyo-Night"])
+        self.assertEqual(result["failed"], ["Tint-Arc-Tokyo-Night"])
+        self.assertEqual(result["matched"], dict(themes=1, replaced=1, missing=["tokyo-night"], unmatched=["mine"], applied=True))
+        saved = preferences.load(picker.preference_path())
+        self.assertTrue(saved["autoSwitch"])
+        self.assertEqual(saved["associations"], {"theme:nord": {"theme": "Tint-Arc-Nord", "size": 32},
+                                                 "theme:mine": {"theme": "Hackneyed", "size": 24},
+                                                 "mode:dark": {"theme": "Hackneyed", "size": 24}})
+        self.activate.assert_called_once_with("Tint-Arc-Nord", 32)
+        self.assertTrue(library.installed("Tint-Arc-Nord"))
+        rows = {row["key"]: row for row in result["rows"]}
+        self.assertEqual(rows["Tint-Arc-Nord"]["status"], "installed")
 
     def test_other_theme_and_shadowed_default_wait(self):
         with patch.object(picker, "command", return_value="dark"):
@@ -858,6 +900,26 @@ class PickerTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 desktop.activate("Hackneyed", 32)
             follow.assert_not_called()
+
+    def test_curated_packs_keep_vector_shapes(self):
+        shape = b"PK\x03\x04" + b"0" * 20
+        raw = self.write_tar("release.tar.gz", [
+            ("Tint-Nord/cursors/left_ptr", frame()),
+            ("Tint-Nord/index.theme", b"[Icon Theme]\nName=Tint Nord\n"),
+            ("Tint-Nord/manifest.hl", b"name = Tint-Nord\nversion = 1.1.0\ncursors_directory = hyprcursors\n"),
+            ("Tint-Nord/hyprcursors/default.hlc", shape),
+            ("Tint-Nord/hyprcursors/notes.txt", b"not a shape"),
+        ]).read_bytes()
+        library.prepare("Tint-Nord", raw)
+        with tarfile.open(library.pack_path("Tint-Nord")) as pack:
+            self.assertEqual(sorted(pack.getnames()), ["cursors", "cursors/left_ptr", "hyprcursors",
+                                                       "hyprcursors/default.hlc", "index.theme", "manifest.hl"])
+        library.install("Tint-Nord")
+        folder = library.ICONS[0] / "Tint-Nord"
+        self.assertEqual(folder.joinpath("hyprcursors/default.hlc").read_bytes(), shape)
+        self.assertEqual(folder.joinpath("manifest.hl").read_text(), "name = Tint-Nord\ncursors_directory = hyprcursors\n")
+        self.assertTrue(folder.joinpath("cursors/left_ptr").is_file())
+        self.assertFalse(library.imported("Tint-Nord"))
 
     def test_only_imported_themes_can_be_removed(self):
         library.import_archive(self.write_tar("pack.tar.gz", [

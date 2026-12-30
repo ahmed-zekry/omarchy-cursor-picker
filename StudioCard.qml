@@ -27,6 +27,13 @@ Rectangle {
     readonly property var saveTarget: page === "associations" && associationFromSize ? associationView.target
         : page === "size" && choice && choice.status !== "download" ? editingTarget : null
     property var savedAssignment: null
+    property string matchFamily: "Tint"
+    property bool matchLeft: false
+    property int matchSize: 24
+    property string matchFrom: "list"
+    readonly property var matchSizes: [16,20,24,28,32,36,40,48,56,64,72,96]
+    readonly property var matchPlan: BrowserModel.matchPlan(rows, desktopTheme.themes || [], preferences.associations || ({}), matchFamily, matchLeft, matchSize)
+    readonly property string matchSample: BrowserModel.matchCursor(rows, matchFamily, desktopTheme.current || "", false) ? desktopTheme.current : "tokyo-night"
     property string filter: "all"
     property string family: ""
     property string hand: "all"
@@ -62,9 +69,10 @@ Rectangle {
     signal dismiss()
     signal finished(string message)
 
-    implicitWidth: page === "associations" ? Commons.Style.space(700) : page === "list" ? Math.max(Commons.Style.space(gridMode ? 760 : 650), Commons.Style.font.body * 45)
+    implicitWidth: page === "associations" ? Commons.Style.space(700) : page === "match" ? Commons.Style.space(640) : page === "list" ? Math.max(Commons.Style.space(gridMode ? 760 : 650), Commons.Style.font.body * 45)
                                   : Math.max(Commons.Style.space(552), Commons.Style.font.body * 37)
     implicitHeight: page === "associations" ? Commons.Style.space(640) : page === "list" ? Commons.Style.space(gridMode ? 680 : 630)
+                    : page === "match" ? Commons.Style.space(540)
                     : page === "size" || page === "import" ? Commons.Style.space(506) : Commons.Style.space(250)
     color: Commons.Color.menu.background
     border.width: Math.max(1, Commons.Style.space(2))
@@ -106,6 +114,7 @@ Rectangle {
         if ((page === "download" || page === "remove") && choice) go("size")
         else if (page === "settings-import") go("import")
         else if (page === "associations" && associationFromSize) go("size")
+        else if (page === "match" && matchFrom === "associations") openAssociations(false)
         else if (page !== "list") go("list")
         else if (search.text) search.clear()
         else if (family) leaveFamily()
@@ -148,6 +157,9 @@ Rectangle {
         }
         else if (page === "download") execute(["download", choice.key])
         else if (page === "import") importSelected()
+        else if (page === "match") {
+            if (matchPlan.themes) execute(["match-family", matchFamily, String(matchSize), matchLeft ? "left" : "right"])
+        }
         else if (page === "remove") { if (choice) execute(["remove", choice.key]) }
         else if (page === "settings-import") { if (settingsFile) execute(["settings-import", settingsFile.path]) }
         else execute([page])
@@ -186,6 +198,39 @@ Rectangle {
         associationFromSize = fromSize
         go("associations")
         associationView.reset()
+    }
+    function pretty(slug) {
+        return slug.split(/[-_]/).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" ")
+    }
+    function matchLabel() { return matchLeft ? strings.t("leftTheme").arg(matchFamily) : matchFamily }
+    function openMatch(name) {
+        matchFrom = page === "associations" ? "associations" : "list"
+        matchFamily = BrowserModel.matchFamilyNames().includes(name) ? name : "Tint"
+        matchLeft = rows.some(row => row.current && row.leftHanded)
+        matchSize = matchSizes.includes(currentSize) ? currentSize : 24
+        go("match")
+    }
+    function stepMatchFamily(delta) {
+        const names = BrowserModel.matchFamilyNames()
+        matchFamily = names[(names.indexOf(matchFamily) + delta + names.length) % names.length]
+    }
+    function stepMatchSize(delta) {
+        matchSize = matchSizes[Math.max(0, Math.min(matchSizes.length - 1, matchSizes.indexOf(matchSize) + delta))]
+    }
+    // What the match will do, stated before anything is downloaded or changed.
+    function matchLines() {
+        const plan = matchPlan
+        if (!plan.themes) return [strings.t("matchAllNone").arg(matchLabel())]
+        const lines = [strings.tn("matchAllCount", plan.themes).arg(number(plan.themes)).arg(matchLabel()).arg(number(matchSize))]
+        lines.push(plan.downloads ? strings.tn("matchAllDownloads", plan.downloads).arg(number(plan.downloads)).arg(number(plan.megabytes))
+            : strings.t("matchAllReady"))
+        if (plan.replaced) lines.push(strings.tn("matchAllReplaced", plan.replaced).arg(number(plan.replaced)))
+        if (plan.unmatched.length > 4) lines.push(strings.tn("matchAllUnmatchedMany", plan.unmatched.length).arg(number(plan.unmatched.length)))
+        else if (plan.unmatched.length) lines.push(strings.t("matchAllUnmatched").arg(plan.unmatched.map(pretty).join(", ")))
+        const now = BrowserModel.matchCursor(rows, matchFamily, desktopTheme.current || "", matchLeft)
+        lines.push(strings.t(preferences.autoSwitch ? "matchAllSwitchOn" : "matchAllSwitch")
+            + (now ? " " + strings.t("matchAllNow").arg(pretty(desktopTheme.current)) : ""))
+        return lines
     }
     function chooseTarget(entry) {
         editingTarget = entry
@@ -281,6 +326,16 @@ Rectangle {
         complete = result.complete
         canRestore = result.canRestore
         if (result.trial) { trial = result.trial; go("trial"); return }
+        if (op === "match-family") {
+            const done = result.matched
+            // Nothing could be downloaded: stay on the page so the choice can be retried.
+            if (!done.themes) { errorKey = "failed"; return }
+            openAssociations(false)
+            noticeMessage = strings.tn("matchAllDone", done.themes).arg(number(done.themes)).arg(matchLabel()).arg(number(matchSize))
+            noticeKey = done.applyFailed ? "matchApplyFailed" : "import"
+            if (result.failed.length) errorKey = "failed"
+            return
+        }
         if (op === "import" || op === "import-url") { finishImport(result); return }
         if (op === "settings-import") {
             go("list")
@@ -395,6 +450,13 @@ Rectangle {
             else if (key === Qt.Key_Down) delta = 4
             else return
             sizeIndex = Math.max(0, Math.min(sizes.length - 1, sizeIndex + delta))
+        } else if (page === "match") {
+            if (key === Qt.Key_Left) stepMatchFamily(Commons.I18n.rightToLeft ? 1 : -1)
+            else if (key === Qt.Key_Right) stepMatchFamily(Commons.I18n.rightToLeft ? -1 : 1)
+            else if (key === Qt.Key_Up) stepMatchSize(1)
+            else if (key === Qt.Key_Down) stepMatchSize(-1)
+            else if (event.modifiers & Qt.ControlModifier && key === Qt.Key_H) matchLeft = !matchLeft
+            else return
         } else if (page === "import") {
             if (key !== Qt.Key_Up && key !== Qt.Key_Down) return
             importIndex = Math.max(0, Math.min(archives.length - 1, importIndex + (key === Qt.Key_Up ? -1 : 1)))
@@ -438,6 +500,7 @@ Rectangle {
                 font.bold: true
                 font.pixelSize: Commons.Style.font.heading
                 text: root.page === "associations" ? strings.t("matchTitle")
+                    : root.page === "match" ? strings.t("matchAllTitle")
                     : root.page === "import" ? strings.t("importTitle")
                     : root.editingTarget ? strings.t("matchCursorFor").arg(root.editingTarget.label) : strings.t("title")
             }
@@ -534,6 +597,13 @@ Rectangle {
                 font.bold: true
                 text: root.family
             }
+            Action {
+                visible: !root.editingTarget && BrowserModel.matchFamilyNames().includes(root.family)
+                    && (root.desktopTheme.themes || []).length > 0
+                text: strings.t("matchAll")
+                tooltipText: strings.t("matchAllTooltip").arg(root.family)
+                onClicked: root.openMatch(root.family)
+            }
             Repeater {
                 model: root.familyHasLeft ? ["all", "right", "left"] : []
                 Action {
@@ -618,6 +688,7 @@ Rectangle {
             selectedSize: root.pixels
             busy: root.busy || root.preferenceBusy
             onChooseTarget: entry => root.chooseTarget(entry)
+            onMatchAll: root.openMatch("")
             onConfirmSelection: root.saveAssignment(false)
             onRemoveMapping: target => root.execute(["association-remove", target])
             onSwitchAutomatic: enable => root.execute(["auto-switch", enable ? "on" : "off"])
@@ -715,6 +786,132 @@ Rectangle {
                             opacity: 0.6
                         }
                     }
+                }
+            }
+        }
+        ColumnLayout {
+            visible: root.page === "match" && !root.busy
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: root.gap
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.8
+                text: strings.t("matchAllIntro")
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: root.gap
+                Repeater {
+                    model: BrowserModel.matchFamilyNames()
+                    Rectangle {
+                        id: familyTile
+                        required property string modelData
+                        readonly property bool chosen: root.matchFamily === modelData
+                        readonly property var sample: BrowserModel.matchCursor(root.rows, modelData, root.matchSample, root.matchLeft)
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.preferredHeight: Commons.Style.space(128)
+                        radius: root.miniRadius
+                        color: chosen ? root.selected : familyHover.containsMouse ? root.faint : Qt.alpha(root.ink, 0.04)
+                        border.width: chosen ? Math.max(1, Commons.Style.space(2)) : 0
+                        border.color: root.accent
+                        MouseArea {
+                            id: familyHover
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: { root.matchFamily = familyTile.modelData; keys.forceActiveFocus() }
+                        }
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: root.gap
+                            spacing: root.gap
+                            Row {
+                                Layout.alignment: Qt.AlignHCenter
+                                Layout.fillHeight: true
+                                spacing: root.gap
+                                Repeater {
+                                    model: familyTile.sample ? familyTile.sample.images.slice(0, 3) : []
+                                    Image {
+                                        required property string modelData
+                                        source: modelData
+                                        width: Commons.Style.space(46)
+                                        height: width
+                                        fillMode: Image.PreserveAspectFit
+                                        mipmap: true
+                                    }
+                                }
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignHCenter
+                                font.bold: familyTile.chosen
+                                color: familyTile.chosen ? root.accent : root.ink
+                                text: familyTile.modelData
+                            }
+                        }
+                    }
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: root.gap
+                Repeater {
+                    model: [false, true]
+                    Action {
+                        required property bool modelData
+                        text: strings.t(modelData ? "hand.left" : "hand.right")
+                        tooltipText: strings.t("handShortcut")
+                        selected: root.matchLeft === modelData
+                        foreground: selected ? root.accent : root.ink
+                        onClicked: { root.matchLeft = modelData; keys.forceActiveFocus() }
+                    }
+                }
+                Item { Layout.fillWidth: true }
+                Label { text: strings.t("matchAllSize"); opacity: 0.8 }
+                Action {
+                    text: "−"
+                    enabled: !root.busy && root.matchSize > root.matchSizes[0]
+                    onClicked: { root.stepMatchSize(-1); keys.forceActiveFocus() }
+                }
+                Label {
+                    Layout.minimumWidth: Commons.Style.space(56)
+                    horizontalAlignment: Text.AlignHCenter
+                    text: strings.t("px").arg(root.number(root.matchSize))
+                    color: root.accent
+                    font.bold: true
+                }
+                Action {
+                    text: "+"
+                    enabled: !root.busy && root.matchSize < root.matchSizes[root.matchSizes.length - 1]
+                    onClicked: { root.stepMatchSize(1); keys.forceActiveFocus() }
+                }
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                radius: root.miniRadius
+                color: Qt.alpha(root.ink, 0.07)
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: root.gap
+                    spacing: Commons.Style.space(4)
+                    Repeater {
+                        model: root.page === "match" ? root.matchLines() : []
+                        Label {
+                            required property string modelData
+                            required property int index
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            font.bold: index === 0
+                            font.pixelSize: index === 0 ? Commons.Style.font.body : Commons.Style.font.bodySmall
+                            opacity: index === 0 ? 1 : 0.8
+                            text: modelData
+                        }
+                    }
+                    Item { Layout.fillHeight: true }
                 }
             }
         }
@@ -835,7 +1032,7 @@ Rectangle {
             Layout.fillHeight: true
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            visible: (root.busy && !(root.downloading && root.progress.total > 0)) || (!root.busy && root.page !== "size" && root.page !== "list" && root.page !== "associations" && root.page !== "import")
+            visible: (root.busy && !(root.downloading && root.progress.total > 0)) || (!root.busy && root.page !== "size" && root.page !== "list" && root.page !== "associations" && root.page !== "import" && root.page !== "match")
             text: root.busy ? strings.t(root.downloading ? "saving" : root.importing ? "importing" : "loading")
                 : root.page === "restore" ? strings.t("restoreAsk")
                 : root.page === "remove" && root.choice ? strings.t("removeAsk").arg(root.displayLabel(root.choice))
@@ -879,7 +1076,7 @@ Rectangle {
                 opacity: 0.7
                 font.pixelSize: Commons.Style.font.bodySmall
                 text: root.page === "list" ? strings.t(root.gridMode ? "gridHint" : "hint") : root.page === "size" ? strings.t("sizeHint")
-                    : root.page === "import" ? strings.t("importHint") : ""
+                    : root.page === "import" ? strings.t("importHint") : root.page === "match" ? strings.t("matchAllHint") : ""
             }
             Action {
                 visible: root.page === "import" && !root.busy
@@ -942,7 +1139,9 @@ Rectangle {
                 visible: !root.saveTarget && root.page !== "list" && root.page !== "associations" && !root.busy
                 text: strings.t(root.page === "size" && root.choice && root.choice.status !== "download" ? "apply"
                     : root.page === "restore" ? "restore" : root.page === "import" || root.page === "settings-import" ? "import"
-                    : root.page === "remove" ? "remove" : "download")
+                    : root.page === "remove" ? "remove" : root.page === "match" ? "matchAllConfirm" : "download")
+                enabled: !root.busy && (root.page !== "match" || root.matchPlan.themes > 0)
+                opacity: enabled ? 1 : 0.45
                 active: true
                 foreground: root.accent
                 onClicked: root.accept()

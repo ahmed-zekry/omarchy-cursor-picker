@@ -36,6 +36,7 @@ Item {
     signal switchAutomatic(bool enable)
     signal chooseTarget(var entry)
     signal confirmSelection()
+    signal matchAll()
     Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
     function pretty(slug) {
@@ -100,6 +101,12 @@ Item {
                         text: strings.t(root.autoEnabled ? "matchEnabled" : "matchDisabled")
                         font.bold: true
                         color: root.autoEnabled ? root.accent : root.ink
+                    }
+                    Action {
+                        visible: !root.selectedCursor && (root.desktopTheme.themes || []).length > 0
+                        text: strings.t("matchAllTint")
+                        tooltipText: strings.t("matchAllTintTooltip")
+                        onClicked: root.matchAll()
                     }
                     Action {
                         focusable: true

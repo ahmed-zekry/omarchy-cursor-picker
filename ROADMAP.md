@@ -26,8 +26,9 @@ Developed on `feature/1.4`.
 2. Import from a URL. Done on `feature/1.4`.
 3. Remove themes that the user imported. Curated themes are not removable. Done on `feature/1.4`.
 4. Export and import preferences, including favorites, sizes and theme assignments. Done on `feature/1.4`.
-5. Hyprcursor support for imported and installed themes. Done on `feature/1.4`. Curated downloads still install Xcursor files only.
+5. Hyprcursor support for imported and installed themes. Done on `feature/1.4`. Curated downloads keep a theme’s Hyprcursor shapes when it has them, which today means Tint.
 6. Top-bar shortcut that opens the overlay. Left out of 1.4: Omarchy places a plugin’s bar widget automatically on enable, so it could not be optional. A prototype is on `feature/1.4-bar-shortcut`.
+7. Tint in the curated collection, listed first, and a one-step match of every Omarchy theme with its Tint colorway. Done on `feature/1.4`. A new Tint release needs its 144 sources and checksums in `sources.json` and its previews regenerated.
 
 ### Open issues to fix before 1.4 is released
 

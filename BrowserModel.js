@@ -51,3 +51,35 @@ function visibleRows(rows, preferences, filter, query, family, hand) {
     }
     return result
 }
+
+// Families with one colourway for each Omarchy theme, named after the theme's folder. Mirrors library.py.
+var matchFamilies = {"Tint": "Tint", "Tint Arc": "Tint-Arc", "Tint Tail": "Tint-Tail"}
+function matchFamilyNames() { return Object.keys(matchFamilies) }
+
+// The curated cursor of a family that is drawn in the colours of one Omarchy theme, or null.
+function matchCursor(rows, family, slug, left) {
+    const prefix = matchFamilies[family]
+    if (!prefix) return null
+    const wanted = (prefix + "-" + slug + (left ? "-left" : "")).toLowerCase()
+    // A theme folder called "arc-nord" must not reach another family, nor "nord-left" the other hand.
+    return rows.find(row => row.curated && row.key.toLowerCase() === wanted
+        && row.family === family && row.leftHanded === left) || null
+}
+
+// What matching every Omarchy theme with one family would do, worked out before anything is changed.
+function matchPlan(rows, themes, mappings, family, left, size) {
+    const plan = {themes: 0, downloads: 0, megabytes: 0, replaced: 0, unmatched: []}
+    if (!matchFamilies[family]) return plan
+    const members = rows.filter(row => row.family === family)
+    for (const slug of themes) {
+        const row = matchCursor(members, family, slug, left)
+        if (!row) { plan.unmatched.push(slug); continue }
+        plan.themes++
+        if (row.status === "download") plan.downloads++
+        const existing = mappings["theme:" + slug]
+        if (existing && (existing.theme !== row.key || existing.size !== size)) plan.replaced++
+    }
+    // A Tint theme is about 0.36 MB to download.
+    plan.megabytes = plan.downloads ? Math.max(1, Math.round(plan.downloads * 0.36)) : 0
+    return plan
+}

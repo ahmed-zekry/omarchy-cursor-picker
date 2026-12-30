@@ -1,4 +1,580 @@
 {
+  "Tint-Tokyo-Night": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tokyo-Night.tar.xz",
+    "sha256": "bc053e7dd9b67ade0f06d74110cb1873d6a31987fd318f27097502115b5d8bd7"
+  },
+  "Tint-Tokyo-Night-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tokyo-Night-Left.tar.xz",
+    "sha256": "5261df783fd311953939b6dfb21bdcac8ef4c95382b47e3c8165924ef2e98175"
+  },
+  "Tint-Anduril-Bluechip": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Anduril-Bluechip.tar.xz",
+    "sha256": "09372f4266462319294245cb28972a20979c202b3e835ae6994b37bbd07b218b"
+  },
+  "Tint-Anduril-Bluechip-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Anduril-Bluechip-Left.tar.xz",
+    "sha256": "1058158c1417aca98a645b908d337425cfb9852087448f6b829dddfd54d285c2"
+  },
+  "Tint-Catppuccin": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Catppuccin.tar.xz",
+    "sha256": "cff3da36142be94f11c79ad5feae45a389cc71a759686daad8a9907d82cfb615"
+  },
+  "Tint-Catppuccin-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Catppuccin-Left.tar.xz",
+    "sha256": "03cacbcad17d6b3cb1847b0de6f4e076ba39609189ab15c7080e8d2bc828079c"
+  },
+  "Tint-Catppuccin-Latte": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Catppuccin-Latte.tar.xz",
+    "sha256": "9a2fca5fa5c134149f6571f884b87c06b537d853cfc6ecb132853518abec1a4c"
+  },
+  "Tint-Catppuccin-Latte-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Catppuccin-Latte-Left.tar.xz",
+    "sha256": "6e8c3d50a74bf89e6f14f82d770bcba6697d54a2cc56ce1f1183de4546272d05"
+  },
+  "Tint-Ethereal": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Ethereal.tar.xz",
+    "sha256": "0425c1f08f33f2c25f5da6ad359c5d394f1b15bb24d14b5063421020567f00c7"
+  },
+  "Tint-Ethereal-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Ethereal-Left.tar.xz",
+    "sha256": "d15f0c8c63532c0bca9b4938e41d1993a2270f23751ab468a992f077dde723e2"
+  },
+  "Tint-Everforest": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Everforest.tar.xz",
+    "sha256": "96a064822b0cde9f018c6f40b9e73164bea19daca5d23a181e5981a970f4535d"
+  },
+  "Tint-Everforest-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Everforest-Left.tar.xz",
+    "sha256": "4f312f30323f65f7aec7ed1ca8c49315c46ef6de4aca8a635111b0cf563959ef"
+  },
+  "Tint-Flexoki-Light": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Flexoki-Light.tar.xz",
+    "sha256": "177285a0788a499da78613641926d25d86fa54dd8a9d95d67c3573205e85d8a5"
+  },
+  "Tint-Flexoki-Light-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Flexoki-Light-Left.tar.xz",
+    "sha256": "599f043fb2488cb6aadc2d8574ef6be5b2d074e6e4d6134b784d82f1875a48e9"
+  },
+  "Tint-Gruvbox": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Gruvbox.tar.xz",
+    "sha256": "39e0524567980b2decb43efcb204405fb4a1270359afed40ed1b761843e80f40"
+  },
+  "Tint-Gruvbox-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Gruvbox-Left.tar.xz",
+    "sha256": "2110f15dd05c53abfea23452a032a4cf397142176e3887affa29df4687e1fc62"
+  },
+  "Tint-Hackerman": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Hackerman.tar.xz",
+    "sha256": "ec684dc747aab07dec654f9ccf8253c360f24790e877ffb4e7ba6ed38e3635c4"
+  },
+  "Tint-Hackerman-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Hackerman-Left.tar.xz",
+    "sha256": "694503b903f9e64c766f0f6bd8b2cf77a7927ce5874f88c6a5ec58b9182d285b"
+  },
+  "Tint-Jade-Horse": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Jade-Horse.tar.xz",
+    "sha256": "815f42d89bee92c3c5abba8353185636321de1628220ae85e7cba5d6f26de7b0"
+  },
+  "Tint-Jade-Horse-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Jade-Horse-Left.tar.xz",
+    "sha256": "1cc7beedcbe7257622c6e4d90c83f08aee74f96dc838255e9f9fdf326feb4813"
+  },
+  "Tint-Kanagawa": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Kanagawa.tar.xz",
+    "sha256": "36a4c9c933c7403001b532c939917a3770771e0cbbae9a3bab430d1a8c94a247"
+  },
+  "Tint-Kanagawa-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Kanagawa-Left.tar.xz",
+    "sha256": "0b2e108d50a98b513746c839953c4ed8c1e619e919de316950b172304ec6a649"
+  },
+  "Tint-Last-Horizon": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Last-Horizon.tar.xz",
+    "sha256": "2241dd5ab77dde135c5c48fa89fb085f4a77d8c430c8e6fce15df16afe8a498f"
+  },
+  "Tint-Last-Horizon-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Last-Horizon-Left.tar.xz",
+    "sha256": "77182ee58d54980f99f9f9e41e978f8d6afa362d22541b68a380000a679523dd"
+  },
+  "Tint-Lumon": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Lumon.tar.xz",
+    "sha256": "3f44c9ffb684b9813a501d9288632a6d88d58baede387decf99caff1472c0d5b"
+  },
+  "Tint-Lumon-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Lumon-Left.tar.xz",
+    "sha256": "e6e5dc293085cb4a98023f8591cca1919d9ca1a8e053d886d65cfc4fd5f4fa3e"
+  },
+  "Tint-Lupine": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Lupine.tar.xz",
+    "sha256": "36ee68a6b04f77320c10b6e9cbf6b2c488a9f87136c20a90681274342d6d2488"
+  },
+  "Tint-Lupine-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Lupine-Left.tar.xz",
+    "sha256": "23c43c574e00cb64cef3db6d26c7bb9e7a7718048c492b148a625c3745ed75f0"
+  },
+  "Tint-Matte-Black": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Matte-Black.tar.xz",
+    "sha256": "78943b80083080f2d44f2365a415a69613d67c96db952696cec8c97a091fcb09"
+  },
+  "Tint-Matte-Black-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Matte-Black-Left.tar.xz",
+    "sha256": "f5e73535527153fa7be33da7b1ec7278dbb16c02e55009bd1c0c2491152c022d"
+  },
+  "Tint-Miasma": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Miasma.tar.xz",
+    "sha256": "2298a30c82d8130ffd1d98653c5760da5840c68466f5eb7297870535458f6575"
+  },
+  "Tint-Miasma-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Miasma-Left.tar.xz",
+    "sha256": "29819c1d793fadb07bc78ae6a1f284608a18345b3ec6093cc4831774440b5784"
+  },
+  "Tint-Nord": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Nord.tar.xz",
+    "sha256": "d7b2f52dee944ba3236197d8b1818991fcd3ce48e8e7586634c55d7ca14607ec"
+  },
+  "Tint-Nord-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Nord-Left.tar.xz",
+    "sha256": "0a2bf9ba078978b89981ac007b3cc79385fea735021ef87b022a92e9ad160145"
+  },
+  "Tint-Retro-82": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Retro-82.tar.xz",
+    "sha256": "969e34a445fa3458609946aed1ae509a9b1336e241f08f2e2969c00b17f3e644"
+  },
+  "Tint-Retro-82-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Retro-82-Left.tar.xz",
+    "sha256": "4fbc25cdbba45b9b3e1724513b611ec29e085955bfa8f49cd19193dfe302752a"
+  },
+  "Tint-Ristretto": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Ristretto.tar.xz",
+    "sha256": "8998fd08e010aba5c04a19260a7846a4bffb253aab4fd06220c9e439cdc6daaa"
+  },
+  "Tint-Ristretto-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Ristretto-Left.tar.xz",
+    "sha256": "f390a523213b28e5df59560e5461783ba173f8e3c63f8e3a9591e53798b9e33d"
+  },
+  "Tint-Rose-Pine": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Rose-Pine.tar.xz",
+    "sha256": "5760bf7647b8aff046ac99917eaef4959cef9c3181fafe313ad15fbd2c869e66"
+  },
+  "Tint-Rose-Pine-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Rose-Pine-Left.tar.xz",
+    "sha256": "99bfebcb1676d88469809e200c95dca1c3786b9819c5a960ad720dd4a199f987"
+  },
+  "Tint-Solitude": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Solitude.tar.xz",
+    "sha256": "1be231983e89c2659bcb9bed12b270ae5c789f53b5ac7673b7259a055fcae53d"
+  },
+  "Tint-Solitude-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Solitude-Left.tar.xz",
+    "sha256": "96ed9becb77d8901ecfc56b2d825edb630aece06264bc489fc8c719f4762c340"
+  },
+  "Tint-Starship": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Starship.tar.xz",
+    "sha256": "c05a71647918dcc548b1c8b8ed0fb342e2e2f91d3cc684be581153073b549f88"
+  },
+  "Tint-Starship-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Starship-Left.tar.xz",
+    "sha256": "7ecf6ade727db06b046e3b9c3d3ab6f701a3e62c9480912f52e9b5c478200c46"
+  },
+  "Tint-Vantablack": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Vantablack.tar.xz",
+    "sha256": "111d35343c59a9cccae25e63f3a438bc41ea66d5006806c6c2be7f8919439392"
+  },
+  "Tint-Vantablack-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Vantablack-Left.tar.xz",
+    "sha256": "035ea5297c814d18bd4107844e7898edbc337567c1e2f66e7a8c96259b1aa33a"
+  },
+  "Tint-White": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-White.tar.xz",
+    "sha256": "d564e96fbfa01abdb7b3959dd2fbc9a7127028064c74d82ea1e4083a1a0f32de"
+  },
+  "Tint-White-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-White-Left.tar.xz",
+    "sha256": "374a331e806984e90c1f86eb54712a6174db3d911737ea9c201bce7ffba0633b"
+  },
+  "Tint-Arc-Tokyo-Night": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Tokyo-Night.tar.xz",
+    "sha256": "2ccdde4a6aa774009cf59ab0e638c5f8b02126746e652c4f1ce314d5e82c7a21"
+  },
+  "Tint-Arc-Tokyo-Night-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Tokyo-Night-Left.tar.xz",
+    "sha256": "77f4cdae04f2749ec98deb4d42b49de64209350cb53d44e3ca623ac1f25d1449"
+  },
+  "Tint-Arc-Anduril-Bluechip": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Anduril-Bluechip.tar.xz",
+    "sha256": "eb6118ebc6a966337298c7344bc5401de5d0e944e6923a9d16399068eac54dbe"
+  },
+  "Tint-Arc-Anduril-Bluechip-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Anduril-Bluechip-Left.tar.xz",
+    "sha256": "53d4bd2e30ec1d614c405a9a7e67e2de153e225d0bde45fedc2c6e7fdec641b6"
+  },
+  "Tint-Arc-Catppuccin": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Catppuccin.tar.xz",
+    "sha256": "b963fc30230add7dbe16069e13ea36720750aa811215fabe744b22c3f632ee63"
+  },
+  "Tint-Arc-Catppuccin-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Catppuccin-Left.tar.xz",
+    "sha256": "32e0c7d623858f6481b0c9f438c4aa058b73571b2e80e6c3f6e9f7cb264ffb5d"
+  },
+  "Tint-Arc-Catppuccin-Latte": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Catppuccin-Latte.tar.xz",
+    "sha256": "b4c8d33a50fd8d3f35ebe9a83afb77f0cdc3ea636c65252fc11c4c134951aab0"
+  },
+  "Tint-Arc-Catppuccin-Latte-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Catppuccin-Latte-Left.tar.xz",
+    "sha256": "82e45c2cde047a16c4ee2c909255d9069837b01cfe49e23f5c131e77df0483cc"
+  },
+  "Tint-Arc-Ethereal": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Ethereal.tar.xz",
+    "sha256": "ee74e059511a324da2da4d8a57dcbd22413efe5c8f606f7190bb4f5e6054c44d"
+  },
+  "Tint-Arc-Ethereal-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Ethereal-Left.tar.xz",
+    "sha256": "e9c4b91c706d985df4b4c3b348dc1b4390212664017f6bc029b7b866c357b615"
+  },
+  "Tint-Arc-Everforest": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Everforest.tar.xz",
+    "sha256": "71fbdb1e95ee9ea916cc1388bb315c559d4a8ca544e299951f03c74c21f67b60"
+  },
+  "Tint-Arc-Everforest-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Everforest-Left.tar.xz",
+    "sha256": "d246d547c434e081439c41e05d89211901d43f42b4b0621e329c338de1263390"
+  },
+  "Tint-Arc-Flexoki-Light": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Flexoki-Light.tar.xz",
+    "sha256": "4e1ea12cd17866922edc9afccb4666cd280e510b1875e7f93fb06d4747108f14"
+  },
+  "Tint-Arc-Flexoki-Light-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Flexoki-Light-Left.tar.xz",
+    "sha256": "8a148e2f5f6fa619e8373ba3c09af6ce78cd11582f34b577656494392eb8826b"
+  },
+  "Tint-Arc-Gruvbox": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Gruvbox.tar.xz",
+    "sha256": "f62b9ab4741af41277c4db2477914dc9c3916481c3d17c177e364e591a22e093"
+  },
+  "Tint-Arc-Gruvbox-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Gruvbox-Left.tar.xz",
+    "sha256": "2f0a82531926536f078cff8cc61bc185ee761db1068608713402004426965433"
+  },
+  "Tint-Arc-Hackerman": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Hackerman.tar.xz",
+    "sha256": "a8b67af09954611dc8f3248a1ad64407a3fbb3a7f78ee256b43c159ce5418e33"
+  },
+  "Tint-Arc-Hackerman-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Hackerman-Left.tar.xz",
+    "sha256": "1111ca78584b05e67304722dca4842d5954ea941e7316b022e807ce8d8a2e0f6"
+  },
+  "Tint-Arc-Jade-Horse": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Jade-Horse.tar.xz",
+    "sha256": "201d8fd6b7d43addf213c78aa72ff401ce30bd974e909b1f588da76f2de6b923"
+  },
+  "Tint-Arc-Jade-Horse-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Jade-Horse-Left.tar.xz",
+    "sha256": "e3d6a34f6217c1ea87345a491c0dd78da286ddc3b73eec496fb7d18455d346a1"
+  },
+  "Tint-Arc-Kanagawa": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Kanagawa.tar.xz",
+    "sha256": "3912edc642859f8d9a0cc1fc41f81e9f05bcdb295d33c91cd33f4cd306b512df"
+  },
+  "Tint-Arc-Kanagawa-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Kanagawa-Left.tar.xz",
+    "sha256": "08afd82555f8415a3c80b986546e993773e903565463db602d4874ac6e9bed91"
+  },
+  "Tint-Arc-Last-Horizon": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Last-Horizon.tar.xz",
+    "sha256": "5cd54667b951280c46a44afce71db786fdbc732564e598897fb9c710a883f923"
+  },
+  "Tint-Arc-Last-Horizon-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Last-Horizon-Left.tar.xz",
+    "sha256": "c2a5866c8482246b1114dfdc3c999e32c7055241cb57ba6bd211bc9ac8268ef7"
+  },
+  "Tint-Arc-Lumon": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Lumon.tar.xz",
+    "sha256": "4024dfc166a4c78e6ded8a576b88258111a03211168636b630080efe92cbb520"
+  },
+  "Tint-Arc-Lumon-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Lumon-Left.tar.xz",
+    "sha256": "58531604f226a5fa437dc9871d24bc2981b383def21a43f64abd97036ec2258a"
+  },
+  "Tint-Arc-Lupine": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Lupine.tar.xz",
+    "sha256": "a3d470874eea1d31e85c3a9bfb74270efe68f98155e0749172029d433168e508"
+  },
+  "Tint-Arc-Lupine-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Lupine-Left.tar.xz",
+    "sha256": "419f2110b160e053b40201ffd70c8eb978939ee3d12937fb1f0f67c75ad777b2"
+  },
+  "Tint-Arc-Matte-Black": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Matte-Black.tar.xz",
+    "sha256": "01137a58d28dab8b845f74eae6ed36888f3c3419ad6773c790eb55ca0cb70445"
+  },
+  "Tint-Arc-Matte-Black-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Matte-Black-Left.tar.xz",
+    "sha256": "5060ab710232d7f3cee2a7df72f0fc3b1b54906f1d85a63a10c5dd2e6a1e27c9"
+  },
+  "Tint-Arc-Miasma": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Miasma.tar.xz",
+    "sha256": "149715254a72c358a4ee81956e2ee2e51b2e4d1140d6298912774d623bce2892"
+  },
+  "Tint-Arc-Miasma-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Miasma-Left.tar.xz",
+    "sha256": "5a5bd7115894cc469d34bc89e5724665cd4394017838c5dc3da1d453e7ed84dd"
+  },
+  "Tint-Arc-Nord": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Nord.tar.xz",
+    "sha256": "002796538547cb6d34cf1879279e52f9977c770aa9909f49c9197c75e4213c0a"
+  },
+  "Tint-Arc-Nord-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Nord-Left.tar.xz",
+    "sha256": "5b0d54224fe214fe68cbffbdd0ae470b44baa897b1c49b1a169b8a9dd6c36ccf"
+  },
+  "Tint-Arc-Retro-82": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Retro-82.tar.xz",
+    "sha256": "0c07ecd6e8ccde699a752e84fe1bae91c2f696570d35093ac5cbb9bc5698845d"
+  },
+  "Tint-Arc-Retro-82-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Retro-82-Left.tar.xz",
+    "sha256": "e01e68cf8d9b374ce59013ee0799a8ad51ca23204da63bb9b2fbd011a745e2d4"
+  },
+  "Tint-Arc-Ristretto": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Ristretto.tar.xz",
+    "sha256": "25684b47a507c7c8e037da94d10b9bf10ddb7d6dd0fa95703b8efb4fb8f3ab1c"
+  },
+  "Tint-Arc-Ristretto-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Ristretto-Left.tar.xz",
+    "sha256": "621830c1ec933a8c3bb2ee2f860f940dd0fdc7caf9f1ae92e53e14806c729e35"
+  },
+  "Tint-Arc-Rose-Pine": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Rose-Pine.tar.xz",
+    "sha256": "e73490ff10f3538c29eba52db4c595565fc8c1754cc44c14b89be623cd6faa2a"
+  },
+  "Tint-Arc-Rose-Pine-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Rose-Pine-Left.tar.xz",
+    "sha256": "ab83163ba962984c304c7c9b3fbc1b52c892c5e4724a9931fc52b16c22835bff"
+  },
+  "Tint-Arc-Solitude": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Solitude.tar.xz",
+    "sha256": "6ff7b5ad102b6116cd618a0feb7b1a40049b7a17812db0570156789964f96ac8"
+  },
+  "Tint-Arc-Solitude-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Solitude-Left.tar.xz",
+    "sha256": "a51b7cabed0777ea446e5b12427f341c3a812e236d4dc2f4f47253fd0105bbf9"
+  },
+  "Tint-Arc-Starship": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Starship.tar.xz",
+    "sha256": "cdda25b456917e24f08f0078d131d127a14ba9dfc6e29484ecb1b3b8c645340a"
+  },
+  "Tint-Arc-Starship-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Starship-Left.tar.xz",
+    "sha256": "4e60ec4e3da6072f05ca45dcd8e114f6051479b30e9e7c1777e7134a35bcfaa0"
+  },
+  "Tint-Arc-Vantablack": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Vantablack.tar.xz",
+    "sha256": "5634f4d3ef4fddd8bc507a197d126cdffee6b0538a5918f667da9ccf94909b6d"
+  },
+  "Tint-Arc-Vantablack-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-Vantablack-Left.tar.xz",
+    "sha256": "6bae202db08cf806e25f4895e646225b7efc215e281bdfd9cac736be153bfb18"
+  },
+  "Tint-Arc-White": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-White.tar.xz",
+    "sha256": "c6a4a1fd822151e188ca143569164450a393f677dfc4511cea0e0a84d2caa43b"
+  },
+  "Tint-Arc-White-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Arc-White-Left.tar.xz",
+    "sha256": "ced244678940b5317c88c1c844186e24bb80f2d9f09ab76d20f4cde5a1c5f388"
+  },
+  "Tint-Tail-Tokyo-Night": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Tokyo-Night.tar.xz",
+    "sha256": "e2a0f3bdc04b3f44fb7ca550e7fe4b65c6f557babaf394902a4f65b3bcdd9f80"
+  },
+  "Tint-Tail-Tokyo-Night-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Tokyo-Night-Left.tar.xz",
+    "sha256": "1cbd23b1490cb75d19c834116840d4051bb0a0152b01bc5c88c878a1a4069a08"
+  },
+  "Tint-Tail-Anduril-Bluechip": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Anduril-Bluechip.tar.xz",
+    "sha256": "35bb86cb0cd24bb3547a2ea9b6b65a8a8eb0388374a9c50173c8e48460c711e0"
+  },
+  "Tint-Tail-Anduril-Bluechip-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Anduril-Bluechip-Left.tar.xz",
+    "sha256": "b480845101555d3ce0a97bd6dd09e988dee377386e79879dec953bf2dc226dc6"
+  },
+  "Tint-Tail-Catppuccin": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Catppuccin.tar.xz",
+    "sha256": "db378cee42c7fe62158bdbac3070e2bf5488478c28fe0f4ca8c74bf448536b67"
+  },
+  "Tint-Tail-Catppuccin-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Catppuccin-Left.tar.xz",
+    "sha256": "b0a52fef727ca58a262d0e20411e97bbb6e2b3d74f4e1ad04713bce24eb7560e"
+  },
+  "Tint-Tail-Catppuccin-Latte": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Catppuccin-Latte.tar.xz",
+    "sha256": "540d563e8c0f471d0ce6fde6f2f901ed4da02632c054af1eb8019bf0feab44a2"
+  },
+  "Tint-Tail-Catppuccin-Latte-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Catppuccin-Latte-Left.tar.xz",
+    "sha256": "a9870f1fd65bb9ee08452ee1dbb70079809f3c184260aeba9ddc9741049b8aec"
+  },
+  "Tint-Tail-Ethereal": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Ethereal.tar.xz",
+    "sha256": "48b06f97ea863f31cbc59eefa31a687d6fd280d40459b2b5045cb1725bf7c65e"
+  },
+  "Tint-Tail-Ethereal-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Ethereal-Left.tar.xz",
+    "sha256": "2278a91d4ffaf2aa49983409ed56595a5737d74f19475c78550cbbb99e550e82"
+  },
+  "Tint-Tail-Everforest": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Everforest.tar.xz",
+    "sha256": "137cf769a393690e94446d47bc8199922ce32dc643214b41906435a172cfeea0"
+  },
+  "Tint-Tail-Everforest-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Everforest-Left.tar.xz",
+    "sha256": "d4595bbe6f15e15a57c62542705013291a272f97aafb263fe978c758333954d8"
+  },
+  "Tint-Tail-Flexoki-Light": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Flexoki-Light.tar.xz",
+    "sha256": "61d004baae7e05663133234ad5ab5e484b14511b795cf099b681d19507d962dc"
+  },
+  "Tint-Tail-Flexoki-Light-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Flexoki-Light-Left.tar.xz",
+    "sha256": "afb304da42258581febf8b3aa42b509d85c221431129d3df66d42ce6807821a4"
+  },
+  "Tint-Tail-Gruvbox": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Gruvbox.tar.xz",
+    "sha256": "7156ab5298a7367f187b6b7028a5ef49afaf025491e695d44f19b6882db83342"
+  },
+  "Tint-Tail-Gruvbox-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Gruvbox-Left.tar.xz",
+    "sha256": "dbe709e069243cb6dcd11f30d957ab6f09aa41be746dd83f8d73e49de5cc1537"
+  },
+  "Tint-Tail-Hackerman": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Hackerman.tar.xz",
+    "sha256": "d1031d3ea70508f38c4a51526010c6347de0823427e6c0430046cea29b16a0b8"
+  },
+  "Tint-Tail-Hackerman-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Hackerman-Left.tar.xz",
+    "sha256": "f0a85333b7978d1907c7312337439b6ef4fabbd65364b653749c3466d9225417"
+  },
+  "Tint-Tail-Jade-Horse": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Jade-Horse.tar.xz",
+    "sha256": "d84e440466b316d6859cc49816c8882f9cb8b70f54e197520ff3cc7d4a5311dc"
+  },
+  "Tint-Tail-Jade-Horse-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Jade-Horse-Left.tar.xz",
+    "sha256": "6872cd34b0e1d4410eb833d76c47dbb73b289a5128fbacf7f218de62fffe277b"
+  },
+  "Tint-Tail-Kanagawa": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Kanagawa.tar.xz",
+    "sha256": "0497fd7354d4665c0b50a36abcc4202a37af60e0a53c16fd8694631aee66767f"
+  },
+  "Tint-Tail-Kanagawa-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Kanagawa-Left.tar.xz",
+    "sha256": "34343039f28bbf90aaed23734b6efcafbfc614e5baf36ecdf639ea1c13e547be"
+  },
+  "Tint-Tail-Last-Horizon": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Last-Horizon.tar.xz",
+    "sha256": "87eb8f94f0870727a7752b3b07a20e706acf51039904c31a5976fc09cecf2437"
+  },
+  "Tint-Tail-Last-Horizon-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Last-Horizon-Left.tar.xz",
+    "sha256": "0259095d40518bfe68a4009ce45dd154ee67ef5b2787b4850b212472fdc96e92"
+  },
+  "Tint-Tail-Lumon": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Lumon.tar.xz",
+    "sha256": "057df6dbbbe7e460c81bc9c07421d64c805e479f8dede554a3c8fcb4f3eae2a4"
+  },
+  "Tint-Tail-Lumon-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Lumon-Left.tar.xz",
+    "sha256": "fb2a4ed294ac3a745047be54b53fced668eee2aba621e8d47fcb84ce363b3513"
+  },
+  "Tint-Tail-Lupine": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Lupine.tar.xz",
+    "sha256": "adcfff6fc0d7de94362061b20e7bbc18385e6ec47ba122d2de65bf01436a5a98"
+  },
+  "Tint-Tail-Lupine-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Lupine-Left.tar.xz",
+    "sha256": "024d64d861558aecc32086a4a7ab72cb8495577cb21f65584cad4564633981c8"
+  },
+  "Tint-Tail-Matte-Black": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Matte-Black.tar.xz",
+    "sha256": "ebee95e7a18a5d5621dd14561e75d29c8cf38a99e6f79579a10ea250c39d9305"
+  },
+  "Tint-Tail-Matte-Black-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Matte-Black-Left.tar.xz",
+    "sha256": "25d7f47e278b294db4a7b30f2e1d263a74e4bcaec0c3e717638f425aa3c58d12"
+  },
+  "Tint-Tail-Miasma": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Miasma.tar.xz",
+    "sha256": "ae3545531d3eea3e0dd4188977b5c1b0ab42ed7b9f28bddeedb63a0d22b90cef"
+  },
+  "Tint-Tail-Miasma-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Miasma-Left.tar.xz",
+    "sha256": "b096b26d5847c58bddde33b61a3481153855a1dbe9e29e8e3e0d1dc3de73f24a"
+  },
+  "Tint-Tail-Nord": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Nord.tar.xz",
+    "sha256": "ebce906eb9044f400799c99a5e148906a36a866df30e760080cb29fb5975b447"
+  },
+  "Tint-Tail-Nord-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Nord-Left.tar.xz",
+    "sha256": "2e08f5b5b9dc7286da5ca81faab1aa75e1ca61f043458df9a9b7a108017f2380"
+  },
+  "Tint-Tail-Retro-82": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Retro-82.tar.xz",
+    "sha256": "26c1109c5c8f2b3e98fc1759d75b35a82fcda80f9ba0c05de184250a5983d037"
+  },
+  "Tint-Tail-Retro-82-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Retro-82-Left.tar.xz",
+    "sha256": "270a03682ab6bd685db0c6c1bd6a7ef141531e2b3c17c0ea5e56a118c4f51679"
+  },
+  "Tint-Tail-Ristretto": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Ristretto.tar.xz",
+    "sha256": "3181683d6816fcb19eaa19e2f2dd54b1bab596eb01d5a51ac23f824bebb1cf47"
+  },
+  "Tint-Tail-Ristretto-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Ristretto-Left.tar.xz",
+    "sha256": "fadb32f0e2628ae4ff34202bdd253192a614591656116df608491ea55cda2a4c"
+  },
+  "Tint-Tail-Rose-Pine": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Rose-Pine.tar.xz",
+    "sha256": "60f7371a80b0ccde8895f354cc97127633748e378d8579dc4b87cc728885062a"
+  },
+  "Tint-Tail-Rose-Pine-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Rose-Pine-Left.tar.xz",
+    "sha256": "eec49367cedeb6c1789e7ec0e021d2c92fe272cab70b2ff7854c3763f55ed421"
+  },
+  "Tint-Tail-Solitude": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Solitude.tar.xz",
+    "sha256": "1c8fd48a0014d4d6a0f7767f82c7ae72c85ee7df2c7428d4a3b4bdcbf7071096"
+  },
+  "Tint-Tail-Solitude-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Solitude-Left.tar.xz",
+    "sha256": "1f32649b46a679ea6c28cf9bea03c5c44c1b04592cca4161b3ddcfd42634d118"
+  },
+  "Tint-Tail-Starship": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Starship.tar.xz",
+    "sha256": "01e8e61fb79c78335d21478163935a0259575b6d2cc09b3df55e7c8cc69c6961"
+  },
+  "Tint-Tail-Starship-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Starship-Left.tar.xz",
+    "sha256": "3668245dc11da7ebd0b06968d2b4aa96b02b4de309c3aa85c59a43b085809525"
+  },
+  "Tint-Tail-Vantablack": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Vantablack.tar.xz",
+    "sha256": "bbc73f028c7394d04a7680cb6536deaca6e4c377d3e03d0163b030f53afda851"
+  },
+  "Tint-Tail-Vantablack-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-Vantablack-Left.tar.xz",
+    "sha256": "56ce3979f899208c3a8770ebc24ea501dfc119e6af7754e827e4c3ad5ddcd1af"
+  },
+  "Tint-Tail-White": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-White.tar.xz",
+    "sha256": "a02aebc217f1bd247d28bb8ba2f9aa5430805529c5c95a75797eb93ea7d958f9"
+  },
+  "Tint-Tail-White-Left": {
+    "source": "https://github.com/ahmed-zekry/tint-cursors/releases/download/v1.1.0/Tint-Tail-White-Left.tar.xz",
+    "sha256": "c40fc5b6c4ec0a02767b9ee90a905dd8d3563f5cd3f1ca616c69cc5fe7ab46a2"
+  },
   "Bibata-Modern-Ice": {
     "source": "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Ice.tar.xz",
     "sha256": "a68cae60c4dc706350e194ebc91c5fe48bc7bc9d59e119555834a2a7ee5078ef"

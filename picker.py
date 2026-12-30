@@ -589,6 +589,33 @@ def apply_association(slug, preferences, *, saved_target=None):
     return True
 
 
+def match_family(pairs, size, themes, path, preferences):
+    """Give every Omarchy theme the cursor drawn in its colours, turn matching on and apply the current one.
+
+    Only cursors that are on the computer are assigned. Assignments of other themes are kept.
+    """
+    ready = {slug: name for slug, name in pairs.items() if lib.installed(name) or lib.pack_path(name).is_file()}
+    mappings = preferences["associations"]
+    if len(set(mappings) | {"theme:" + slug for slug in ready}) > 256:
+        raise ValueError("Association limit reached")
+    replaced = sum(1 for slug, name in ready.items()
+                   if mappings.get("theme:" + slug) not in (None, {"theme": name, "size": size}))
+    for slug, name in ready.items():
+        mappings["theme:" + slug] = {"theme": name, "size": size}
+    if ready:
+        preferences["autoSwitch"] = True
+        prefs.save(path, preferences)
+        retire_legacy_hook()
+    result = dict(themes=len(ready), replaced=replaced, missing=sorted(set(pairs) - set(ready)),
+                  unmatched=[slug for slug in themes if slug not in pairs], applied=False)
+    try:
+        result["applied"] = apply_association(current_theme(), preferences)
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+        print("Matched themes, desktop apply failed:", exc, file=sys.stderr)
+        result["applyFailed"] = True
+    return result
+
+
 def run(op, *args):
     if op == "trial-start":
         return start_trial(args[0], int(args[1]))
@@ -694,8 +721,20 @@ def run(op, *args):
         return {}
 
     failed, imported, skipped = [], [], []
-    if op in ("download", "download-all"):
-        wanted = list(lib.CATALOG) if op == "download-all" else [args[0]]
+    matched = None
+    if op == "match-family":
+        if len(args) != 3 or args[0] not in lib.MATCH_FAMILIES or args[2] not in ("left", "right"):
+            raise ValueError("Unknown family")
+        family, size, left = args[0], int(args[1]), args[2] == "left"
+        if not guard.valid_cursor(["Adwaita", size]):
+            raise ValueError("Unsupported size")
+        themes = theme_context()["themes"]
+        pairs = {slug: name for slug in themes if (name := lib.family_cursor(family, slug, left))}
+        if not pairs:
+            raise ValueError("No theme to match")
+    if op in ("download", "download-all", "match-family"):
+        wanted = (list(lib.CATALOG) if op == "download-all" else [args[0]] if op == "download"
+                  else [name for name in pairs.values() if not lib.installed(name)])
         pending = {}
         for name in wanted:
             if not lib.pack_path(name).is_file():
@@ -712,6 +751,10 @@ def run(op, *args):
                 print(source, type(exc).__name__, file=sys.stderr)
                 failed.append(source)
             report_progress("done", index + 1, total, label)
+        if op == "match-family":
+            # Cancel stops the downloads. Saving then finishes without interruption.
+            signal.signal(signal.SIGTERM, signal.SIG_IGN)
+            matched = match_family(pairs, size, themes, path, preferences)
     elif op == "import":
         imported, skipped = lib.import_archive(args[0])
     elif op == "import-url":
@@ -739,7 +782,7 @@ def run(op, *args):
     return dict(rows=listing(name), size=size, canRestore=SNAPSHOT.is_file(),
                 preferences=preferences, trial=trial_view(active_trial), desktopTheme=theme_context(),
                 complete=all(lib.pack_path(n).is_file() for n in lib.CATALOG), failed=failed,
-                imported=imported, skipped=skipped)
+                imported=imported, skipped=skipped, **({"matched": matched} if matched else {}))
 
 
 if __name__ == "__main__":

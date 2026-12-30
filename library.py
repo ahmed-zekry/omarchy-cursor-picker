@@ -32,9 +32,25 @@ for line in (ROOT / "themes.tsv").read_text().splitlines():
     if folders:
         FOLDERS[name] = folders[0].split("|")
 SOURCES = json.loads((ROOT / "sources.json").read_text())
+# Families with one colourway for each Omarchy theme, named after the theme's folder: family label to name prefix.
+MATCH_FAMILIES = {"Tint": "Tint", "Tint Arc": "Tint-Arc", "Tint Tail": "Tint-Tail"}
+
+
+def family_cursor(family, slug, left=False):
+    """The curated cursor of a family that is drawn in the colours of one Omarchy theme, or None."""
+    prefix = MATCH_FAMILIES.get(family)
+    wanted = f"{prefix}-{slug}{'-left' if left else ''}".casefold()
+    for name in CATALOG if prefix else ():
+        if name.casefold() == wanted:
+            # A theme folder called "arc-nord" must not reach another family, nor "nord-left" the other hand.
+            details = theme_metadata(name)
+            return name if details["family"] == family and details["leftHanded"] == left else None
+    return None
 NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.+-]{0,95}")
 SIZES = (16, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72, 96)
 SHAPES = ("left_ptr", "hand2", "xterm", "sb_h_double_arrow")
+# Themes found on the computer that are listed after the curated collection.
+LOCAL_THEMES = 256
 
 
 def read_progress(stream, callback):
@@ -212,10 +228,14 @@ def prepare(source, raw):
                 prefixes = ["usr/share/icons/" + name]
             folder = Path(tmp) / name
             unpack(archive, prefixes, folder)
+            vector = keep_hyprcursors(archive, prefixes[-1], folder)
             output = folder / "ready.tar.gz"
             with tarfile.open(output, "w:gz", compresslevel=3) as pack:
                 pack.add(folder / "cursors", "cursors")
                 pack.add(folder / "index.theme", "index.theme")
+                if vector:
+                    pack.add(folder / "hyprcursors", "hyprcursors")
+                    pack.add(folder / "manifest.hl", "manifest.hl")
             output.replace(pack_path(name))
 
 
@@ -231,6 +251,7 @@ def install(name):
         folder = Path(tmp) / name
         with tarfile.open(pack, "r:gz") as archive:
             unpack(archive, [""], folder)
+            keep_hyprcursors(archive, "", folder)
         folder.rename(target)
 
 
@@ -368,6 +389,16 @@ def unpack_hyprcursors(archive, prefix, target):
         raise ValueError("Missing shapes")
     (target / "manifest.hl").write_text(f"name = {target.name}\ncursors_directory = hyprcursors\n")
     return True
+
+
+def keep_hyprcursors(archive, prefix, target):
+    """Keep a theme's vector shapes beside its Xcursor files. A theme without usable ones stays Xcursor only."""
+    try:
+        return unpack_hyprcursors(archive, prefix, target)
+    except ARCHIVE_ERRORS:
+        shutil.rmtree(target / "hyprcursors", ignore_errors=True)
+        (target / "manifest.hl").unlink(missing_ok=True)
+        return False
 
 
 def import_index(name, inherits=""):
@@ -677,7 +708,7 @@ FAMILY_PREFIXES = (
     ("banana", "Banana"),
     ("hackneyed", "Hackneyed"),
     ("lhackneyed", "Hackneyed"),
-    # Imported Tint themes: one group for each of its three families.
+    # Tint: one group for each of its three families. Also groups builds in the user's own colours.
     ("tint-arc-", "Tint Arc"),
     ("tint-tail-", "Tint Tail"),
     ("tint-", "Tint"),
@@ -715,10 +746,11 @@ def theme_metadata(name):
 
 def listing(current):
     names = list(CATALOG)
+    limit = len(names) + LOCAL_THEMES
     for base in ICONS:
         if base.is_dir():
             for d in sorted(base.iterdir()):
-                if len(names) >= 256:
+                if len(names) >= limit:
                     break
                 if NAME.fullmatch(d.name) and d.name not in names and installed(d.name):
                     names.append(d.name)

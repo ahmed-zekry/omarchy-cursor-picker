@@ -4,6 +4,7 @@ Cursor Studio is an independent project for Omarchy. The MIT license in this rep
 
 | Themes | Source | Download |
 | --- | --- | --- |
+| Tint, Tint Arc and Tint Tail in 24 colorways (including left-handed variants) | [Ahmed Zekry](https://github.com/ahmed-zekry/tint-cursors) | GitHub release v1.1.0 |
 | Bibata Modern and Original in Ice, Classic, Amber (including left-handed variants) | [ful1e5](https://github.com/ful1e5/Bibata_Cursor) | GitHub release v2.0.7 |
 | Phinger Dark, Light (including left-handed variants) | [phisch](https://github.com/phisch/phinger-cursors) | GitHub release v2.2 |
 | Catppuccin Mocha in 16 accents | [Catppuccin](https://github.com/catppuccin/cursors) | GitHub release v2.0.0 |
@@ -32,12 +33,13 @@ For OpenDesktop and Pling the plugin resolves temporary HTTPS links through the 
 
 ## Bundled preview images
 
-The `previews/` directory contains 488 static PNG renderings of the first frame nearest 64 pixels from the 122 curated Xcursor variants. They show the arrow, hand, text and horizontal resize shapes. They retain their respective original artwork licenses. These are display assets, with no installable Xcursor or Hyprcursor files included. The plugin code remains MIT-licensed.
+The `previews/` directory contains 1064 static PNG renderings of the first frame nearest 64 pixels from the 266 curated Xcursor variants. They show the arrow, hand, text and horizontal resize shapes. They retain their respective original artwork licenses. These are display assets, with no installable Xcursor or Hyprcursor files included. The plugin code remains MIT-licensed.
 
 The verified archive sources and SHA-256 hashes in [sources.json](sources.json) identify the releases used. The [preview generator](tools/generate_previews.py) reproduces the PNG files from prepared offline packs of those releases. Each row below links the editable source revision that the release was built from. Where a project ships only a build, the row names the matching source commit.
 
 | Preview family | Artwork attribution and corresponding upstream source | Terms |
 | --- | --- | --- |
+| Tint, Tint Arc and Tint Tail, including left-handed | [Ahmed Zekry, Tint v1.1.0 source](https://github.com/ahmed-zekry/tint-cursors/tree/v1.1.0/tint) | [MIT](docs/artwork-licenses/tint-LICENSE.txt) |
 | Bibata Modern and Original, including left-handed | [ful1e5, Bibata Cursor v2.0.7 source](https://github.com/ful1e5/Bibata_Cursor/tree/v2.0.7/svg), with upstream credit to the Wedge loading animation, Adwaita, DMZ and Yaru | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt), [upstream credits](docs/artwork-licenses/bibata-CREDITS.txt) |
 | Phinger, including left-handed | [Philipp Schaffrath (phisch), Phinger Cursors v2.2 source](https://github.com/phisch/phinger-cursors/tree/v2.2), designed from scratch with inspiration from Capitaine | [CC BY-SA 4.0](docs/artwork-licenses/CC-BY-SA-4.0.txt) |
 | Catppuccin Mocha | [Catppuccin, Cursors v2.0.0 source](https://github.com/catppuccin/cursors/tree/v2.0.0/src), a modification of Volantes | [GPL-2.0](docs/artwork-licenses/GPL-2.0.txt), [authors](docs/artwork-licenses/catppuccin-AUTHORS.txt) |

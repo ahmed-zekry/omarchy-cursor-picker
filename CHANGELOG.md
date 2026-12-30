@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add Tint to the curated collection and list it first. Its three families, Tint, Tint Arc and Tint Tail, come in 24 colorways, one for each theme that ships with Omarchy, with left-handed variants: 144 choices, downloaded one theme at a time from the Tint 1.1.0 release. The collection now has 266 choices.
+- Match every Omarchy theme with its Tint colorway in one step. **Match all with Tint…** on the Theme assignments page, or **Match all themes…** inside a Tint family, shows what will be downloaded and replaced, then assigns each theme its cursor, turns on automatic switching and applies the current one. Themes without a Tint colorway keep their assignment.
+- Install the vector Hyprcursor shapes of a curated theme beside its Xcursor files when the theme provides them.
+- List up to 256 local themes after the collection. The limit previously counted the curated themes too.
 - Group imported Tint cursor themes into their three families: Tint, Tint Arc and Tint Tail.
 - Import cursor themes from a local tar or zip archive. The new Import page (Ctrl+I) lists the archives in the Downloads folder that contain a cursor theme and accepts the path of any other archive. Imports use the same restricted unpacking as curated downloads and never replace an installed or curated theme.
 - Remove an imported theme from its size page with the trash button or the Delete key. Curated themes, themes installed by hand and any cursor in use cannot be removed. Removing a theme also clears its favorite, saved size and theme assignments.

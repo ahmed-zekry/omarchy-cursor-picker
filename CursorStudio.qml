@@ -15,6 +15,7 @@ Item {
     property int remainingMs: 0
     property string expiryToken: ""
     property bool closeAfterOperation: false
+    readonly property bool fetching: operation.startsWith("download") || operation === "import-url" || operation === "match-family"
     readonly property bool preferenceOperation: operation === "layout" || operation === "favorite" || operation.startsWith("association-") || operation === "auto-switch"
     readonly property string backend: decodeURIComponent(String(Qt.resolvedUrl("picker.py")).replace(/^file:\/\//, ""))
 
@@ -33,7 +34,7 @@ Item {
     function dismiss() {
         if (worker.running && (operation === "apply" || operation === "restore" || operation === "import" || operation === "remove" || operation.startsWith("trial-") || preferenceOperation)) return
         if (card.trial) { card.revertTrial(); return }
-        if (worker.running && (operation.startsWith("download") || operation === "import-url")) worker.running = false
+        if (worker.running && fetching) worker.running = false
         hideNow()
     }
 
@@ -145,7 +146,7 @@ Item {
             height: Math.min(implicitHeight, panel.height - Commons.Style.space(24))
             busy: worker.running && !root.preferenceOperation
             preferenceBusy: worker.running && root.preferenceOperation
-            downloading: root.operation.startsWith("download") || root.operation === "import-url"
+            downloading: root.fetching
             importing: root.operation === "import"
             onExecute: args => root.run(args)
             onDismiss: root.dismiss()
