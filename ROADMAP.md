@@ -31,17 +31,78 @@ Developed on `feature/1.4`.
 
 ### Open issues to fix before 1.4 is released
 
-Found on 2026-12-29 while testing a cursor theme in real applications. Neither is fixed yet.
+Found on 2026-12-29 and 2026-12-30 while testing a cursor theme in real applications. None is fixed yet.
 
 1. **Importing drops a theme's fallback.** `import_index()` in `library.py` rewrites the theme's `index.theme` without its
    `Inherits=` line. A cursor name the theme lacks then has no theme to fall back to. Keep the original `Inherits=` value
    when it names a theme, and keep recognising such a folder as imported.
-2. **Newly started applications are handed a stale theme name.** After a theme is applied, applications that Hyprland
-   starts still receive the `XCURSOR_THEME` and `HYPRCURSOR_THEME` of an earlier theme, while `XCURSOR_SIZE` is current.
-   Seen in Folio, Steam and the shell process. It is harmless only while the stale name is not an installed theme, because
-   the application then falls back to `~/.local/share/icons/default`, which the plugin points at the current theme. The
-   cause is not confirmed: Hyprland appears to refresh the size but not the theme name on `hyprctl setcursor`. Confirm it,
-   then set both variables in Hyprland when a theme is applied.
+2. **X11 applications show a stale cursor.** Measured in Steam, which runs under XWayland, with the desktop cursor set
+   to another theme at 32 px. Two independent faults, both outside the theme:
+
+   - **XWayland's default cursor is never refreshed.** It still held the arrow of the theme that was active at login
+     (cursor serial 2 of the session, 36 px). X shows it wherever a window has not set a cursor of its own, such as
+     Steam's menu bar when entered from outside. `hyprctl setcursor` does not replace it.
+   - **Applications are started with stale `XCURSOR_THEME` and `XCURSOR_SIZE`.** `hyprctl setcursor` updates neither
+     variable in Hyprland. Omarchy's default config sets `XCURSOR_SIZE=24` at login, whatever size is chosen. Steam
+     therefore loaded 24 px cursors. A stale theme name is harmless only while that theme is not installed, because
+     the lookup then falls back to `~/.local/share/icons/default`, which the plugin already points at the current
+     theme.
+
+   Applications started from the Omarchy launcher do not take these variables from Hyprland. The launcher runs inside
+   the shell process and each application inherits the shell's copy, made when the shell started. Neither the shell
+   nor the supervisor that restarts it can be updated while running.
+
+   **Confirmed by measurement**, reading the cursor images from the X server while moving through Steam:
+
+   | Step | Menu bar on entry | Content area |
+   | --- | --- | --- |
+   | Before | stale theme, 36 px | current theme, 24 px |
+   | After `xsetroot -xcf <theme>/cursors/left_ptr <size>` | current theme, 32 px | current theme, 24 px |
+   | Also `hl.env("XCURSOR_THEME", …)` and `hl.env("XCURSOR_SIZE", …)` through `hyprctl eval`, Steam started from the launcher | current theme, 32 px | current theme, 24 px; Steam still received the stale variables |
+   | The same, Steam started by Hyprland | current theme, 32 px | current theme, 32 px; all 44 readings |
+
+   **Proposed solution.** Every step takes the theme name and size as arguments and names no particular theme.
+
+   When a cursor is applied:
+
+   1. Run `xsetroot -xcf` with the theme's `left_ptr` file and the size. Skip it when `xsetroot` or the file is
+      missing. Confirmed.
+   2. Set `XCURSOR_THEME`, `XCURSOR_SIZE`, `HYPRCURSOR_THEME` and `HYPRCURSOR_SIZE` in Hyprland with `hl.env` through
+      `hyprctl eval`. This covers applications that Hyprland starts, such as those on key bindings. Confirmed for the
+      two `XCURSOR` variables.
+   3. Write the same four variables to a small file in the plugin's data folder.
+
+   At login, in the block the plugin already manages in `hypr/autostart.lua`:
+
+   4. Add the four `hl.env` lines and the `xsetroot` call, so that Hyprland, the shell and the launcher all start with
+      the chosen values. User config loads after Omarchy's defaults, so it overrides the default size. Not yet tested
+      at a real login.
+
+   For applications started from the launcher, without logging out:
+
+   5. Offer one opt-in line in `~/.bash_profile` that sources the file from step 3. The launcher starts every
+      application through a login shell (`bash -lc`), so the line takes effect on the next launch. Confirmed in a
+      throwaway home with the launcher's exact command; it adds no measurable start-up time. It edits a file the user
+      owns, so it needs consent, must be removed on reset and uninstall, and must leave the file untouched when
+      declined. Without it, launcher-started X11 applications are correct from the next login until the cursor is
+      changed again.
+
+   Limits that remain: an X11 application that is already running keeps the size it read at launch, and step 5
+   depends on Omarchy's launcher keeping its login shell.
+
+   **Alternatives examined and not chosen:**
+
+   - *X resources (`Xcursor.theme`, `Xcursor.size`) or XSETTINGS.* libXcursor and Steam follow the variables when they
+     are set, so these cannot override a stale value. `xrdb` and `xsettingsd` are also not part of Omarchy.
+   - *The systemd user environment.* uwsm starts applications as scopes, which inherit the caller's environment, not
+     the manager's.
+   - *`~/.config/uwsm/env.d/`.* Supported, but read only at login, and Omarchy's `hl.env` for the size overrides it.
+   - *Restarting the shell on every change.* It closes the plugin's own overlay and the bar, and whether the new
+     shell receives fresh values was not tested.
+   - *A wrapper earlier in `PATH` for `uwsm-app`.* It would intercept every launch on the system.
+
+   Worth reporting to Omarchy separately: the launcher hands applications cursor variables that the desktop no longer
+   uses.
 
 ## Later: 1.5 customization
 
