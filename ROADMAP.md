@@ -10,27 +10,18 @@ This is the plan for Cursor Studio. Released work is listed in the [changelog](C
 | 1.1 | Browsing | Grid and list views, families, previews before download, favorites, recent selections, remembered sizes, left-handed filter. Shipped as part of 1.2.0 |
 | 1.2 | Trials and matching | Ten-second desktop trials with automatic rollback, cursor and size assignments per Omarchy theme, light and dark defaults |
 | 1.3 | Expanded gallery | 122 choices from 22 cursor projects, every published accent, 24 left-handed variants, zip releases |
+| 1.4 | Theme management | Tint first in the collection and a one-step match of every Omarchy theme with its Tint colorway, import from an archive or an `https://` link, removal of imported themes, settings export and import, Hyprcursor support, X11 applications follow the applied cursor |
 
-## Now: stabilize 1.3
+## Now: stabilize 1.4
 
-Fixes ship as 1.3.x from `main`.
+Fixes ship as 1.4.x from `main`.
 
 - Watch for download sources that move or change. A changed archive fails its checksum and is rejected.
 - Decide whether downloaded packs of retired themes (Breeze, Material, Quintom, Sunity) stay listed as Offline. Today only installed copies stay listed.
+- A new Tint release needs its 144 sources and checksums in `sources.json` and its previews regenerated.
+- A top-bar shortcut that opens the overlay was left out of 1.4: Omarchy places a plugin’s bar widget automatically on enable, so it could not be optional. A prototype is on `feature/1.4-bar-shortcut`.
 
-## Next: 1.4 theme management
-
-Developed on `feature/1.4`.
-
-1. Import a cursor theme from a local archive, with the same validation as curated downloads. Done on `feature/1.4`.
-2. Import from a URL. Done on `feature/1.4`.
-3. Remove themes that the user imported. Curated themes are not removable. Done on `feature/1.4`.
-4. Export and import preferences, including favorites, sizes and theme assignments. Done on `feature/1.4`.
-5. Hyprcursor support for imported and installed themes. Done on `feature/1.4`. Curated downloads keep a theme’s Hyprcursor shapes when it has them, which today means Tint.
-6. Top-bar shortcut that opens the overlay. Left out of 1.4: Omarchy places a plugin’s bar widget automatically on enable, so it could not be optional. A prototype is on `feature/1.4-bar-shortcut`.
-7. Tint in the curated collection, listed first, and a one-step match of every Omarchy theme with its Tint colorway. Done on `feature/1.4`. A new Tint release needs its 144 sources and checksums in `sources.json` and its previews regenerated.
-
-### Open issues to fix before 1.4 is released
+### Known limit: X11 applications and the cursor
 
 Found on 2026-12-29 and 2026-12-30 while testing a cursor theme in real applications. Issue 1 is fixed. Of issue 2,
 steps 1, 2 and 4 are done. Steps 3 and 5 were dropped on 2026-12-30: the plugin will not edit `~/.bash_profile`. What

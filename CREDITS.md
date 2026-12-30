@@ -65,21 +65,19 @@ The verified archive sources and SHA-256 hashes in [sources.json](sources.json) 
 
 ## Screenshot artwork
 
-The main [theme selection screenshot](preview.png) shows the Cursor Studio 1.3 grid with the first nine families and the top edge of the next row. Cursor thumbnails are rendered from the original Xcursor files and scaled for presentation. Each depicted cursor retains its original license, listed below. The plugin code remains MIT-licensed.
+The main [theme selection screenshot](preview.png) shows the Cursor Studio 1.4 grid with the first nine families and the top edge of the next row. Cursor thumbnails are rendered from the original Xcursor files and scaled for presentation. Each depicted cursor retains its original license, listed below. The plugin code remains MIT-licensed.
 
 | Artwork visible | Attribution and source | License |
 | --- | --- | --- |
+| Tint, Tint Arc, Tint Tail | [Ahmed Zekry, Tint v1.1.0 source](https://github.com/ahmed-zekry/tint-cursors/tree/v1.1.0/tint) | [MIT](docs/artwork-licenses/tint-LICENSE.txt) |
 | Bibata Modern, Bibata Original | [ful1e5, Bibata Cursor v2.0.7 source](https://github.com/ful1e5/Bibata_Cursor/tree/v2.0.7/svg), with upstream credit to the Wedge loading animation, Adwaita, DMZ and Yaru | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt), [upstream credits](docs/artwork-licenses/bibata-CREDITS.txt) |
 | Phinger | [Philipp Schaffrath (phisch), Phinger Cursors v2.2 source](https://github.com/phisch/phinger-cursors/tree/v2.2), designed from scratch with inspiration from Capitaine | [CC BY-SA 4.0](docs/artwork-licenses/CC-BY-SA-4.0.txt) |
 | Catppuccin Mocha | [Catppuccin, Cursors v2.0.0 source](https://github.com/catppuccin/cursors/tree/v2.0.0/src), a modification of Volantes | [GPL-2.0](docs/artwork-licenses/GPL-2.0.txt), [authors](docs/artwork-licenses/catppuccin-AUTHORS.txt) |
 | Capitaine | [Keefer Rourke and contributors, Capitaine Cursors r4 source](https://github.com/keeferrourke/capitaine-cursors/tree/d15adfb8e1c095cc08ec96f4ffdc3e37f2875e94/src), commit `d15adfb` as built by Arch package 4-3, based on KDE Breeze | [LGPL-3.0 or later](docs/artwork-licenses/LGPL-3.0.txt), [upstream notice](docs/artwork-licenses/Capitaine-COPYING.txt) |
 | Apple Cursor | [ful1e5, Apple Cursor v2.0.1 source](https://github.com/ful1e5/apple_cursor/tree/v2.0.1/svg), with upstream credit to Adwaita, DMZ and Yaru | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt), [upstream credits](docs/artwork-licenses/apple-cursor-CREDITS.txt) |
-| Rosé Pine | [Rosé Pine, Cursor v1.1.0 source](https://github.com/rose-pine/cursor/tree/v1.1.0/svg), based on BreezeX | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
-| Nordzy | [gboehm, Nordzy Cursors v2.5.0](https://gitlab.com/gboehm/Nordzy-cursors/-/tree/v2.5.0), based on Vimix and cz-Viator | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
-| BreezeX | [ful1e5, BreezeX Cursor v2.0.1 source](https://github.com/ful1e5/BreezeX_Cursor/tree/v2.0.1/svg), inspired by KDE Breeze | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
-| GoogleDot, partly visible | [ful1e5, Google Cursor v2.0.0 source](https://github.com/ful1e5/Google_Cursor/tree/v2.0.0/svg) | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
-| Vimix, partly visible | [Vince Liuice, Vimix Cursors 2020-02-24 source](https://github.com/vinceliuice/Vimix-cursors/tree/dcb3082f382a9adf68efbd6a59c3f985eec73012/src), commit `dcb3082` as built by Arch package 2020_02_24-6, based on Capitaine | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
-| WhiteSur, partly visible | [Vince Liuice, WhiteSur Cursors source](https://github.com/vinceliuice/WhiteSur-cursors/tree/e190baf618ed95ee217d2fd45589bd309b37672b/src), commit `e190baf`, based on Capitaine | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
+| Rosé Pine, partly visible | [Rosé Pine, Cursor v1.1.0 source](https://github.com/rose-pine/cursor/tree/v1.1.0/svg), based on BreezeX | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
+| Nordzy, partly visible | [gboehm, Nordzy Cursors v2.5.0](https://gitlab.com/gboehm/Nordzy-cursors/-/tree/v2.5.0), based on Vimix and cz-Viator | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
+| BreezeX, partly visible | [ful1e5, BreezeX Cursor v2.0.1 source](https://github.com/ful1e5/BreezeX_Cursor/tree/v2.0.1/svg), inspired by KDE Breeze | [GPL-3.0](docs/artwork-licenses/GPL-3.0.txt) |
 
 The [size selection screenshot](docs/size-preview.png) shows Hackneyed 0.9.3 in the Omarchy interface. The following license accompanies the Hackneyed cursor artwork.
 

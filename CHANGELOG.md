@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0
 
 - Add Tint to the curated collection and list it first. Its three families, Tint, Tint Arc and Tint Tail, come in 24 colorways, one for each theme that ships with Omarchy, with left-handed variants: 144 choices, downloaded one theme at a time from the Tint 1.1.0 release. The collection now has 266 choices.
 - Match every Omarchy theme with its Tint colorway in one step. **Match all with Tint…** on the Theme assignments page, or **Match all themes…** inside a Tint family, shows what will be downloaded and replaced, then assigns each theme its cursor, turns on automatic switching and applies the current one. Themes without a Tint colorway keep their assignment.
