@@ -16,7 +16,7 @@ import library as lib
 import preferences as prefs
 import trial_guard as guard
 import association as assoc
-from desktop import command, current, activate
+from desktop import command, current, activate, session_environment
 
 PLUGIN = "io.github.ahmed-zekry.cursor-picker"
 CONFIG = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
@@ -134,10 +134,39 @@ def cursor_from_block(content):
     return None
 
 
+def legacy_login_script(name, size):
+    return f"#!/bin/sh\nexec hyprctl setcursor {name} {size}\n"
+
+
 def login_script(name, size):
+    """Apply the cursor at login, then refresh what `hyprctl setcursor` leaves stale for X11 applications."""
     if not guard.valid_cursor([name, size]):
         raise ValueError("Unsupported login cursor")
-    return f"#!/bin/sh\nexec hyprctl setcursor {name} {size}\n"
+    return f"""#!/bin/sh
+# Written by Cursor Studio. Do not edit: it is replaced when the cursor changes.
+hyprctl setcursor {name} {size}
+status=$?
+hyprctl eval '{session_environment(name, size)}' >/dev/null 2>&1
+if [ -n "$DISPLAY" ] && command -v xsetroot >/dev/null 2>&1; then
+  for icons in "${{XDG_DATA_HOME:-$HOME/.local/share}}/icons" "$HOME/.icons" /usr/local/share/icons /usr/share/icons; do
+    if [ -f "$icons/{name}/cursors/left_ptr" ]; then
+      timeout 5 xsetroot -xcf "$icons/{name}/cursors/left_ptr" {size} >/dev/null 2>&1
+      break
+    fi
+  done
+fi
+exit $status
+"""
+
+
+def login_cursor(script):
+    """The cursor a login script of ours applies, or None when the text is not exactly one we write."""
+    match = re.search(r"^(?:exec )?hyprctl setcursor ([A-Za-z0-9_][A-Za-z0-9_.+-]{0,95}) ([0-9]{1,3})$",
+                      script if isinstance(script, str) else "", re.MULTILINE)
+    pair = [match[1], int(match[2])] if match else None
+    if pair and guard.valid_cursor(pair) and script in (login_script(*pair), legacy_login_script(*pair)):
+        return pair
+    return None
 
 
 def default_theme(name):
@@ -214,10 +243,9 @@ def change(name=None, size=None, baseline=None):
     old_login = read_optional(login_path)
     previous_login = None
     if old_login is not None:
-        match = re.fullmatch(r"#!/bin/sh\nexec hyprctl setcursor ([A-Za-z0-9_][A-Za-z0-9_.+-]{0,95}) ([0-9]{1,3})\n", old_login)
-        if not match or not guard.valid_cursor([match[1], int(match[2])]):
+        previous_login = login_cursor(old_login)
+        if not previous_login:
             raise ValueError("Unrecognized private login cursor settings")
-        previous_login = [match[1], int(match[2])]
     restore = name is None
     first = not SNAPSHOT.exists()
     if restore:
@@ -301,7 +329,10 @@ def cursor_in_use(name):
             names.add((snapshot.get("loginCursor") or [None])[0])
         script = read_optional(SNAPSHOT.with_name("login-cursor.sh"))
         if script:
-            names.add((re.match(r"#!/bin/sh\nexec hyprctl setcursor (\S+) ", script) or [None, None])[1])
+            pair = login_cursor(script)
+            if not pair:
+                return True
+            names.add(pair[0])
     except (OSError, ValueError, AttributeError, TypeError):
         return True
     return name in names

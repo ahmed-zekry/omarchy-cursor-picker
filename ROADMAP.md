@@ -31,9 +31,12 @@ Developed on `feature/1.4`.
 
 ### Open issues to fix before 1.4 is released
 
-Found on 2026-12-29 and 2026-12-30 while testing a cursor theme in real applications. None is fixed yet.
+Found on 2026-12-29 and 2026-12-30 while testing a cursor theme in real applications. Issue 1 is fixed. Of issue 2,
+steps 1, 2 and 4 are done. Steps 3 and 5 were dropped on 2026-12-30: the plugin will not edit `~/.bash_profile`. What
+remains is accepted as a known limit: an X11 application started from the launcher shows the chosen theme at the
+size the shell read when it started.
 
-1. **Importing drops a theme's fallback.** `import_index()` in `library.py` rewrites the theme's `index.theme` without its
+1. **Fixed: importing drops a theme's fallback.** `import_index()` in `library.py` rewrites the theme's `index.theme` without its
    `Inherits=` line. A cursor name the theme lacks then has no theme to fall back to. Keep the original `Inherits=` value
    when it names a theme, and keep recognising such a folder as imported.
 2. **X11 applications show a stale cursor.** Measured in Steam, which runs under XWayland, with the desktop cursor set
@@ -65,18 +68,20 @@ Found on 2026-12-29 and 2026-12-30 while testing a cursor theme in real applicat
 
    When a cursor is applied:
 
-   1. Run `xsetroot -xcf` with the theme's `left_ptr` file and the size. Skip it when `xsetroot` or the file is
+   1. Done. Run `xsetroot -xcf` with the theme's `left_ptr` file and the size. Skip it when `xsetroot` or the file is
       missing. Confirmed.
-   2. Set `XCURSOR_THEME`, `XCURSOR_SIZE`, `HYPRCURSOR_THEME` and `HYPRCURSOR_SIZE` in Hyprland with `hl.env` through
+   2. Done. Set `XCURSOR_THEME`, `XCURSOR_SIZE`, `HYPRCURSOR_THEME` and `HYPRCURSOR_SIZE` in Hyprland with `hl.env` through
       `hyprctl eval`. This covers applications that Hyprland starts, such as those on key bindings. Confirmed for the
       two `XCURSOR` variables.
    3. Write the same four variables to a small file in the plugin's data folder.
 
-   At login, in the block the plugin already manages in `hypr/autostart.lua`:
+   At login:
 
-   4. Add the four `hl.env` lines and the `xsetroot` call, so that Hyprland, the shell and the launcher all start with
-      the chosen values. User config loads after Omarchy's defaults, so it overrides the default size. Not yet tested
-      at a real login.
+   4. Done in the plugin's own login script, which Omarchy runs from `hooks/post-boot.d`: it sets the four variables
+      with `hl.env` and runs `xsetroot` after applying the cursor. The plugin no longer edits `hypr/autostart.lua`, so
+      the earlier idea of a managed block there does not apply. The hook runs after the shell has started, so the
+      launcher still hands out the values the shell read at start. Only step 5 fixes that. Not yet tested at a real
+      login.
 
    For applications started from the launcher, without logging out:
 

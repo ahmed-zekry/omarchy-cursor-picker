@@ -10,6 +10,8 @@
 - Export settings to a file in the Downloads folder and import them on another computer. Automatic switching is never taken from a file.
 - Support Hyprcursor themes. Imports keep Hyprcursor shapes alongside Xcursor files, and themes with Hyprcursor shapes only are listed, previewed and applied.
 - Refuse redirects to protocols other than HTTPS for every download.
+- Keep an imported theme's fallback. The `Inherits` line of the theme's own `index.theme` is carried over, so a cursor the theme lacks is taken from the theme it names. Themes imported before this change keep working and stay removable.
+- Refresh X11 applications when the cursor changes. Apply, Restore, trials and theme matching now replace XWayland's default cursor, which previously kept the arrow of the theme that was active at login, and update the cursor variables Hyprland hands to the applications it starts. The login script does the same. Both steps are skipped when `xsetroot` is missing or Hyprland does not use the Lua configuration.
 
 ## 1.3.2
 

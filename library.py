@@ -370,8 +370,32 @@ def unpack_hyprcursors(archive, prefix, target):
     return True
 
 
-def import_index(name):
-    return f"[Icon Theme]\nName={name}\nComment=Imported by Cursor Studio\nExample=left_ptr\n"
+def import_index(name, inherits=""):
+    fallback = f"Inherits={inherits}\n" if inherits else ""
+    return f"[Icon Theme]\nName={name}\nComment=Imported by Cursor Studio\nExample=left_ptr\n{fallback}"
+
+
+def fallback_themes(text, name):
+    """The themes an index.theme inherits from, as one clean value. Never the theme itself or "default"."""
+    line = re.search(r"^[ \t]*Inherits[ \t]*=[ \t]*([^\r\n]*)", text, re.MULTILINE)
+    wanted = []
+    for item in re.split(r"[,;]", line[1] if line else ""):
+        item = item.strip()
+        if NAME.fullmatch(item) and item != name and item.casefold() not in RESERVED and item not in wanted:
+            wanted.append(item)
+    return ",".join(wanted[:4])
+
+
+def archive_fallback(archive, prefix, name):
+    """Read the Inherits line of a theme's own index.theme inside an archive."""
+    wanted = Path(prefix) / "index.theme"
+    try:
+        for member in archive:
+            if Path(member.name) == wanted and member.isfile() and member.size <= 65536:
+                return fallback_themes(archive.extractfile(member).read().decode(errors="replace"), name)
+    except ARCHIVE_ERRORS:
+        pass
+    return ""
 
 
 def imported(name):
@@ -382,10 +406,13 @@ def imported(name):
     index = folder / "index.theme"
     try:
         entries = {entry.name for entry in folder.iterdir()} if folder.is_dir() and not folder.is_symlink() else set()
-        return ("index.theme" in entries and bool(entries & {"cursors", "hyprcursors"})
+        if not ("index.theme" in entries and bool(entries & {"cursors", "hyprcursors"})
                 and entries <= {"cursors", "index.theme", "hyprcursors", "manifest.hl"}
                 and not any((folder / entry).is_symlink() for entry in entries)
-                and index.stat().st_size < 1024 and index.read_text() == import_index(name))
+                and index.stat().st_size < 1024):
+            return False
+        text = index.read_text()
+        return text == import_index(name, fallback_themes(text, name))
     except (OSError, UnicodeDecodeError):
         return False
 
@@ -460,7 +487,7 @@ def import_bytes(raw, fallback):
                         shutil.rmtree(folder / part, ignore_errors=True)
                         (folder / "manifest.hl").unlink(missing_ok=True)
                 if kept:
-                    (folder / "index.theme").write_text(import_index(name))
+                    (folder / "index.theme").write_text(import_index(name, archive_fallback(archive, prefix, name)))
                     folder.rename(target / name)
                     imported.append(name)
                     continue

@@ -780,6 +780,85 @@ class PickerTests(unittest.TestCase):
                 picker.run("import-url", link)
             never.assert_not_called()
 
+    def test_import_keeps_the_fallback_theme(self):
+        index = b"[Icon Theme]\nName=Whatever\nComment=x\n  Inherits = Adwaita , default,Nimbus, ../up, hicolor ,Bibata-Modern-Ice\n"
+        library.import_archive(self.write_tar("pack.tar.gz", [
+            ("Nimbus/index.theme", index), ("Nimbus/cursors/left_ptr", frame()),
+            ("Plain/cursors/left_ptr", frame()),
+            ("Loop/index.theme", b"[Icon Theme]\nInherits=Loop,default\n"), ("Loop/cursors/left_ptr", frame()),
+        ]))
+        icons = library.ICONS[0]
+        self.assertEqual(icons.joinpath("Nimbus/index.theme").read_text(),
+                         "[Icon Theme]\nName=Nimbus\nComment=Imported by Cursor Studio\nExample=left_ptr\n"
+                         "Inherits=Adwaita,Bibata-Modern-Ice\n")
+        for name in ("Plain", "Loop"):
+            self.assertNotIn("Inherits", icons.joinpath(name, "index.theme").read_text())
+        rows = {row["key"]: row for row in picker.run("list")["rows"]}
+        for name in ("Nimbus", "Plain", "Loop"):
+            self.assertEqual((rows[name]["imported"], rows[name]["removable"]), (True, True), name)
+        icons.joinpath("Nimbus/index.theme").write_text(library.import_index("Nimbus", "Adwaita") + "Hidden=true\n")
+        self.assertFalse(library.imported("Nimbus"))
+        icons.joinpath("Plain/index.theme").write_text(library.import_index("Plain", "default"))
+        self.assertFalse(library.imported("Plain"))
+        picker.run("remove", "Loop")
+        self.assertFalse(icons.joinpath("Loop").exists())
+
+    def test_login_script_from_an_earlier_release_is_replaced(self):
+        login = picker.SNAPSHOT.with_name("login-cursor.sh")
+        picker.change("Hackneyed", 32)
+        login.write_text(picker.legacy_login_script("Hackneyed", 32))
+        self.assertEqual(picker.login_cursor(login.read_text()), ["Hackneyed", 32])
+        self.assertTrue(picker.cursor_in_use("Hackneyed"))
+        picker.change("Hackneyed", 40)
+        script = login.read_text()
+        self.assertEqual(script, picker.login_script("Hackneyed", 40))
+        self.assertIn("\nhyprctl setcursor Hackneyed 40\n", script)
+        self.assertIn('hl.env("XCURSOR_SIZE", "40")', script)
+        self.assertIn('xsetroot -xcf "$icons/Hackneyed/cursors/left_ptr" 40', script)
+        self.assertEqual(picker.login_cursor(script), ["Hackneyed", 40])
+        for edited in (script + "rm -rf ~\n", script.replace("Hackneyed 40", "Hackneyed 41", 1), "", None):
+            self.assertIsNone(picker.login_cursor(edited))
+        login.write_text(script + "# edited\n")
+        self.assertTrue(picker.cursor_in_use("Anything"))
+        with self.assertRaises(ValueError):
+            picker.change("Hackneyed", 24)
+        login.write_text(script)
+        picker.change()
+        self.assertFalse(login.exists())
+
+    def test_x11_applications_follow_the_applied_cursor(self):
+        import desktop
+        calls = []
+        with patch.object(desktop, "command", side_effect=lambda *args: calls.append(args) or "ok"), \
+                patch.object(desktop.subprocess, "run", side_effect=lambda args, **options: calls.append(tuple(args))), \
+                patch.object(desktop.shutil, "which", return_value="/usr/bin/xsetroot"), \
+                patch.dict("os.environ", DISPLAY=":0"):
+            desktop.activate("Hackneyed", 32)
+            pointer = str(library.ICONS[0] / "Hackneyed/cursors/left_ptr")
+            self.assertEqual(calls[0], ("hyprctl", "setcursor", "Hackneyed", "32"))
+            self.assertEqual(calls[3], ("hyprctl", "eval",
+                                        'hl.env("XCURSOR_THEME", "Hackneyed"); hl.env("XCURSOR_SIZE", "32"); '
+                                        'hl.env("HYPRCURSOR_THEME", "Hackneyed"); hl.env("HYPRCURSOR_SIZE", "32")'))
+            self.assertEqual(calls[4], ("xsetroot", "-xcf", pointer, "32"))
+            self.assertEqual(len(calls), 5)
+            del calls[:]
+            desktop.follow_x11("Missing", 32)
+            self.assertEqual([call[0] for call in calls], ["hyprctl"])
+            del calls[:]
+            for name, size in (("", 24), ("bad name", 24), ('x"; os.exit()', 24), ("Hackneyed", 0), ("Hackneyed", "32")):
+                desktop.follow_x11(name, size)
+            self.assertEqual(calls, [])
+            with patch.dict("os.environ", DISPLAY=""):
+                desktop.follow_x11("Hackneyed", 32)
+            self.assertEqual([call[0] for call in calls], ["hyprctl"])
+        with patch.object(desktop.subprocess, "run", side_effect=OSError), patch.dict("os.environ", DISPLAY=":0"), \
+                patch.object(desktop.shutil, "which", return_value="/usr/bin/xsetroot"):
+            desktop.follow_x11("Hackneyed", 32)
+        with patch.object(desktop, "command", return_value="no"), patch.object(desktop, "follow_x11") as follow:
+            with self.assertRaises(RuntimeError):
+                desktop.activate("Hackneyed", 32)
+            follow.assert_not_called()
+
     def test_only_imported_themes_can_be_removed(self):
         library.import_archive(self.write_tar("pack.tar.gz", [
             (name + "/cursors/left_ptr", frame()) for name in ("Nimbus", "Keeper", "Edited", "Linked")]))
