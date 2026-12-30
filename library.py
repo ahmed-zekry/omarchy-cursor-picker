@@ -164,10 +164,45 @@ class ZipMember:
         return bool(self.linkname)
 
 
+# zipfile reads a zip's whole directory when it opens one, so its size is checked first.
+ZIP_DIRECTORY = 4 * 1024 * 1024
+ARCHIVE_NAMES = 20_000
+SHAPE_DIRECTORY = 256 * 1024
+
+
+def zip_directory(handle, limit=None):
+    """Locate a zip's directory from its end record alone. Return where it starts and its length.
+
+    Only the last 64 KiB of the file are read. A directory above the limit is refused,
+    and so are zip64 and multi-part archives, whose real sizes live in another record.
+    """
+    size = handle.seek(0, os.SEEK_END)
+    handle.seek(max(0, size - 65557))
+    tail = handle.read(65557)
+    at = tail.rfind(b"PK\x05\x06")
+    if at < 0 or len(tail) - at < 22:
+        raise zipfile.BadZipFile("Missing end record")
+    end = size - len(tail) + at
+    disk, first, here, total, length, offset = struct.unpack_from("<4H2L", tail, at + 4)
+    handle.seek(max(0, end - 20))
+    if (handle.read(4) == b"PK\x06\x07" or disk or first or here != total or total == 0xFFFF
+            or 0xFFFFFFFF in (length, offset)):
+        raise ValueError("Unsupported zip")
+    if length > (ZIP_DIRECTORY if limit is None else limit) or length > end:
+        raise ValueError("Oversized archive")
+    return end - length, length
+
+
+def bounded_zip(handle, limit=None):
+    """Open a zip only after its end record shows a directory within the limit."""
+    zip_directory(handle, limit)
+    return zipfile.ZipFile(handle)
+
+
 class ZipRelease:
     """Read a zip release through the part of the tarfile interface that unpack uses."""
     def __init__(self, raw):
-        self.archive = zipfile.ZipFile(io.BytesIO(raw))
+        self.archive = bounded_zip(io.BytesIO(raw))
 
     def __enter__(self):
         return self
@@ -280,13 +315,28 @@ def holds_cursors(path, deadline):
     marks = ("cursors/left_ptr", "manifest.hl", "manifest.toml")
     try:
         if path.name.casefold().endswith(".zip"):
-            with zipfile.ZipFile(path) as archive:
-                return any(name.endswith(marks) for name in archive.namelist()[:20_000])
+            # Names are read straight from the directory, whose size is known before any of it is read.
+            with path.open("rb") as handle:
+                start, length = zip_directory(handle)
+                handle.seek(start)
+                data = handle.read(length)
+            wanted = tuple(mark.encode() for mark in marks)
+            position = 0
+            for count in range(ARCHIVE_NAMES):
+                if data[position:position + 4] != b"PK\x01\x02" or position + 46 > len(data):
+                    return False
+                name, extra, comment = struct.unpack_from("<3H", data, position + 28)
+                if data[position + 46:position + 46 + name].endswith(wanted):
+                    return True
+                if time.monotonic() > deadline:
+                    return None
+                position += 46 + name + extra + comment
+            return None
         with tarfile.open(path) as archive:
             for count, member in enumerate(archive):
                 if member.name.endswith(marks):
                     return True
-                if count >= 20_000 or time.monotonic() > deadline:
+                if count >= ARCHIVE_NAMES or time.monotonic() > deadline:
                     return None
         return False
     except ARCHIVE_ERRORS:
@@ -593,7 +643,7 @@ def clean_png(data):
 
 def hyprcursor_image(path):
     """Return one preview frame of a Hyprcursor shape as PNG bytes."""
-    with zipfile.ZipFile(path) as shape:
+    with path.open("rb") as handle, bounded_zip(handle, SHAPE_DIRECTORY) as shape:
         sizes = {info.filename: info.file_size for info in shape.infolist()[:256]}
         meta = next((name for name in ("meta.hl", "meta.toml") if sizes.get(name, 1 << 30) <= 65536), None)
         if not meta:
@@ -627,7 +677,7 @@ def hyprcursor_previews(name, directory):
             if not HLC.fullmatch(path.name) or path.is_symlink() or path.stat().st_size > 16_000_000:
                 continue
             try:
-                with zipfile.ZipFile(path) as shape:
+                with path.open("rb") as handle, bounded_zip(handle, SHAPE_DIRECTORY) as shape:
                     listed = set(shape.namelist()[:256])
                     meta = next((item for item in ("meta.hl", "meta.toml") if item in listed), None)
                     text = shape.read(meta).decode(errors="replace") if meta and shape.getinfo(meta).file_size <= 65536 else ""

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1
+
+- Check the size of a zip archive's file list before reading it. Opening the Import page previously read the whole list of every zip in the Downloads folder, however long, before the entry limit applied. A list above 4 MiB is now refused from the last 64 KiB of the file alone, and so are zip64 and multi-part archives. The same check runs before an archive is imported, before a curated zip is unpacked and before a Hyprcursor shape is previewed.
+- Apply the scan time limit to zip archives on the Import page. It previously applied to tar archives only.
+
 ## 1.4.0
 
 - Add Tint to the curated collection and list it first. Its three families, Tint, Tint Arc and Tint Tail, come in 24 colorways, one for each theme that ships with Omarchy, with left-handed variants: 144 choices, downloaded one theme at a time from the Tint 1.1.0 release. The collection now has 266 choices.

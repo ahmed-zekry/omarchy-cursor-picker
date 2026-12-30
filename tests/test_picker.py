@@ -7,6 +7,7 @@ import shutil
 import struct
 import tarfile
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 import zipfile
@@ -615,7 +616,8 @@ class PickerTests(unittest.TestCase):
                                                           size=(downloads / "new.zip").stat().st_size))
             # An archive that could not be scanned in time stays available.
             slow = library.import_candidates(budget=-1)
-            self.assertEqual([item["name"] for item in slow["archives"]], ["new.zip", "project.tar.gz", "Theme.TAR.GZ", "old.tar.gz", "hypr.zip"])
+            self.assertEqual([item["name"] for item in slow["archives"]],
+                             ["new.zip", "photos.zip", "project.tar.gz", "Theme.TAR.GZ", "old.tar.gz", "hypr.zip"])
             with patch.object(library, "IMPORT_LIMIT", 8):
                 self.assertEqual(library.import_candidates()["archives"], [])
             (self.home / "user-dirs.dirs").write_text('XDG_DOWNLOAD_DIR="$(rm -rf ~)"\n')
@@ -651,6 +653,53 @@ class PickerTests(unittest.TestCase):
         self.assertEqual((rows["Nimbus"]["status"], rows["Nimbus"]["curated"]), ("installed", False))
         self.assertTrue(rows["Nimbus"]["images"])
         self.assertEqual([item.name for item in library.ICONS[0].iterdir() if item.name.startswith("tmp")], [])
+
+    def test_zip_directory_is_bounded_before_it_is_parsed(self):
+        crowd = self.home / "crowd.zip"
+        with zipfile.ZipFile(crowd, "w") as archive:
+            for number in range(400):
+                archive.writestr(f"junk/{number:04}.txt", b"")
+            archive.writestr("Theme/cursors/left_ptr", frame())
+        with crowd.open("rb") as handle:
+            start, length = library.zip_directory(handle)
+            self.assertEqual(handle.seek(0, 2) - 22, start + length)
+        opened = []
+        real = zipfile.ZipFile
+
+        def spy(*args, **kwargs):
+            opened.append(args)
+            return real(*args, **kwargs)
+        with patch.object(library.zipfile, "ZipFile", spy):
+            # Listing candidates never hands an archive to zipfile.
+            self.assertIs(library.holds_cursors(crowd, time.monotonic() + 5), True)
+            self.assertIsNone(library.holds_cursors(crowd, time.monotonic() - 1))
+            with patch.object(library, "ARCHIVE_NAMES", 100):
+                self.assertIsNone(library.holds_cursors(crowd, time.monotonic() + 5))
+            with patch.object(library, "ZIP_DIRECTORY", 1024):
+                self.assertIs(library.holds_cursors(crowd, time.monotonic() + 5), False)
+                with self.assertRaisesRegex(ValueError, "Oversized archive"):
+                    library.release(crowd.read_bytes())
+                with self.assertRaisesRegex(ValueError, "Unreadable archive"):
+                    library.import_archive(str(crowd))
+        self.assertEqual(opened, [])
+        raw = crowd.read_bytes()
+        # A directory that claims more than the file holds, a zip64 locator and a second disk are all refused.
+        for change in (lambda end: end[:12] + struct.pack("<L", len(raw)) + end[16:],
+                       lambda end: end[:6] + b"\x01\x00" + end[8:]):
+            with self.assertRaises(ValueError):
+                library.release(raw[:-22] + change(raw[-22:]))
+        with self.assertRaises(ValueError):
+            library.release(raw[:-22] + b"PK\x06\x07" + bytes(16) + raw[-22:])
+        with self.assertRaises(zipfile.BadZipFile):
+            library.release(b"PK\x03\x04" + bytes(64))
+        shape = self.home / "left_ptr.hlc"
+        with zipfile.ZipFile(shape, "w") as archive:
+            archive.writestr("meta.hl", "define_size = 64, " + "a" * 90 + ".png\n")
+            for number in range(3000):
+                archive.writestr(f"{number:090}.png", b"")
+        self.assertGreater(library.zip_directory(shape.open("rb"))[1], library.SHAPE_DIRECTORY)
+        with self.assertRaisesRegex(ValueError, "Oversized archive"):
+            library.hyprcursor_image(shape)
 
     def test_import_zip_named_after_its_file(self):
         path = self.home / "Aurora-Cursors.zip"
